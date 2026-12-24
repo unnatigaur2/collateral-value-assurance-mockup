@@ -1,16 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSession } from "../../../components/session.tsx";
 import { st } from "../../../components/st.ts";
 import { useToast } from "../../../components/toast.tsx";
 import { Badge, Foot, Seg } from "../../../components/ui.tsx";
-import { AUD } from "../../../data/canvas.ts";
+import { SAMPLE_LAST, auditRows, type AuditRow } from "../../../data/activity.ts";
+import { fmt } from "../../../data/canvas.ts";
 
 type Category = "All" | "Change" | "Security" | "Access";
 const LOOK: Record<string, [kind: string, icon: string]> = { Change: ["ok", "+"], Security: ["info", "●"], Access: ["no", "→"] };
-const DAY = "2026-12-01"; // all sample entries are from this day
 
 export default function AuditLog(): React.JSX.Element {
+  const { activity } = useSession();
+  const all = auditRows(activity), total = all[0]?.no ?? SAMPLE_LAST;
   const [toast, say] = useToast();
   const [check, setCheck] = useState<"before" | "running" | "now">("before");
   const [category, setCategory] = useState<Category>("All");
@@ -26,10 +29,9 @@ export default function AuditLog(): React.JSX.Element {
     return () => { clearTimeout(timer); };
   }, [running]);
 
-  const inRange = (!from || from <= DAY) && (!to || to >= DAY);
-  const rows = AUD.filter((a) => (category === "All" || a[3] === category) && (!user || a[2] === user) && (!entity || a[5] === entity) && inRange);
+  const rows = all.filter((a) => (category === "All" || a.category === category) && (!user || a.who === user) && (!entity || a.entity === entity) && (!from || a.day >= from) && (!to || a.day <= to));
   const filtered = !!(user || entity || from || to || category !== "All");
-  const options = (i: number): string[] => [...new Set(AUD.map((a) => a[i] ?? ""))].sort();
+  const options = (key: "who" | "entity"): string[] => [...new Set(all.map((a: AuditRow) => a[key]))].sort();
   return (
     <main className="main fade">
       <header><h1 className="h1">Audit log</h1></header>
@@ -37,7 +39,7 @@ export default function AuditLog(): React.JSX.Element {
         <svg aria-hidden="true" width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="#DFB642" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4" /></svg>
         <div style={{ flex: "1 1 340px" }} aria-live="polite">
           <p style={st("font-size: 32px; line-height: 1.08; letter-spacing: -.035em; font-weight: 700")}>{running ? "Checking the audit chain…" : "Audit chain verified"}</p>
-          <p className="mu" style={{ marginTop: 6 }}>Entries 1 to 4,218 match the exported anchor. {check === "now" ? "Checked just now (simulated)." : "Last checked 1 Dec 2026, 10:05 AST."}</p>
+          <p className="mu" style={{ marginTop: 6 }}>Entries 1 to {fmt(total)} match the exported anchor. {check === "now" ? "Checked just now (simulated)." : "Checked when this page opened (simulated)."}</p>
         </div>
         <button type="button" className="btn gh" onClick={() => { say("Anchors exported (simulated)"); }}>Export anchors</button>
         <button type="button" className="btn lime" disabled={running} onClick={() => { setCheck("running"); }}>Verify now</button>
@@ -45,8 +47,8 @@ export default function AuditLog(): React.JSX.Element {
       <section className="pn" style={{ padding: 0 }}>
         <div className="ro" style={{ padding: "14px 20px" }}>
           <Seg<Category> label="Category" value={category} options={[["All", "All"], ["Change", "Change"], ["Security", "Security"], ["Access", "Access"]]} onPick={setCategory} />
-          <label className="sr" htmlFor="au">User</label><select id="au" className="fld" value={user} onChange={(e) => { setUser(e.target.value); }}><option value="">All users</option>{options(2).map((o) => <option key={o}>{o}</option>)}</select>
-          <label className="sr" htmlFor="ae">Entity</label><select id="ae" className="fld" value={entity} onChange={(e) => { setEntity(e.target.value); }}><option value="">All entities</option>{options(5).map((o) => <option key={o}>{o}</option>)}</select>
+          <label className="sr" htmlFor="au">User</label><select id="au" className="fld" value={user} onChange={(e) => { setUser(e.target.value); }}><option value="">All users</option>{options("who").map((o) => <option key={o}>{o}</option>)}</select>
+          <label className="sr" htmlFor="ae">Entity</label><select id="ae" className="fld" value={entity} onChange={(e) => { setEntity(e.target.value); }}><option value="">All entities</option>{options("entity").map((o) => <option key={o}>{o}</option>)}</select>
           <label className="ro" style={{ gap: 6 }}><span className="mu">From</span><input className="fld" type="date" value={from} onChange={(e) => { setFrom(e.target.value); }} /></label>
           <label className="ro" style={{ gap: 6 }}><span className="mu">To</span><input className="fld" type="date" value={to} onChange={(e) => { setTo(e.target.value); }} /></label>
           {filtered && <button type="button" className="lnk" onClick={() => { setCategory("All"); setUser(""); setEntity(""); setFrom(""); setTo(""); }}>Clear filters</button>}
@@ -57,15 +59,15 @@ export default function AuditLog(): React.JSX.Element {
             <table className="tb" style={{ minWidth: 760 }}>
               <thead><tr><th scope="col" style={{ paddingLeft: 22 }}>Entry</th><th scope="col">Time (Asia/Qatar)</th><th scope="col">Who</th><th scope="col">Category</th><th scope="col">What happened</th><th scope="col">Entity</th></tr></thead>
               <tbody>
-                {rows.map(([entry, time, who, kind = "", what, on]) => {
-                  const [look, icon] = LOOK[kind] ?? ["no", "–"];
-                  return <tr key={entry}><th scope="row" style={{ paddingLeft: 22 }}>{entry}</th><td>1 Dec 2026, {time}</td><td className="b">{who}</td><td><Badge kind={look} icon={icon}>{kind}</Badge></td><td>{what}</td><td>{on}</td></tr>;
+                {rows.map((a) => {
+                  const [look, icon] = LOOK[a.category] ?? ["no", "–"];
+                  return <tr key={a.no}><th scope="row" style={{ paddingLeft: 22 }}>{fmt(a.no)}</th><td>{a.time}</td><td className="b">{a.who}</td><td><Badge kind={look} icon={icon}>{a.category}</Badge></td><td>{a.what}</td><td>{a.entity}</td></tr>;
                 })}
               </tbody>
             </table>
           </div>
         )}
-        <p className="mu s" style={{ padding: "12px 22px" }}>{rows.length} of the latest {AUD.length} entries shown. The log holds 4,218 entries.</p>
+        <p className="mu s" style={{ padding: "12px 22px" }}>{rows.length} of the latest {all.length} entries shown. The log holds {fmt(total)} entries.</p>
       </section>
       <Foot />
       {toast}

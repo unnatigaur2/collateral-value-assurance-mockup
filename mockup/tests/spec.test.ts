@@ -159,7 +159,7 @@ test("FR-6-5 red findings per upload match the reports", () => {
   }
 });
 test("FR-6-10 CSV holds the header and all 12 firms, 13 columns each", () => {
-  const lines = scorecardCsv().trim().split("\r\n");
+  const lines = scorecardCsv(FIRM).trim().split("\r\n");
   equal(lines.length, 13);
   for (const l of lines) equal(l.split('","').length, 13, l);
   ok(lines.some((l) => l.startsWith('"Valuer V11"') && l.endsWith('"Expired"')));

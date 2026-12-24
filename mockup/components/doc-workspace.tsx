@@ -15,7 +15,7 @@ const reducedMotion = (): boolean => window.matchMedia("(prefers-reduced-motion:
 interface Props { r: Report; tab: "findings" | "extracted"; finding?: string; state: "normal" | "loading" | "error" }
 
 export function DocWorkspace({ r, tab, finding, state }: Props): React.JSX.Element {
-  const { wide } = useSession();
+  const { wide, record } = useSession();
   const { titles } = docOf(r.id);
   const pageOf = useCallback((q: QuoteId | undefined): number => quoteOf(r.id, q)?.page ?? 0, [r.id]);
   const first = r.f.find((f) => f.rule === finding) ?? r.f[0];
@@ -92,6 +92,11 @@ export function DocWorkspace({ r, tab, finding, state }: Props): React.JSX.Eleme
     else setZoom(z);
   }, [reveal]);
 
+  const recordPage = useCallback((q: QuoteId | undefined): void => {
+    if (tab === "findings" && pageOf(q)) record("Access", `Viewed page ${pageOf(q)}`, `Report ${r.id}`);
+  }, [tab, pageOf, record, r.id]);
+  // A finding picked in the inbox opens its page right away.
+  useEffect(() => { if (finding) recordPage(r.f.find((f) => f.rule === finding)?.q); }, [finding, r, recordPage]);
   useEffect(() => { reveal(); }, [zoom, reveal]);
   useEffect(() => {
     const d = doc.current;
@@ -110,12 +115,12 @@ export function DocWorkspace({ r, tab, finding, state }: Props): React.JSX.Eleme
     return () => { clearTimeout(timer); };
   });
 
-  const pickQuote = (id: QuoteId): void => { setQuote(id); toQuote(id); };
+  const pickQuote = (id: QuoteId): void => { setQuote(id); toQuote(id); recordPage(id); };
   const pickFinding = (rule: string): void => {
     const q = r.f.find((f) => f.rule === rule)?.q;
     setSelected(rule);
     setQuote(q ?? null);
-    if (q) toQuote(q);
+    if (q) { toQuote(q); recordPage(q); }
   };
   const zoomBy = (up: boolean): void => {
     const z = up ? ZOOMS.find((x) => x > zoom + 0.01) : ZOOMS.findLast((x) => x < zoom - 0.01);

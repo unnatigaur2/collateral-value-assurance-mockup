@@ -4,7 +4,7 @@ import { FIRM, VALS } from "./canvas.ts";
 import { money, signed } from "./calc.ts";
 
 export const num = (t: string): number => (t === "—" ? -99 : parseFloat(t.replace("−", "-")));
-export const firmOf = (code: string): string[] | undefined => FIRM.find((f) => f[0] === code);
+export const firmOf = (code: string, firms: string[][] = FIRM): string[] | undefined => firms.find((f) => f[0] === code);
 export const intervalOf = (f: string[]): [number, number] => {
   const [a = 0, b = 0] = (f[4] ?? "").replaceAll("−", "-").split(" to ").map(parseFloat);
   return [a, b];
@@ -41,8 +41,8 @@ export const GROUPS: [string, string, number][] = [["GRP-0118", "6 properties, m
 export const COLUMNS = ["Firm", "Volume", "Share of value", "Mean deviation", "90% interval", "Over +10%", "2nd val. variance", "Red per upload", "Historic defects", "Median days", "Over 10-day SLA", "GV-01 count", "Panel"];
 
 /** The whole scorecard as a CSV file (FR-6-10). */
-export function scorecardCsv(): string {
-  const rows = FIRM.map((f) => [`Valuer ${f[0]}`, ...f.slice(1).map((c, i) => (i === 1 ? `${c}%` : c)), isExpired(f[0] ?? "") ? "Expired" : "On panel"]);
+export function scorecardCsv(firms: string[][]): string {
+  const rows = firms.map((f) => [`Valuer ${f[0]}`, ...f.slice(1).map((c, i) => (i === 1 ? `${c}%` : c)), isExpired(f[0] ?? "") ? "Expired" : "On panel"]);
   const cell = (t: string): string => `"${t.replaceAll("−", "-").replace("—", "").replaceAll('"', '""')}"`;
   return `${[COLUMNS, ...rows].map((r) => r.map(cell).join(",")).join("\r\n")}\r\n`;
 }

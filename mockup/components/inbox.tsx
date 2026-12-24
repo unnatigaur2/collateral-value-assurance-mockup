@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { FOOT, GROUP, REPORTS, SEV, SHORT, STAGES, TOPGAP, count, type Report, type Severity } from "../data/canvas.ts";
+import { FOOT, GROUP, SEV, SHORT, STAGES, TOPGAP, count, type Report, type Severity } from "../data/canvas.ts";
+import { shownReports } from "../data/activity.ts";
 import { gapOf } from "./gap.ts";
 import { useSession } from "./session.tsx";
 import { st } from "./st.ts";
@@ -27,12 +28,15 @@ const SORTS: Record<Sort, (a: Report, b: Report) => number> = {
   new: (a, b) => b.t - a.t,
   prop: (a, b) => a.prop.localeCompare(b.prop, "en"),
 };
+/** R1 is only shown after its upload in this tab. */
+const isNew = (r: Report): boolean => r.id === "R1";
 const searchText = (r: Report): string =>
   [r.id, r.prop, valuerName(r), r.m, ...r.f.map((f) => `${f.rule} ${f.title} ${SHORT[r.id + f.rule] ?? ""}`)].join(" ").toLowerCase();
 
 export function Inbox({ initial }: { initial: DemoState }): React.JSX.Element {
   const router = useRouter();
-  const { role, wide } = useSession();
+  const { role, wide, activity } = useSession();
+  const reports = shownReports(activity);
   const [demo, setDemo] = useState(initial);
   const [q, setQ] = useState("");
   const [status, setStatus] = useState<Status>("all");
@@ -41,15 +45,17 @@ export function Inbox({ initial }: { initial: DemoState }): React.JSX.Element {
   const [check, setCheck] = useState("");
   const [sort, setSort] = useState<Sort>("urgent");
   const [view, setView] = useState<"Cards" | "Table">("Cards");
-  const [open, setOpen] = useState("R1");
+  const [open, setOpen] = useState(activity.r1Ready ? "R1" : "R4");
 
   const ok = demo === "normal";
-  const base = demo === "empty" ? [] : REPORTS;
+  const base = demo === "empty" ? [] : reports;
   const needle = q.trim().toLowerCase();
   const list = base
     .filter((r) => MATCH[status](r) && (sev === "all" || count(r, sev) > 0) && (!valuer || r.v === valuer) && (!check || r.f.some((f) => f.rule.startsWith(check))) && (!needle || searchText(r).includes(needle)))
-    .sort(SORTS[sort]);
+    // The report uploaded in this tab comes first, except in A to Z order.
+    .sort((a, b) => (sort === "prop" ? 0 : Number(isNew(b)) - Number(isNew(a))) || SORTS[sort](a, b));
   const all = base.flatMap((r) => r.f);
+  const most = Math.max(1, ...Object.keys(GROUP).map((k) => all.filter((f) => f.rule.startsWith(k)).length));
   const redReports = base.filter(MATCH.red).length;
   const filtered = !!(q || valuer || check || status !== "all" || sev !== "all");
   const clear = (): void => { setQ(""); setStatus("all"); setSev("all"); setValuer(""); setCheck(""); };
@@ -59,7 +65,7 @@ export function Inbox({ initial }: { initial: DemoState }): React.JSX.Element {
     ["red", "With red findings", "ink", base.length ? `${all.filter((f) => f.sev === "red").length} red findings in total` : ""],
     ["ready", "Ready", "li", "checks finished"],
     ["busy", "Processing", "gy", "running checks"],
-    ["all", "All reports", "", "uploaded 1 Dec 2026"],
+    ["all", "All reports", "", activity.r1Ready ? "1 uploaded just now" : "uploaded 1 Dec 2026"],
   ];
   const message =
     demo === "error" ? { t: "Reports could not be loaded", s: "The connection was lost. Your filters are kept.", b: "Try again", go: () => { setDemo("normal"); } }
@@ -92,7 +98,7 @@ export function Inbox({ initial }: { initial: DemoState }): React.JSX.Element {
             <label className="sr" htmlFor="fv">Valuer</label>
             <select id="fv" className="fld" value={valuer} onChange={(e) => { setValuer(e.target.value); }}>
               <option value="">All valuers</option>
-              {REPORTS.flatMap((r) => (r.v ? [r.v] : [])).sort().map((v) => <option key={v} value={v}>Valuer {v}</option>)}
+              {reports.flatMap((r) => (r.v ? [r.v] : [])).sort().map((v) => <option key={v} value={v}>Valuer {v}</option>)}
             </select>
             <label className="sr" htmlFor="fs">Sort</label>
             <select id="fs" className="fld" value={sort} onChange={(e) => { setSort(e.target.value as Sort); }}>
@@ -113,14 +119,14 @@ export function Inbox({ initial }: { initial: DemoState }): React.JSX.Element {
                     <tr key={r.id} className={r.busy ? "" : "go"} onClick={() => { if (!r.busy) go(r.id); }}>
                       <th scope="row"><button type="button" className="b" style={{ minHeight: 34, fontWeight: 700 }} disabled={!!r.busy}>{r.id} {r.prop}</button></th>
                       <td>{valuerName(r) || "Not matched"}</td><td>{r.m}</td><td>{r.busy ? "Running checks" : "Ready"}</td>
-                      <td className="n">{r.busy ? "—" : count(r, "red")}</td><td className="n">{r.busy ? "—" : count(r, "amber")}</td><td className="n">09:{r.t}</td>
+                      <td className="n">{r.busy ? "—" : count(r, "red")}</td><td className="n">{r.busy ? "—" : count(r, "amber")}</td><td className="n">{isNew(r) ? "Just now" : `09:${r.t}`}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           )}
-          <p className="mu s" style={{ padding: "12px 22px", borderTop: "1px solid var(--ln)" }}>{ok && `${list.length} of ${base.length} reports.`} Uploaded 1 Dec 2026, Asia/Qatar (AST).</p>
+          <p className="mu s" style={{ padding: "12px 22px", borderTop: "1px solid var(--ln)" }}>{ok && `${list.length} of ${base.length} reports.`} {activity.r1Ready ? "R1 uploaded just now, the others" : "Uploaded"} 1 Dec 2026, Asia/Qatar (AST).</p>
         </section>
         {ok && wide && (
           <div className="co">
@@ -133,7 +139,7 @@ export function Inbox({ initial }: { initial: DemoState }): React.JSX.Element {
                 return (
                   <button key={k} type="button" className={check === k ? "ck on" : "ck"} aria-pressed={check === k} aria-label={`${name}: ${n("red")} red, ${n("amber")} amber, ${n("info")} info. Filter reports`} onClick={() => { setCheck(check === k ? "" : k); }}>
                     <span className="b s">{name}</span>
-                    <span className="sb1">{SEVERITIES.filter((s) => n(s) > 0).map((s) => <i key={s} className={FILL[s]} style={{ width: `${(n(s) / 9) * 100}%` }}>{SEV[s][0]}</i>)}</span>
+                    <span className="sb1">{SEVERITIES.filter((s) => n(s) > 0).map((s) => <i key={s} className={FILL[s]} style={{ width: `${(n(s) / most) * 100}%` }}>{SEV[s][0]}</i>)}</span>
                     <strong>{found.length}</strong>
                   </button>
                 );
@@ -159,7 +165,7 @@ function Row({ r, open, toggle, go }: { r: Report; open: boolean; toggle: () => 
     <article className={open ? "rw on" : "rw"}>
       <button type="button" aria-expanded={open} onClick={toggle}>
         <span className="rid">{r.id}</span>
-        <span style={{ minWidth: 0 }}><strong style={st("display: block; font-size: 17px; line-height: 1.25")}>{r.prop}</strong><span className="mu s">{r.busy ? "Running checks" : `${valuerName(r)}, ${(r.m.split(" / ")[0] ?? "").toLowerCase()} approach`}</span></span>
+        <span style={{ minWidth: 0 }}><strong style={st("display: block; font-size: 17px; line-height: 1.25")}>{r.prop}{isNew(r) && <Badge kind="ok" style="margin-left: 8px">Just now</Badge>}</strong><span className="mu s">{r.busy ? "Running checks" : `${valuerName(r)}, ${(r.m.split(" / ")[0] ?? "").toLowerCase()} approach`}</span></span>
         <span style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
           {r.busy ? <Badge kind="info" icon="●">Processing</Badge>
             : flagged.length ? flagged.map((f) => <SeverityBadge key={f.rule} sev={f.sev} text={SHORT[r.id + f.rule]} />)

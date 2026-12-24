@@ -1,32 +1,34 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Firm, PanelBadge } from "../../../components/firm.tsx";
 import { useSession } from "../../../components/session.tsx";
 import { download, useToast } from "../../../components/toast.tsx";
 import { Foot, Seg } from "../../../components/ui.tsx";
-import { FIRM } from "../../../data/canvas.ts";
+import { shownFirms } from "../../../data/activity.ts";
 import { COLUMNS, GROUPS, intervalOf, isFlagged, num, scorecardCsv } from "../../../data/firms.ts";
 
 const x = (n: number): number => ((n + 2) / 16) * 100;
 const SORTS: [number, string][] = [[3, "By deviation"], [1, "By volume"], [7, "By red per upload"], [9, "By median days"]];
 
 export default function Scorecard(): React.JSX.Element {
-  const { wide } = useSession();
+  const { wide, activity, record } = useSession();
+  const firms = shownFirms(activity);
   const [toast, say] = useToast();
   const [view, setView] = useState<"Chart" | "Table">("Chart");
   const [sort, setSort] = useState(3);
   const [firm, setFirm] = useState("V03");
   const at = (f: string[], i: number): number => num(f[i] ?? "");
-  const rows = [...FIRM].sort((a, b) => at(b, sort) - at(a, sort) || at(b, 3) - at(a, 3));
+  const rows = [...firms].sort((a, b) => at(b, sort) - at(a, sort) || at(b, 3) - at(a, 3));
+  useEffect(() => { record("Access", "Viewed scorecard", "Valuer scorecard"); }, [record]);
   const chart = view === "Chart";
   return (
     <main className="main fade">
       <header className="ro" style={{ alignItems: "flex-end" }}>
-        <div><h1 className="h1">Valuer scorecard</h1><p className="mu" style={{ fontSize: 17, marginTop: 8 }}>{FIRM.length} firms, {FIRM.filter(isFlagged).length} flagged for review. Select a firm to see why.</p></div>
+        <div><h1 className="h1">Valuer scorecard</h1><p className="mu" style={{ fontSize: 17, marginTop: 8 }}>{firms.length} firms, {firms.filter(isFlagged).length} flagged for review. Select a firm to see why.</p></div>
         <div className="ro end">
           <Seg label="View" value={view} options={[["Chart", "Chart"], ["Table", "Table"]]} onPick={setView} />
-          <button type="button" className="btn main1" onClick={() => { download("valuer-scorecard.csv", "text/csv", scorecardCsv()); say("Scorecard CSV exported. The export is recorded in the audit log (simulated)."); }}>Export CSV</button>
+          <button type="button" className="btn main1" onClick={() => { download("valuer-scorecard.csv", "text/csv", scorecardCsv(firms)); record("Access", "Exported scorecard CSV", "Valuer scorecard"); say("Scorecard CSV exported. The export is in the audit log."); }}>Export CSV</button>
         </div>
       </header>
       <div className="ro" style={{ gap: 8 }}>{["panel register", "MoJ bulletin", "collateral system"].map((f) => <span key={f} className="feed">Simulated feed — {f} format</span>)}</div>

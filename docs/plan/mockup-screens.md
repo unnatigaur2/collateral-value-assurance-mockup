@@ -1,6 +1,6 @@
 # Mockup site: screens and tasks
 
-Status: T1 to T15 done.
+Status: T1 to T17 done. Next: T18 to T24.
 
 A clickable mockup of Demo 1 that follows the "Version 2" boards of the design canvas "Collateral Value Assurance — Wireframes". It has no backend, database or LLM: all data is sample data in the code. It is not the product build, which stays in `docs/plan/build-order.md`.
 
@@ -65,9 +65,9 @@ Only R1 findings have a quote and highlight. On the scorecard, only V03 has a de
 ### Differences from the spec
 
 - Version 2 has a ninth report, R9, still processing. The spec has R1–R8 only. Kept as an illustrative row, because it shows the processing state.
-- R1 is already in the inbox when the storyline uploads it. Kept as in Version 2.
+- Version 2 shows R1 in the inbox from the start. In the site R1 appears after its upload (T16), so the nine sample audit entries name R4 instead of R1.
 - `risk1` and `admin1` get the ordinary "Sign-in failed" message. Neither role has a business screen in this version, and Version 2 draws none for them.
-- The audit log shows the nine sample entries of Version 2. It does not record what the viewer does in the mockup, and the export of anchors is only a message.
+- The audit log records what the user does in this browser tab (T17). The chain check and the export of anchors are simulated.
 - R1's Extracted data tab keeps the 12 fields of Version 2. The other reports show 21 or more of the fields in Table M1-A.
 - The canvas loads Open Sans from Google. The site bundles the font, so it works offline (DP9).
 
@@ -97,6 +97,17 @@ In build order. Each is done when its check passes in the browser at 1440×900.
 - [x] **T13 Audit log and access page (screens 12 and 14).** Filters and simulated chain check. *Check:* each filter works.
 - [x] **T14 Fill the "–" cells of section 3** with illustrative figures, inside the tolerances of §11.5 so that no unplanned finding appears. *Check:* no "[… to be supplied]" text is left.
 - [x] **T15 Walk through the seven storyline steps (§20)** as the three users, and compare each screen with its Version 2 board. *Check:* all seven steps work without a dead end.
+
+### Stage 5: Real upload
+- [x] **T16 Upload of R1.** R1 is hidden until "Use sample report R1" has run through the stages. All counts follow the reports shown. *Check:* 8 reports become 9, with R1 first, marked "Just now".
+- [x] **T17 Live audit log.** Sign-in, sign-out, upload, report, page, scorecard and CSV export are recorded above the sample entries, from 4,219. `/login?reset=1` clears everything. *Check:* the auditor sees what the reviewer and the head did in the same tab.
+- [ ] **T18 Read an uploaded PDF** with PDF.js, in the browser only. *Check:* a PDF up to 50 MB and 150 pages opens; damaged and password-protected files get a clear message.
+- [ ] **T19 Find the values** with page and quote. *Check:* values from the R1 to R8 PDFs match their facts, except R6's scanned page.
+- [ ] **T20 Run the business rules.** Rules that need AI, OCR or bank data that is not there read "Not checked", with the reason. *Check:* the R1 to R8 PDFs give the findings of §11.5, except those.
+- [ ] **T21 Show the new report** as R10 in the inbox and in all six tabs. *Check:* no tab is empty without a reason.
+- [ ] **T22 Findings report as PDF.** *Check:* same findings, pages and quotes as on the screen.
+- [ ] **T23 Two test PDFs:** a report in another layout, and one that is not a valuation report. *Check:* the first is checked as far as possible, the second is refused.
+- [ ] **T24 Tests and walkthrough** as the three users in one tab.
 
 **Dependencies:** T1 → T2 → T3, then the rest. T6 comes before T7. T14 needs T6 to T12. T4, T5, T8 to T13 do not depend on each other.
 

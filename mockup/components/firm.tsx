@@ -1,6 +1,8 @@
 import { useRouter } from "next/navigation";
+import { shownFirms } from "../data/activity.ts";
 import { VALS } from "../data/canvas.ts";
 import { deviations, firmOf, isExpired, isFlagged, recentValuations } from "../data/firms.ts";
+import { useSession } from "./session.tsx";
 import { st } from "./st.ts";
 import { Badge } from "./ui.tsx";
 
@@ -11,7 +13,8 @@ export const PanelBadge = ({ code }: { code: string }): React.JSX.Element => (is
 /** A firm's figures: beside the chart, or as a page of its own when full. */
 export function Firm({ code, full }: { code: string; full: boolean }): React.JSX.Element | null {
   const router = useRouter();
-  const d = firmOf(code);
+  const { activity } = useSession();
+  const d = firmOf(code, shownFirms(activity));
   if (!d) return null;
   const v = (i: number): string => `${d[i]}${i === 2 ? "%" : ""}`;
   const big: [string, string, string][] = [["Mean deviation", v(3), `90% interval ${v(4)}`], ["Valuations", v(1), `${v(2)} of portfolio value`], ["Over +10%", v(5), "of applicable valuations"], ["Median turnaround", `${v(9)} days`, `${v(10)} over the 10-day SLA`]];

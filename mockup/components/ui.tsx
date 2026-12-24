@@ -39,12 +39,13 @@ export function Icon({ d, size = 22, width = 1.9 }: { d: string; size?: number; 
 }
 
 /** A tab without figures, with the reason. */
-export function Message({ badge, title, text }: { badge?: React.ReactNode; title: string; text: string }): React.JSX.Element {
+export function Message({ badge, title, text, children }: { badge?: React.ReactNode; title: string; text: string; children?: React.ReactNode }): React.JSX.Element {
   return (
     <section className="fade co" style={{ flex: "1 1 auto", justifyContent: "center", alignItems: "flex-start", padding: "30px 8%" }}>
       {badge}
       <p style={st("font-size: 46px; line-height: 1.04; letter-spacing: -.04em; font-weight: 700; max-width: 780px")}>{title}</p>
       <p className="mu" style={{ fontSize: 18, maxWidth: 660 }}>{text}</p>
+      {children}
     </section>
   );
 }
