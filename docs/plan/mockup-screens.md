@@ -1,8 +1,8 @@
 # Mockup site: screens and tasks
 
-Status: T1 to T17 done. Next: T18 to T24.
+Status: T1 to T30 done.
 
-A clickable mockup of Demo 1 that follows the "Version 2" boards of the design canvas "Collateral Value Assurance — Wireframes". It has no backend, database or LLM: all data is sample data in the code. It is not the product build, which stays in `docs/plan/build-order.md`.
+A clickable mockup of Demo 1 that follows the "Version 2" boards of the design canvas "Collateral Value Assurance — Wireframes". It has no backend, database or LLM: all data is sample data in the code, or read from a PDF that the user uploads in the browser. It is not the product build, which stays in `docs/plan/build-order.md`.
 
 **Sources:** the 15 Version 2 boards; CVA-SPEC.md §4.1 (roles), §11.5 (R1–R8), §12 (modules), §13 (UI), §20 (demo storyline).
 
@@ -68,8 +68,48 @@ Only R1 findings have a quote and highlight. On the scorecard, only V03 has a de
 - Version 2 shows R1 in the inbox from the start. In the site R1 appears after its upload (T16), so the nine sample audit entries name R4 instead of R1.
 - `risk1` and `admin1` get the ordinary "Sign-in failed" message. Neither role has a business screen in this version, and Version 2 draws none for them.
 - The audit log records what the user does in this browser tab (T17). The chain check and the export of anchors are simulated.
+- The user's own PDFs become R10, R11 and so on. They are read in the browser with PDF.js and stay there until the tab is closed or the demo is reset. The product renders page images on the server (FR-9-1); the mockup has no server side, so it draws the pages from the file.
+- Values of an uploaded PDF are found by their usual wordings, not by an LLM (FR-1-5), so a report with unusual wordings gives more "Not found" values. CK-17, 20, 22, 23 and 27 need an LLM and read "Not checked". So does CK-11, because the simulated panel register holds firms only.
+- There is no OCR (FR-1-4): scanned pages are shown but not read, and a file with only scans is refused. The virus scan of an uploaded file is simulated (FR-1-2).
+- The "Download findings report" PDF (T22) is an addition for the mockup. The spec has no such export.
 - R1's Extracted data tab keeps the 12 fields of Version 2. The other reports show 21 or more of the fields in Table M1-A.
 - The canvas loads Open Sans from Google. The site bundles the font, so it works offline (DP9).
+
+### Upload list and new versions (T25 to T28, approved 24 Dec 2026)
+
+**Upload list**
+- Leaving the Upload page clears the files that are Ready or Refused. Files that are waiting or running go on, and stay in the list.
+- A file that becomes Ready or Refused while the user is on another page is shown on the next visit, so no result is missed.
+- Reports stay in the inbox. The sample row of R1 follows the same rule (T30).
+
+**New version of a report**
+- "Upload new version" is on the user's own reports (R10 onwards), for the Reviewer and the Head, as for any upload (§4.1). R1 to R8 are fixed samples and do not have it. It takes one PDF.
+- The file goes through the same stages, limits and checks as a new upload, on the Upload page. The report keeps its number and becomes "Version 2", then 3 and so on.
+- A new version must be for the same plot number. If it has another one, or none, it is refused: "This PDF is for another plot, or states no plot number. Upload it as a new report." If the current version states no plot number, there is nothing to compare, so any plot is accepted.
+- When a file is refused for any reason, the current version stays as it is.
+- Earlier versions are kept and can be opened in all six tabs, with their own file, findings and findings report. A notice says "Version 1 of 2, replaced by a newer version" and links to the latest. Nothing is overwritten or deleted.
+- The inbox, its counts and "Red per upload" on the scorecard use the latest version only.
+- The findings report PDF names its version when the report has more than one.
+- The audit log records "Uploaded new version" and "Report ready", and "Viewed report" for an earlier version, each with the report and version number.
+- Versions survive a refresh and are removed with the other uploads: when the tab is closed or the demo is reset.
+- This is an addition for the mockup. CVA-SPEC.md does not describe new versions (Q-15).
+
+**Reading fixes**
+- A phrase that runs over a line break is found as if it were on one line, and both lines are highlighted. Table cells and separate paragraphs are not joined.
+- A PDF without any text is refused with: "This PDF has no readable text. It may be a scan, or it was made with Print to PDF. This prototype has no OCR. Export the PDF again from the original document."
+
+### Report title and a clean Upload page (T29 and T30, approved 24 Dec 2026)
+
+**Report title**
+- After the user chooses files, each file is listed with a "Report title (optional)" field, a "Remove" button and one "Upload" button for all. Processing starts only after "Upload".
+- An empty title gives the automatic one, as now: property type and district from the PDF. A title has at most 80 characters.
+- The title is shown in the inbox, on the report and in the findings report PDF, with the property type and district below it. The inbox search finds it.
+- A new version keeps the title of the report, so "Upload new version" does not ask for one. R1 to R8 keep their names.
+- Leaving the Upload page discards files that were chosen but not uploaded.
+- This is an addition for the mockup. CVA-SPEC.md has no report title.
+
+**Clean Upload page**
+- The sample row of R1 is cleared like the user's own files: once R1 is Ready and the user leaves the Upload page, the row is gone on return. R1 stays in the inbox.
 
 ## 4. Tasks
 
@@ -101,13 +141,23 @@ In build order. Each is done when its check passes in the browser at 1440×900.
 ### Stage 5: Real upload
 - [x] **T16 Upload of R1.** R1 is hidden until "Use sample report R1" has run through the stages. All counts follow the reports shown. *Check:* 8 reports become 9, with R1 first, marked "Just now".
 - [x] **T17 Live audit log.** Sign-in, sign-out, upload, report, page, scorecard and CSV export are recorded above the sample entries, from 4,219. `/login?reset=1` clears everything. *Check:* the auditor sees what the reviewer and the head did in the same tab.
-- [ ] **T18 Read an uploaded PDF** with PDF.js, in the browser only. *Check:* a PDF up to 50 MB and 150 pages opens; damaged and password-protected files get a clear message.
-- [ ] **T19 Find the values** with page and quote. *Check:* values from the R1 to R8 PDFs match their facts, except R6's scanned page.
-- [ ] **T20 Run the business rules.** Rules that need AI, OCR or bank data that is not there read "Not checked", with the reason. *Check:* the R1 to R8 PDFs give the findings of §11.5, except those.
-- [ ] **T21 Show the new report** as R10 in the inbox and in all six tabs. *Check:* no tab is empty without a reason.
-- [ ] **T22 Findings report as PDF.** *Check:* same findings, pages and quotes as on the screen.
-- [ ] **T23 Two test PDFs:** a report in another layout, and one that is not a valuation report. *Check:* the first is checked as far as possible, the second is refused.
-- [ ] **T24 Tests and walkthrough** as the three users in one tab.
+- [x] **T18 Read an uploaded PDF** with PDF.js, in the browser only. *Check:* a PDF up to 50 MB and 150 pages opens; damaged and password-protected files get a clear message.
+- [x] **T19 Find the values** with page and quote. *Check:* values from the R1 to R8 PDFs match their facts, except R6's scanned page.
+- [x] **T20 Run the business rules.** Rules that need AI, OCR or bank data that is not there read "Not checked", with the reason. *Check:* the R1 to R8 PDFs give the findings of §11.5, except those.
+- [x] **T21 Show the new report** as R10 in the inbox and in all six tabs. *Check:* no tab is empty without a reason.
+- [x] **T22 Findings report as PDF.** *Check:* same findings, pages and quotes as on the screen.
+- [x] **T23 Two test PDFs:** a report in another layout, and one that is not a valuation report. *Check:* the first is checked as far as possible, the second is refused.
+- [x] **T24 Tests and walkthrough** as the three users in one tab.
+
+### Stage 6: Upload list and new versions
+- [x] **T25 Clear the upload list** when the user leaves the page. *Check:* finished and refused files are gone on return; a running file goes on and still becomes a report.
+- [x] **T26 Reading fixes:** phrases over a line break, and the message for a PDF without text. *Check:* "intended user" over two lines gives no CK-01 finding, and the findings of all other test PDFs stay the same.
+- [x] **T27 New version of a report.** *Check:* a corrected PDF of R10 becomes version 2 of R10, version 1 still opens with its own findings, counts use version 2, and a PDF for another plot is refused.
+- [x] **T28 Test PDF and walkthrough:** a corrected version of `test-matched-land.pdf`, without the RC-01 error. *Check:* RC-01 is in version 1 and not in version 2.
+
+### Stage 7: Report title and a clean Upload page
+- [x] **T29 Report title** when uploading. *Check:* a typed title is shown in the inbox, on the report and in the PDF, an empty one gives the automatic title, and version 2 keeps the title.
+- [x] **T30 Clear the R1 row** after it is Ready and the user leaves the page. *Check:* Upload, Reports, Upload shows only the empty drop area and the rejected-file example.
 
 **Dependencies:** T1 → T2 → T3, then the rest. T6 comes before T7. T14 needs T6 to T12. T4, T5, T8 to T13 do not depend on each other.
 

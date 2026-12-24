@@ -1,5 +1,5 @@
 // The figures the tabs work out from the report facts. Rules: CVA-SPEC.md §12, M3 to M5.
-import { docOf } from "./docs.ts";
+import { docOf, type Facts } from "./docs.ts";
 
 export const TOLERANCE_PCT = 0.5; // recalc_tolerance_pct
 export const money = (n: number): string => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -13,8 +13,8 @@ export interface EqItem { op: string; label: string; value: string; unit: string
 export interface Equation { rule: string; title: string; items: EqItem[]; recalculated: number; diffPct: number; ok: boolean; tip: string; diff: string; share: number }
 
 /** Recalculated value against the stated one. DCF is not recalculated, so it gives null. */
-export function equation(id: string): Equation | null {
-  const f = docOf(id).facts;
+export const equation = (id: string): Equation | null => equationOf(docOf(id).facts);
+export function equationOf(f: Facts): Equation | null {
   let rule: string, title: string, inputs: EqItem[], recalculated: number;
   if (f.kind === "comparison" && f.rate) {
     [rule, title] = ["RC-01", "RC-01 Adopted rate × area against stated value"];

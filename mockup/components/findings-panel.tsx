@@ -27,9 +27,13 @@ export function FindingsPanel({ r, selected, quote, onFinding, onQuote, onScroll
   function step(by: number, focus = false): void {
     const f = shown[Math.max(0, Math.min(shown.length - 1, at + by))];
     if (!f) return;
-    onFinding(f.rule);
+    show(f.rule, focus);
+  }
+  /** Opens a finding and brings its title to the top, because the one above it closes. */
+  function show(rule: string, focus = false): void {
+    onFinding(rule);
     setTimeout(() => {
-      const box = list.current, button = box?.querySelector<HTMLElement>(`[data-f="${f.rule}"]`);
+      const box = list.current, button = box?.querySelector<HTMLElement>(`[data-f="${rule}"]`);
       if (!box || !button) return;
       if (focus) button.focus({ preventScroll: true });
       box.scrollTop += button.getBoundingClientRect().top - box.getBoundingClientRect().top;
@@ -58,8 +62,15 @@ export function FindingsPanel({ r, selected, quote, onFinding, onQuote, onScroll
         if (!(e.target instanceof HTMLElement) || !e.target.dataset["f"]) return;
         if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); step(e.key === "ArrowDown" ? 1 : -1, true); }
       }}>
-        {!shown.length && <div className="co" style={{ padding: "28px 20px", alignItems: "flex-start" }}><h2>No findings match</h2><button type="button" className="btn" onClick={() => { filter("all", ""); }}>Clear filters</button></div>}
-        {shown.map((f) => <Item key={f.rule} r={r} f={f} on={f.rule === selected} quote={quote} pick={() => { onFinding(f.rule); }} onQuote={onQuote} />)}
+        {!r.f.length && <div className="co" style={{ padding: "28px 20px" }}><h2>No findings</h2><p className="mu">None of the checks that ran raised a finding.</p></div>}
+        {r.f.length > 0 && !shown.length && <div className="co" style={{ padding: "28px 20px", alignItems: "flex-start" }}><h2>No findings match</h2><button type="button" className="btn" onClick={() => { filter("all", ""); }}>Clear filters</button></div>}
+        {shown.map((f) => <Item key={f.rule} r={r} f={f} on={f.rule === selected} quote={quote} pick={() => { show(f.rule); }} onQuote={onQuote} />)}
+        {r.own && (
+          <details open={!r.f.length} style={{ borderTop: "1px solid var(--ln)", padding: "14px 20px" }}>
+            <summary className="b" style={{ cursor: "pointer" }}>Not checked: {r.own.skipped.length}. No finding: {r.own.passed.length}</summary>
+            <ul style={{ listStyle: "none" }}>{r.own.skipped.map(([rule, name, why]) => <li key={rule} style={{ paddingTop: 12 }}><strong>{rule} {name}</strong><br /><span className="mu s">{why}.</span></li>)}</ul>
+          </details>
+        )}
         <p className="mu s" style={{ padding: "14px 20px" }}>Findings are flagged for reviewer decision. Review checklist (starter set, to be validated by your team).</p>
       </div>
       <div className="ro" style={{ flex: "none", padding: "11px 16px", borderTop: "1px solid var(--ln)" }}>
@@ -88,8 +99,8 @@ function Item({ r, f, on, quote, pick, onQuote }: { r: Report; f: Finding; on: b
       {on && (
         <div className="bd det">
           <p>{f.text}</p>
-          <FindingArt id={r.id} rule={f.rule} quote={quote} onQuote={onQuote} />
-          {f.src && !hasFlow(r.id, f.rule) && <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>{f.src.map(([label, value, q]) => <button key={q} type="button" className={quote === q ? "src on" : "src"} aria-pressed={quote === q} onClick={() => { onQuote(q); }}><span>{label}</span><strong>{value}</strong><span className="pt">Page {quoteOf(r.id, q)?.page}</span></button>)}</div>}
+          <FindingArt r={r} f={f} quote={quote} onQuote={onQuote} />
+          {f.src && !hasFlow(r, f) && <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>{f.src.map(([label, value, q]) => <button key={q} type="button" className={quote === q ? "src on" : "src"} aria-pressed={quote === q} onClick={() => { onQuote(q); }}><span>{label}</span><strong>{value}</strong><span className="pt">Page {quoteOf(r.id, q)?.page}</span></button>)}</div>}
           {f.q && own && !f.src && <button type="button" className={quote === f.q ? "src on" : "src"} aria-pressed={quote === f.q} onClick={() => { onQuote(f.q ?? ""); }}><span>“{own.text}”</span><span className="pt">Page {own.page}</span></button>}
           {note && <p className="mu s">{note}</p>}
           {feed && <p className="feed">Simulated feed — {feed} format</p>}

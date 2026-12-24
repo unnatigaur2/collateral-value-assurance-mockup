@@ -10,15 +10,15 @@ export interface Benchmark {
   points: [number, number, number, number, number, number, number];
   at: number; // percentile of this report
   comps: number[]; // percentile of each comparable
-  unverified?: string; // reference that is in no bulletin
-  index: number; // district index change since the comparables, %
+  unverified?: string[]; // references that are in no bulletin
+  index: number; // district index change since the comparables, %; NaN when not known
   lineage: string;
 }
 export const BENCH: Record<string, Benchmark> = {
   R1: { n: 64, points: [6500, 7050, 7520, 8050, 8610, 9180, 9900], at: 70, comps: [43, 54, 37], index: 0.8, lineage: "Run 48, weekly bulletins 46/2025 to 45/2026" },
   R2: { n: 112, points: [11600, 12900, 13800, 14700, 15950, 17100, 18600], at: 56, comps: [64, 74, 47], index: -9.6, lineage: "Run 48, weekly bulletins 45/2025 to 44/2026" },
   R3: { n: 148, points: [13000, 14765, 16168, 17890, 19795, 21682, 24000], at: 92, comps: [86, 89, 93], index: -12, lineage: "Run 48, weekly bulletins 46/2025 to 45/2026" },
-  R5: { n: 36, points: [2700, 2960, 3180, 3420, 3660, 3930, 4200], at: 58, comps: [48, 71, 56], unverified: "TX-00399", index: 1.6, lineage: "Run 48, weekly bulletins 46/2025 to 45/2026" },
+  R5: { n: 36, points: [2700, 2960, 3180, 3420, 3660, 3930, 4200], at: 58, comps: [48, 71, 56], unverified: ["TX-00399"], index: 1.6, lineage: "Run 48, weekly bulletins 46/2025 to 45/2026" },
   R8: { n: 58, points: [7400, 8050, 8560, 9120, 9690, 10240, 11000], at: 45, comps: [40, 53, 33], index: -1.1, lineage: "Run 48, weekly bulletins 45/2025 to 44/2026" },
 };
 const LEVELS = [0, 10, 25, 50, 75, 90, 100];

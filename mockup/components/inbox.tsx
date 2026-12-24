@@ -2,8 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { FOOT, GROUP, SEV, SHORT, STAGES, TOPGAP, count, type Report, type Severity } from "../data/canvas.ts";
-import { shownReports } from "../data/activity.ts";
+import { FOOT, GROUP, SEV, SHORT, STAGES, TOPGAP, count, firmName, titleOf, type Report, type Severity } from "../data/canvas.ts";
+import { noOf, shownReports, versionOf } from "../data/activity.ts";
+import { searchText } from "../data/search.ts";
 import { gapOf } from "./gap.ts";
 import { useSession } from "./session.tsx";
 import { st } from "./st.ts";
@@ -21,17 +22,16 @@ const MATCH: Record<Status, (r: Report) => boolean> = {
 };
 const SEVERITIES: Severity[] = ["red", "amber", "info"];
 const FILL: Record<Severity, string> = { red: "fr", amber: "fa", info: "fi" };
-const valuerName = (r: Report): string => (r.v ? `Valuer ${r.v}` : "");
+const valuerName = (r: Report): string => firmName(r.v);
 const weight = (r: Report): number => count(r, "red") * 10 + count(r, "amber") + (r.busy ? -1 : 0);
 const SORTS: Record<Sort, (a: Report, b: Report) => number> = {
   urgent: (a, b) => weight(b) - weight(a) || a.t - b.t,
   new: (a, b) => b.t - a.t,
   prop: (a, b) => a.prop.localeCompare(b.prop, "en"),
 };
-/** R1 is only shown after its upload in this tab. */
-const isNew = (r: Report): boolean => r.id === "R1";
-const searchText = (r: Report): string =>
-  [r.id, r.prop, valuerName(r), r.m, ...r.f.map((f) => `${f.rule} ${f.title} ${SHORT[r.id + f.rule] ?? ""}`)].join(" ").toLowerCase();
+/** R1 and the user's own files are only shown after their upload in this tab. */
+const isNew = (r: Report): boolean => r.id === "R1" || !!r.own;
+const versionText = (r: Report): string => (versionOf(r.id) > 1 ? `Version ${versionOf(r.id)}` : "");
 
 export function Inbox({ initial }: { initial: DemoState }): React.JSX.Element {
   const router = useRouter();
@@ -45,7 +45,8 @@ export function Inbox({ initial }: { initial: DemoState }): React.JSX.Element {
   const [check, setCheck] = useState("");
   const [sort, setSort] = useState<Sort>("urgent");
   const [view, setView] = useState<"Cards" | "Table">("Cards");
-  const [open, setOpen] = useState(activity.r1Ready ? "R1" : "R4");
+  const added = reports.filter(isNew);
+  const [open, setOpen] = useState(added.at(0)?.id ?? "R4");
 
   const ok = demo === "normal";
   const base = demo === "empty" ? [] : reports;
@@ -65,7 +66,7 @@ export function Inbox({ initial }: { initial: DemoState }): React.JSX.Element {
     ["red", "With red findings", "ink", base.length ? `${all.filter((f) => f.sev === "red").length} red findings in total` : ""],
     ["ready", "Ready", "li", "checks finished"],
     ["busy", "Processing", "gy", "running checks"],
-    ["all", "All reports", "", activity.r1Ready ? "1 uploaded just now" : "uploaded 1 Dec 2026"],
+    ["all", "All reports", "", added.length ? `${added.length} uploaded just now` : "uploaded 1 Dec 2026"],
   ];
   const message =
     demo === "error" ? { t: "Reports could not be loaded", s: "The connection was lost. Your filters are kept.", b: "Try again", go: () => { setDemo("normal"); } }
@@ -98,7 +99,7 @@ export function Inbox({ initial }: { initial: DemoState }): React.JSX.Element {
             <label className="sr" htmlFor="fv">Valuer</label>
             <select id="fv" className="fld" value={valuer} onChange={(e) => { setValuer(e.target.value); }}>
               <option value="">All valuers</option>
-              {reports.flatMap((r) => (r.v ? [r.v] : [])).sort().map((v) => <option key={v} value={v}>Valuer {v}</option>)}
+              {[...new Set(reports.flatMap((r) => (r.v ? [r.v] : [])))].sort().map((v) => <option key={v} value={v}>{firmName(v)}</option>)}
             </select>
             <label className="sr" htmlFor="fs">Sort</label>
             <select id="fs" className="fld" value={sort} onChange={(e) => { setSort(e.target.value as Sort); }}>
@@ -117,7 +118,7 @@ export function Inbox({ initial }: { initial: DemoState }): React.JSX.Element {
                 <tbody>
                   {list.map((r) => (
                     <tr key={r.id} className={r.busy ? "" : "go"} onClick={() => { if (!r.busy) go(r.id); }}>
-                      <th scope="row"><button type="button" className="b" style={{ minHeight: 34, fontWeight: 700 }} disabled={!!r.busy}>{r.id} {r.prop}</button></th>
+                      <th scope="row"><button type="button" className="b" style={{ minHeight: 34, fontWeight: 700 }} disabled={!!r.busy}>{noOf(r.id)} {titleOf(r)}{versionText(r) && `, ${versionText(r).toLowerCase()}`}</button>{r.own?.title && <><br /><span className="mu s">{r.prop}</span></>}</th>
                       <td>{valuerName(r) || "Not matched"}</td><td>{r.m}</td><td>{r.busy ? "Running checks" : "Ready"}</td>
                       <td className="n">{r.busy ? "—" : count(r, "red")}</td><td className="n">{r.busy ? "—" : count(r, "amber")}</td><td className="n">{isNew(r) ? "Just now" : `09:${r.t}`}</td>
                     </tr>
@@ -126,7 +127,7 @@ export function Inbox({ initial }: { initial: DemoState }): React.JSX.Element {
               </table>
             </div>
           )}
-          <p className="mu s" style={{ padding: "12px 22px", borderTop: "1px solid var(--ln)" }}>{ok && `${list.length} of ${base.length} reports.`} {activity.r1Ready ? "R1 uploaded just now, the others" : "Uploaded"} 1 Dec 2026, Asia/Qatar (AST).</p>
+          <p className="mu s" style={{ padding: "12px 22px", borderTop: "1px solid var(--ln)" }}>{ok && `${list.length} of ${base.length} reports.`} {added.length ? `${added.map((r) => noOf(r.id)).join(", ")} uploaded just now, the others` : "Uploaded"} 1 Dec 2026, Asia/Qatar (AST).</p>
         </section>
         {ok && wide && (
           <div className="co">
@@ -160,15 +161,15 @@ export function Inbox({ initial }: { initial: DemoState }): React.JSX.Element {
 
 function Row({ r, open, toggle, go }: { r: Report; open: boolean; toggle: () => void; go: (id: string, rule?: string) => void }): React.JSX.Element {
   const flagged = r.f.filter((f) => f.sev !== "info");
-  const gap = gapOf(r.id, TOPGAP[r.id]);
+  const gap = gapOf(r, r.own ? r.f.find((f) => f.gap)?.rule : TOPGAP[r.id]);
   return (
     <article className={open ? "rw on" : "rw"}>
       <button type="button" aria-expanded={open} onClick={toggle}>
-        <span className="rid">{r.id}</span>
-        <span style={{ minWidth: 0 }}><strong style={st("display: block; font-size: 17px; line-height: 1.25")}>{r.prop}{isNew(r) && <Badge kind="ok" style="margin-left: 8px">Just now</Badge>}</strong><span className="mu s">{r.busy ? "Running checks" : `${valuerName(r)}, ${(r.m.split(" / ")[0] ?? "").toLowerCase()} approach`}</span></span>
+        <span className="rid">{noOf(r.id)}</span>
+        <span style={{ minWidth: 0 }}><strong style={st("display: block; font-size: 17px; line-height: 1.25; overflow-wrap: anywhere")}>{titleOf(r)}{isNew(r) && <Badge kind="ok" style="margin-left: 8px">Just now</Badge>}{versionText(r) && <Badge kind="info" style="margin-left: 8px">{versionText(r)}</Badge>}</strong><span className="mu s">{r.own?.title && <>{r.prop}<br /></>}{r.busy ? "Running checks" : `${valuerName(r) || "Valuer not found"}, ${(r.m.split(" / ")[0] ?? "").toLowerCase()} approach`}</span></span>
         <span style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
           {r.busy ? <Badge kind="info" icon="●">Processing</Badge>
-            : flagged.length ? flagged.map((f) => <SeverityBadge key={f.rule} sev={f.sev} text={SHORT[r.id + f.rule]} />)
+            : flagged.length ? flagged.map((f) => <SeverityBadge key={f.rule} sev={f.sev} text={SHORT[r.id + f.rule] ?? (r.own && f.title)} />)
             : <Badge kind="ok" icon="✓">No red or amber findings</Badge>}
         </span>
         <svg className="car" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 9l6 6 6-6" /></svg>
@@ -186,7 +187,7 @@ function Row({ r, open, toggle, go }: { r: Report; open: boolean; toggle: () => 
                 <p style={st("font-size: 25px; font-weight: 700; letter-spacing: -.03em; line-height: 1.2")}>{r.value}</p>
                 {gap && <div style={{ marginTop: 10 }}><div className={gap.cls} style={{ height: 16 }}><i className="a" style={{ width: gap.width }} /><i className="x" style={{ flex: "1 1 0" }} /></div><p className="s" style={{ marginTop: 5 }}><strong>{gap.tip}</strong> <span className="mu">{gap.vs}</span></p></div>}
               </div>
-              <button type="button" className="btn lime" onClick={() => { go(r.id); }}>Open {r.id}</button>
+              <button type="button" className="btn lime" onClick={() => { go(r.id); }}>Open {noOf(r.id)}</button>
             </div>
           )}
         </div>

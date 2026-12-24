@@ -5,22 +5,24 @@ import { SEV, SHORT, type QuoteId, type Report } from "../data/canvas.ts";
 import { docOf, quoteOf } from "../data/docs.ts";
 import { ExtractedPanel } from "./extracted-panel.tsx";
 import { FindingsPanel } from "./findings-panel.tsx";
+import { PdfPage } from "./pdf-page.tsx";
 import { useSession } from "./session.tsx";
 import { st } from "./st.ts";
 
-const PW = 640, PH = 905, GAP = 20; // A4
+const PW = 640, PH = 905, GAP = 20; // A4; uploaded files bring their own page sizes
 const ZOOMS = [0.6, 0.75, 0.9, 1, 1.15, 1.3, 1.5];
 const reducedMotion = (): boolean => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 interface Props { r: Report; tab: "findings" | "extracted"; finding?: string; state: "normal" | "loading" | "error" }
 
 export function DocWorkspace({ r, tab, finding, state }: Props): React.JSX.Element {
-  const { wide, record } = useSession();
+  const { wide, recordReport } = useSession();
   const { titles } = docOf(r.id);
+  const heights = titles.map((_, i) => heightOf(r.id, i + 1));
   const pageOf = useCallback((q: QuoteId | undefined): number => quoteOf(r.id, q)?.page ?? 0, [r.id]);
   const first = r.f.find((f) => f.rule === finding) ?? r.f[0];
   const [selected, setSelected] = useState(first?.rule ?? "");
-  const [quote, setQuote] = useState<QuoteId | null>(tab === "extracted" ? (quoteOf(r.id, "bua") ? "bua" : "area") : first?.q ?? null);
+  const [quote, setQuote] = useState<QuoteId | null>(tab === "extracted" ? (quoteOf(r.id, "bua") && !r.own ? "bua" : quoteOf(r.id, "area") ? "area" : null) : first?.q ?? null);
   const [page, setPage] = useState((quote && pageOf(quote)) || 1);
   const [zoom, setZoom] = useState(1);
   const [focus, setFocus] = useState(false);
@@ -32,11 +34,12 @@ export function DocWorkspace({ r, tab, finding, state }: Props): React.JSX.Eleme
   const doc = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const wire = useRef<SVGPathElement>(null);
+  const strip = useRef<HTMLDivElement>(null);
   const fitOn = useRef(true);
   const frame = useRef(0);
   // The scroll helpers read the latest values without being rebuilt.
-  const now = useRef({ quote, page, zoom });
-  now.current = { quote, page, zoom };
+  const now = useRef({ quote, page, zoom, heights });
+  now.current = { quote, page, zoom, heights };
 
   /** Draws the line from the highlighted quote to its row in the panel. */
   const drawWire = useCallback((): void => {
@@ -72,7 +75,7 @@ export function DocWorkspace({ r, tab, finding, state }: Props): React.JSX.Eleme
     frame.current = requestAnimationFrame(step);
   }, []);
 
-  const pageTop = (n: number): number => GAP + (n - 1) * (PH * now.current.zoom + GAP);
+  const pageTop = (n: number): number => now.current.heights.slice(0, n - 1).reduce((top, h) => top + h * now.current.zoom + GAP, GAP);
   const toPage = useCallback((n: number, instant = false): void => { scrollTo(pageTop(n) - 12, instant); }, [scrollTo]);
   const toQuote = useCallback((id: QuoteId, instant = false): void => {
     const d = doc.current, el = d?.querySelector(`[data-q="${id}"]`), sheet = el?.closest("[data-p]");
@@ -93,8 +96,8 @@ export function DocWorkspace({ r, tab, finding, state }: Props): React.JSX.Eleme
   }, [reveal]);
 
   const recordPage = useCallback((q: QuoteId | undefined): void => {
-    if (tab === "findings" && pageOf(q)) record("Access", `Viewed page ${pageOf(q)}`, `Report ${r.id}`);
-  }, [tab, pageOf, record, r.id]);
+    if (tab === "findings" && pageOf(q)) recordReport(`Viewed page ${pageOf(q)}`, r.id);
+  }, [tab, pageOf, recordReport, r.id]);
   // A finding picked in the inbox opens its page right away.
   useEffect(() => { if (finding) recordPage(r.f.find((f) => f.rule === finding)?.q); }, [finding, r, recordPage]);
   useEffect(() => { reveal(); }, [zoom, reveal]);
@@ -108,6 +111,11 @@ export function DocWorkspace({ r, tab, finding, state }: Props): React.JSX.Eleme
     observer.observe(d);
     return () => { observer.disconnect(); cancelAnimationFrame(frame.current); };
   }, [fit, pagesOn]);
+  // A long strip scrolls along with the page.
+  useEffect(() => {
+    const s = strip.current, on = s?.querySelector<HTMLElement>(".pg.on");
+    if (s && on && s.scrollWidth > s.clientWidth) s.scrollLeft = on.offsetLeft - s.offsetLeft - s.clientWidth / 2;
+  }, [page]);
   // Redraw after each render, and once more when the panel's opening animation has ended.
   useEffect(() => {
     drawWire();
@@ -129,20 +137,22 @@ export function DocWorkspace({ r, tab, finding, state }: Props): React.JSX.Eleme
   const onScroll = (): void => {
     const d = doc.current;
     if (!d) return;
-    const n = Math.floor((d.scrollTop + d.clientHeight * 0.45 - GAP) / (PH * zoom + GAP)) + 1;
-    setPage(Math.max(1, Math.min(titles.length, n)));
+    const middle = d.scrollTop + d.clientHeight * 0.45;
+    let n = 1, bottom = GAP + (heights[0] ?? PH) * zoom + GAP;
+    while (n < titles.length && middle >= bottom) bottom += (heights[n++] ?? PH) * zoom + GAP;
+    setPage(n);
     drawWire();
   };
 
   return (
     <>
       {pagesOn && (
-        <div className="line" role="group" aria-label="Pages of the report">
+        <div ref={strip} className="line" role="group" aria-label="Pages of the report" style={titles.length > 40 ? { overflowX: "auto", paddingBottom: 6 } : undefined}>
           {titles.map((title, i) => {
             const n = i + 1;
             const f = r.f.find((x) => pageOf(x.q) === n);
             return (
-              <button key={n} type="button" className={`pg${f ? " has" : ""}${page === n ? " on" : ""}`} aria-current={page === n ? "page" : undefined} aria-label={`Page ${n}${f ? `, ${SEV[f.sev][1]} finding: ${f.title}` : ""}`}
+              <button key={n} type="button" style={titles.length > 40 ? { flex: "0 0 34px" } : undefined} className={`pg${f ? " has" : ""}${page === n ? " on" : ""}`} aria-current={page === n ? "page" : undefined} aria-label={`Page ${n}${f ? `, ${SEV[f.sev][1]} finding: ${f.title}` : ""}`}
                 onClick={() => { if (f && tab === "findings") { setResets(resets + 1); pickFinding(f.rule); } else { setQuote(null); toPage(n); } }}>
                 {f && <span className={`pin ${f.sev === "red" ? "fr" : "fa"}`} aria-hidden="true"><span>{SEV[f.sev][0]}</span></span>}
                 {n}<span className="tip" aria-hidden="true">{(f && SHORT[r.id + f.rule]) ?? title}</span>
@@ -157,7 +167,7 @@ export function DocWorkspace({ r, tab, finding, state }: Props): React.JSX.Eleme
             <>
               <div className="scr" ref={doc} onScroll={onScroll} tabIndex={0} role="region" aria-label="Document pages">
                 <div style={st("display: flex; flex-direction: column; align-items: center; gap: 20px; width: max-content; min-width: 100%; padding: 20px")}>
-                  {titles.map((_, i) => <Sheet key={i} id={r.id} n={i + 1} zoom={zoom} quote={quote} hidden={hidden} near={Math.abs(i + 1 - page) <= 1} />)}
+                  {titles.map((_, i) => <Sheet key={i} id={r.id} n={i + 1} zoom={zoom} quote={quote} hidden={hidden} near={Math.abs(i + 1 - page) <= (r.own ? 2 : 1)} />)}
                 </div>
               </div>
               <div className="zm" role="group" aria-label="Zoom">
@@ -186,13 +196,19 @@ export function DocWorkspace({ r, tab, finding, state }: Props): React.JSX.Eleme
   );
 }
 
+/** Height of a page at 100%, drawn as wide as an A4 page. */
+function heightOf(id: string, n: number): number {
+  const size = docOf(id).sizes?.[n - 1];
+  return size ? (PW * size[1]) / size[0] : PH;
+}
+
 /** One page: its picture, with the quotes marked on top at their stored positions (FR-9-1). */
 function Sheet({ id, n, zoom, quote, hidden, near }: { id: string; n: number; zoom: number; quote: QuoteId | null; hidden: boolean; near: boolean }): React.JSX.Element {
   const quotes = Object.entries(docOf(id).quotes).filter(([, q]) => q.page === n);
   const place = ([left, top, width, height]: [number, number, number, number]): React.CSSProperties => ({ position: "absolute", left: `${left}%`, top: `${top}%`, width: `${width}%`, height: `${height}%` });
   return (
-    <div data-p={n} className="paper" style={{ position: "relative", flex: "none", width: PW * zoom, height: PH * zoom }}>
-      <img src={`/reports/${id}/${n}.webp`} alt={`Page ${n} of the report`} fetchPriority={near ? "high" : "low"} style={{ display: "block", width: "100%", height: "100%" }} />
+    <div data-p={n} className="paper" style={{ position: "relative", flex: "none", width: PW * zoom, height: heightOf(id, n) * zoom }}>
+      {docOf(id).sizes ? <PdfPage id={id} n={n} width={PW * zoom} near={near} /> : <img src={`/reports/${id}/${n}.webp`} alt={`Page ${n} of the report`} fetchPriority={near ? "high" : "low"} style={{ display: "block", width: "100%", height: "100%" }} />}
       {quotes.map(([key, q]) => key !== "hidden"
         ? q.boxes.map((b, i) => <span key={key + i} className={quote === key ? "mk on" : "mk"} data-q={key} data-text={q.text} style={{ ...place(b), mixBlendMode: "multiply" }} />)
         : q.boxes.map((b, i) => <span key={key + i} data-q={key} style={{ ...place(b), outline: hidden ? "2px dashed #A61B12" : undefined }} />))}

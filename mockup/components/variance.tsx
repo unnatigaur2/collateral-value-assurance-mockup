@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { daysBetween, signed } from "../data/calc.ts";
-import { fmt, type Report, type Severity } from "../data/canvas.ts";
+import { firmName, fmt, type Report, type Severity } from "../data/canvas.ts";
 import { INDEX_SINCE_PREVIOUS, changePct, historyOf, type Valuation } from "../data/insight.ts";
 import { st } from "./st.ts";
 import { Badge, SeverityBadge } from "./ui.tsx";
@@ -37,7 +37,7 @@ export function Variance({ r }: { r: Report }): React.JSX.Element {
           <span className="band" style={st(`left: ${me.x}%; margin-left: 17px; width: 4px; top: ${upper * 2.36}px; height: ${(lower - upper) * 2.36}px; background: repeating-linear-gradient(0deg, #A61B12 0 5px, transparent 5px 8px); border-radius: 0`)} />
           <strong style={st(`position: absolute; color: var(--red); left: ${me.x}%; margin-left: 26px; top: ${(upper + lower) * 1.18 - 11}px`)}>{tip}</strong>
           {pts.map((p, i) => [
-            <span key={`${p.date}-v`} className="lab" aria-hidden="true" style={{ left: `${p.x}%`, top: p.y * 2.36 + (below(p, i) ? 14 : -58), transform: close(p) ? "translateX(-85%)" : undefined }}><strong style={{ fontSize: 18 }}>{fmt(p.value)}</strong><br /><span className="mu">Valuer {p.firm}</span></span>,
+            <span key={`${p.date}-v`} className="lab" aria-hidden="true" style={{ left: `${p.x}%`, top: p.y * 2.36 + (below(p, i) ? 14 : -58), transform: close(p) ? "translateX(-85%)" : undefined }}><strong style={{ fontSize: 18 }}>{fmt(p.value)}</strong><br /><span className="mu">{firmName(p.firm)}</span></span>,
             <button key={p.date} type="button" className={`dot${i === last ? " dia" : ""}${at === i ? " on" : ""}`} style={{ left: `${p.x}%`, top: p.y * 2.36 }} aria-label={`${p.label}, ${p.date}, QAR ${fmt(p.value)}, Valuer ${p.firm}`} aria-pressed={at === i} onClick={() => { if (i !== last) setAt(i); }}><i /></button>,
             <span key={`${p.date}-d`} className="lab" aria-hidden="true" style={{ left: `${p.x}%`, top: 246, transform: close(p) ? "translateX(-88%)" : second && i === last ? "translateX(-42%)" : undefined }}><strong>{p.label}</strong><br /><span className="mu">{p.date}</span></span>,
           ])}
@@ -52,7 +52,7 @@ export function Variance({ r }: { r: Report }): React.JSX.Element {
       </section>
       <div className="co">
         {second && <SecondValuation change={changePct(second.value, own.value)} />}
-        {previous && <PreviousValuation change={changePct(previous.value, own.value)} since={previous.date} index={INDEX_SINCE_PREVIOUS[r.id]} />}
+        {previous && <PreviousValuation change={changePct(previous.value, own.value)} since={previous.date} index={INDEX_SINCE_PREVIOUS[r.id]} skipped={r.own?.skipped.find(([rule]) => rule === "VR-01")?.[2]} />}
         {!second && <Rule badge={<Badge kind="no" icon="–">Not applicable</Badge>} title="VR-02 Second valuation" text="There is no second valuation of this property in the collateral system." />}
       </div>
     </div>
@@ -82,8 +82,9 @@ function SecondValuation({ change }: { change: number }): React.JSX.Element {
 const moved = (n: number): string => `${n < 0 ? "fell" : "rose"} ${Math.abs(n).toFixed(1)}%`;
 
 /** VR-01, FR-5-1: more than 10 points away from the district index is amber. */
-function PreviousValuation({ change, since, index }: { change: number; since: string; index: number | undefined }): React.JSX.Element {
+function PreviousValuation({ change, since, index, skipped }: { change: number; since: string; index: number | undefined; skipped?: string }): React.JSX.Element {
   const title = "VR-01 Previous valuation";
+  if (skipped) return <Rule badge={<Badge kind="no" icon="–">Not checked</Badge>} title={title} text={`${skipped}.`} />;
   if (index === undefined) return <Rule badge={<Badge kind="no" icon="–">Not applicable</Badge>} title={title} text="There is no market index comparison for this property type." />;
   const apart = Math.abs(change - index);
   return (

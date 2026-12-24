@@ -1,7 +1,10 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { START, UPLOAD_MS, finishUpload, restore, startUpload, withEntry, type Activity, type AuditCategory } from "../data/activity.ts";
+import { START, UPLOAD_MS, addUpload, cleanTitle, clearR1, entityOf, finishUpload, nextId, nextVersion, restore, samePlot, startUpload, titleFor, versionName, versionsOf, withEntry, type Activity, type AuditCategory } from "../data/activity.ts";
+import { cleanFiles, forgetFiles, saveFile } from "./files.ts";
+import { OTHER_PLOT, Refused, going, intake, lastStages, precheck, type Job, type Pick } from "./intake.ts";
 
 export type Role = "Reviewer" | "Head of Valuation" | "Auditor";
 
@@ -23,7 +26,13 @@ interface Session {
   toggleTheme: () => void;
   activity: Activity;
   record: (category: AuditCategory, what: string, entity: string) => void;
+  /** Names the version of the report when it has more than one. */
+  recordReport: (what: string, id: string) => void;
   uploadR1: () => void;
+  jobs: Job[];
+  /** With `of`, a report number, the file becomes a new version of that report and keeps its title. */
+  uploadFiles: (files: Pick[], of?: string) => void;
+  dismiss: (key: number) => void;
 }
 
 const Context = createContext<Session | null>(null);
@@ -41,14 +50,20 @@ export function SessionProvider({ children }: { children: ReactNode }): React.JS
   const [dark, setDark] = useState(false);
   const [wide, setWide] = useState(true);
   const [activity, setActivity] = useState(START);
+  const [jobs, setJobs] = useState<Job[]>([]);
+  const latest = useRef(activity);
+  latest.current = activity;
+  const queue = useRef(Promise.resolve());
 
   useEffect(() => {
     // /login?reset=1 takes the demo back to the start.
     if (location.pathname === "/login" && new URLSearchParams(location.search).get("reset") === "1") {
       for (const key of ["cva-user", "cva-activity"]) sessionStorage.removeItem(key);
       localStorage.removeItem("cva-theme");
+      void forgetFiles();
       history.replaceState(history.state, "", "/login");
     }
+    void cleanFiles();
     setActivity(restore(sessionStorage.getItem("cva-activity")));
     const saved = sessionStorage.getItem("cva-user") ?? "";
     setUser(saved in USERS ? saved : "");
@@ -68,6 +83,13 @@ export function SessionProvider({ children }: { children: ReactNode }): React.JS
     };
   }, []);
 
+  // A result that comes in while the user is elsewhere is still shown on the next visit (T25).
+  const path = usePathname(), lastPath = useRef(path);
+  useEffect(() => {
+    if (lastPath.current === "/upload" && path !== "/upload") { setJobs(going); setActivity(clearR1); }
+    lastPath.current = path;
+  }, [path]);
+
   useEffect(() => { if (ready) sessionStorage.setItem("cva-activity", JSON.stringify(activity)); }, [ready, activity]);
 
   // The upload goes on when the user leaves the Upload page or refreshes it.
@@ -83,10 +105,51 @@ export function SessionProvider({ children }: { children: ReactNode }): React.JS
     setActivity((a) => withEntry(a, { at, who, category, what, entity }));
   }, []);
   const record = useCallback<Session["record"]>((...entry) => { recordAs(user, ...entry); }, [recordAs, user]);
+  const recordReport = useCallback<Session["recordReport"]>((what, id) => {
+    const at = Date.now();
+    setActivity((a) => withEntry(a, { at, who: user, category: "Access", what, entity: entityOf(a, id) }));
+  }, [user]);
+
+  /** Files are taken one after the other, so each gets the next report number. */
+  const uploadFiles = (files: Pick[], of?: string): void => {
+    const who = user;
+    const added = files.map(({ file, title }, i): [Job, File] => {
+      const refused = precheck(file);
+      return [{ key: Date.now() + i / 1000, file: file.name, state: refused ? "refused" : "waiting", stage: -1, notes: {}, text: refused, title: of ? titleFor(latest.current, of) : cleanTitle(title), of }, file];
+    });
+    setJobs((old) => [...added.map(([job]) => job), ...old]);
+    for (const [{ key, state, title }, file] of added) {
+      if (state === "refused") { recordAs(who, "Security", "Upload refused", "Upload"); continue; }
+      const update = (change: Partial<Job>): void => { setJobs((old) => old.map((j) => (j.key === key ? { ...j, ...change, notes: { ...j.notes, ...change.notes } } : j))); };
+      queue.current = queue.current.then(async () => {
+        try {
+          const { bytes, x } = await intake(file, (stage, notes) => { update({ state: "running", stage, notes }); });
+          const now = latest.current, current = of && now.uploads.find((u) => u.id === versionsOf(now, of).at(-1));
+          if (current && !samePlot(current.x, x)) throw new Refused(OTHER_PLOT);
+          const id = of ? nextVersion(now, of) : nextId(now);
+          recordAs(who, "Change", of ? "Uploaded new version" : "Uploaded report", of ? versionName(id) : `Report ${id}`);
+          await saveFile(id, bytes);
+          await lastStages((stage) => { update({ stage }); });
+          const at = Date.now();
+          setActivity((a) => addUpload(a, { id, file: file.name, size: file.size, x, title }, at));
+          update({ state: "ready", id });
+          // The next file needs the new list to find its own number.
+          await new Promise((done) => { setTimeout(done, 0); });
+        } catch (error) {
+          update({ state: "refused", text: error instanceof Refused ? error.message : "The file could not be read. Try again, or export the PDF again." });
+          recordAs(who, "Security", "Upload refused", "Upload");
+        }
+      });
+    }
+  };
 
   const value: Session = {
+    jobs,
+    uploadFiles,
+    dismiss: (key) => { setJobs((old) => old.filter((j) => j.key !== key)); },
     activity,
     record,
+    recordReport,
     uploadR1: () => { const at = Date.now(); setActivity((a) => startUpload(a, user, at)); },
     ready,
     user,

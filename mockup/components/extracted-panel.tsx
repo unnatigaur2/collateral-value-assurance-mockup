@@ -16,7 +16,7 @@ const WHY: Partial<Record<Field["state"], string>> = {
 export function ExtractedPanel({ r, onField, onScroll }: { r: Report; onField: (q: QuoteId | null, page: number) => void; onScroll: () => void }): React.JSX.Element {
   const fields = fieldsOf(r);
   const [show, setShow] = useState<"all" | "open">("all");
-  const [selected, setSelected] = useState(fields.find((f) => f.q === "bua")?.name ?? fields.find((f) => f.q === "area")?.name ?? "");
+  const [selected, setSelected] = useState((r.own ? undefined : fields.find((f) => f.q === "bua")?.name) ?? fields.find((f) => f.q === "area")?.name ?? "");
   const open = fields.filter((f) => f.state !== "v");
   const list = show === "all" ? fields : open;
   return (

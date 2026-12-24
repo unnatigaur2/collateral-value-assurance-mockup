@@ -1,11 +1,15 @@
-// What the user does in this browser tab: the upload of R1 and the audit entries. Kept in sessionStorage.
-import { AUD, FIRM, REPORTS, STAGES, type Report } from "./canvas.ts";
+// What the user does in this browser tab: the uploads and the audit entries. Kept in sessionStorage.
+import { AUD, FIRM, REPORTS, STAGES, count, type Report } from "./canvas.ts";
+import type { Extract } from "./extract.ts";
+import { reportFrom, type Upload } from "./rules.ts";
 
 export type AuditCategory = "Change" | "Security" | "Access";
 export interface Entry { at: number; who: string; category: AuditCategory; what: string; entity: string }
-export interface Activity { startedAt: number | null; r1Ready: boolean; entries: Entry[] }
-export const START: Activity = { startedAt: null, r1Ready: false, entries: [] };
+export interface Activity { startedAt: number | null; r1Ready: boolean; /** R1 is no longer listed on the Upload page. */ r1Cleared: boolean; entries: Entry[]; uploads: Upload[] }
+export const START: Activity = { startedAt: null, r1Ready: false, r1Cleared: false, entries: [], uploads: [] };
 
+export const MAX_BYTES = 50 * 1024 * 1024; // FR-1-1
+export const MAX_PAGES = 150;
 export const STAGE_MS = 1300;
 export const UPLOAD_MS = STAGES.length * STAGE_MS;
 
@@ -21,14 +25,52 @@ export function startUpload(a: Activity, who: string, at: number): Activity {
 export function finishUpload(a: Activity, at: number): Activity {
   return !a.startedAt || a.r1Ready ? a : withEntry({ ...a, r1Ready: true }, { at, who: "system", category: "Change", what: "Report ready", entity: "Report R1" });
 }
+/** When the user leaves the Upload page: a finished R1 is not listed there again. */
+export const clearR1 = (a: Activity): Activity => (a.r1Ready && !a.r1Cleared ? { ...a, r1Cleared: true } : a);
 export function restore(saved: string | null): Activity {
   try { return saved ? { ...START, ...(JSON.parse(saved) as Partial<Activity>) } : START; } catch { return START; }
 }
 
-/** R1 is in the inbox only after its upload. */
-export const shownReports = (a: Activity): Report[] => REPORTS.filter((r) => r.id !== "R1" || a.r1Ready);
-/** Valuer V05's only uploaded report is R1, so "red per upload" is empty until then. */
-export const shownFirms = (a: Activity): string[][] => FIRM.map((f) => (f[0] === "V05" && !a.r1Ready ? f.with(7, "—") : f));
+/** The user's own files come after the samples: R10, R11 and so on. */
+export const FIRST_OWN = 10;
+/** R10 is the first version of report R10, R10-2 its second. Users see the number and the version, not this id. */
+export const isOwnId = (id: string): boolean => /^R[1-9]\d+(-([2-9]|[1-9]\d+))?$/.test(id);
+export const noOf = (id: string): string => id.split("-")[0] ?? id;
+export const versionOf = (id: string): number => Number(id.split("-")[1] ?? 1);
+/** The ids of all versions of a report, oldest first. */
+export const versionsOf = (a: Activity, no: string): string[] => a.uploads.map((u) => u.id).filter((id) => noOf(id) === no);
+export const nextId = (a: Activity): string => `R${FIRST_OWN + new Set(a.uploads.map((u) => noOf(u.id))).size}`;
+export const nextVersion = (a: Activity, no: string): string => `${no}-${versionsOf(a, no).length + 1}`;
+export const MAX_TITLE = 80;
+/** No title when the user typed nothing. */
+export const cleanTitle = (text: string): string | undefined => text.replace(/\s+/g, " ").trim().slice(0, MAX_TITLE).trim() || undefined;
+/** A new version keeps the title of the report. */
+export const titleFor = (a: Activity, no: string): string | undefined => a.uploads.findLast((u) => noOf(u.id) === no)?.title;
+/** A new version must be for the plot of the current one. Without a plot number there, nothing can be compared. */
+export const samePlot = (current: Extract, next: Extract): boolean => !current.facts.plot || current.facts.plot.toUpperCase() === next.facts.plot?.toUpperCase();
+/** How the audit log names a report. */
+export const versionName = (id: string): string => `Report ${noOf(id)}, version ${versionOf(id)}`;
+export const entityOf = (a: Activity, id: string): string => (versionsOf(a, noOf(id)).length > 1 ? versionName(id) : `Report ${id}`);
+export function addUpload(a: Activity, u: Upload, at: number): Activity {
+  const next = { ...a, uploads: [...a.uploads, u] };
+  return withEntry(next, { at, who: "system", category: "Change", what: "Report ready", entity: entityOf(next, u.id) });
+}
+
+/** R1 and the user's own reports are in the inbox only after their upload, each in its latest version. */
+export const shownReports = (a: Activity): Report[] => [...a.uploads.filter((u) => versionsOf(a, noOf(u.id)).at(-1) === u.id).map(reportFrom), ...REPORTS.filter((r) => r.id !== "R1" || a.r1Ready)];
+/** A report by its id, also an earlier version. */
+export function reportIn(a: Activity, id: string): Report | undefined {
+  const own = a.uploads.find((u) => u.id === id);
+  return own ? reportFrom(own) : shownReports(a).find((r) => r.id === id);
+}
+/** "Red per upload" counts the reports in the inbox, so it changes with each upload. */
+export const shownFirms = (a: Activity): string[][] => {
+  const reports = shownReports(a);
+  return FIRM.map((f) => {
+    const own = reports.filter((r) => r.v === f[0]);
+    return f.with(7, own.length ? (own.reduce((sum, r) => sum + count(r, "red"), 0) / own.length).toFixed(1) : "—");
+  });
+};
 
 const QATAR = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Qatar", year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
 const DAY = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Qatar", year: "numeric", month: "2-digit", day: "2-digit" });

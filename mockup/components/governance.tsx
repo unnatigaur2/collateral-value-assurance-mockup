@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { money } from "../data/calc.ts";
-import { HIST, fmt, type Report } from "../data/canvas.ts";
+import { HIST, firmName, fmt, type Report } from "../data/canvas.ts";
 import { DUAL_THRESHOLD, EXPOSURE, MAX_SAME_FIRM, historyOf, sameFirmRun } from "../data/insight.ts";
 import { useSession } from "./session.tsx";
 import { st } from "./st.ts";
@@ -18,7 +18,7 @@ export function Governance({ r }: { r: Report }): React.JSX.Element {
       {r.f.some((f) => f.rule === "CK-10") && (
         <section className="pn co" style={{ gap: 8 }}>
           <div className="ro"><SeverityBadge sev="red" /><h2>CK-10 Firm not on the panel at report date</h2><span className="feed end">Simulated feed — panel register format</span></div>
-          <p>Valuer {r.v}’s panel status had expired by the report date.</p>
+          <p>{firmName(r.v)}’s panel status had expired by the report date.</p>
         </section>
       )}
       <DualValuation r={r} />
@@ -34,14 +34,14 @@ function Rotation({ r, flagged }: { r: Report; flagged: boolean }): React.JSX.El
   return (
     <section className="pn co" aria-label="Rotation">
       <div className="ro">{flagged ? <SeverityBadge sev="amber" /> : <Badge kind="ok" icon="✓">No finding</Badge>}<h2>GV-01 Rotation</h2><span className="feed end">Simulated feed — collateral system format</span></div>
-      <p style={st("font-size: 38px; line-height: 1.05; letter-spacing: -.04em; font-weight: 700")}>Valuer {r.v}, {COUNT[run.length]}</p>
+      <p style={st("font-size: 38px; line-height: 1.05; letter-spacing: -.04em; font-weight: 700")}>{firmName(r.v)}, {COUNT[run.length]}</p>
       <div style={{ display: "grid", gridTemplateColumns: wide ? "repeat(3, 1fr)" : "minmax(0, 1fr)", gap: 12 }}>
         {run.map((v, i) => {
           const own = i === run.length - 1;
-          const source = own ? "This report (uploaded)" : HIST.find(([date]) => date === v.date)?.[3] ?? "Collateral system, current";
+          const source = own ? "This report (uploaded)" : HIST.find(([date, , value]) => date === v.date && value === v.value)?.[3] ?? "Collateral system, current";
           return (
             <button key={v.date} type="button" className={`tile ${own ? "ink" : i ? "li" : ""}${at === i ? " on" : ""}`} style={{ minHeight: 172, gap: 4, animation: "rise 360ms ease both", animationDelay: `${i * 130}ms` }} aria-pressed={at === i} onClick={() => { setAt(i); }}>
-              <span className="b" style={st("font-size: 44px; line-height: 1; letter-spacing: -.04em")}>{i + 1}</span><strong style={{ fontSize: 21 }}>QAR {fmt(v.value)}</strong><span className="b">{v.date}</span><span className="mu s">Valuer {v.firm}. {source}</span>
+              <span className="b" style={st("font-size: 44px; line-height: 1; letter-spacing: -.04em")}>{i + 1}</span><strong style={{ fontSize: 21 }}>QAR {fmt(v.value)}</strong><span className="b">{v.date}</span><span className="mu s">{firmName(v.firm)}. {source}</span>
             </button>
           );
         })}

@@ -1,19 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { FLOW, HIST, fmt, type QuoteId } from "../data/canvas.ts";
+import { FLOW, HIST, fmt, type Finding, type QuoteId, type Report } from "../data/canvas.ts";
 import { docOf, quoteOf } from "../data/docs.ts";
 import { BENCH, subjectRate } from "../data/insight.ts";
 import { gapOf } from "./gap.ts";
 import { st } from "./st.ts";
 
-export const hasFlow = (id: string, rule: string): boolean => id + rule in FLOW;
+export const hasFlow = (r: Report, f: Finding): boolean => !!f.flow || r.id + f.rule in FLOW;
 
 /** The small drawing inside an open finding. */
-export function FindingArt({ id, rule, quote, onQuote }: { id: string; rule: string; quote: QuoteId | null; onQuote: (q: QuoteId) => void }): React.JSX.Element {
+export function FindingArt({ r, f, quote, onQuote }: { r: Report; f: Finding; quote: QuoteId | null; onQuote: (q: QuoteId) => void }): React.JSX.Element {
+  const { id } = r, { rule } = f;
   const key = id + rule;
-  const flow = FLOW[key];
-  const gap = rule === "BM-01" ? null : gapOf(id, rule);
+  const flow = f.flow ?? FLOW[key];
+  // R3 has its own drawing for BM-01.
+  const gap = key === "R3BM-01" ? null : gapOf(r, rule);
   return (
     <>
       {flow && (

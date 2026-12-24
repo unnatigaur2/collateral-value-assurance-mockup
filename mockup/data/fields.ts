@@ -6,6 +6,7 @@ import { docOf, quoteOf } from "./docs.ts";
 export interface Field { group: string; name: string; value: string; q: string | null; page: number; quote: string; state: "v" | "u" | "n"; why?: string }
 
 export function fieldsOf(r: Report): Field[] {
+  if (r.own) return r.own.fields;
   if (r.id === "R1") return DATA.map(([group, name, value, q, page, quote, state]) => ({ group, name, value, q: q || null, page, quote, state }));
   const { facts: f, comps } = docOf(r.id);
   const found = (group: string, name: string, value: string, q: string, why?: string): Field => {

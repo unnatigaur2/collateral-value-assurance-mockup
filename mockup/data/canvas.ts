@@ -1,5 +1,7 @@
 // Sample data for the mockup, copied from the Version 2 canvas. All figures are illustrative.
 // Added for the mockup: the values and dates of R2, R5, R7 and R8, the index change of R2, and the quote of each finding.
+import type { Field } from "./fields.ts";
+
 export type Severity = "red" | "amber" | "info";
 /** Key of a quote in reports.json. */
 export type QuoteId = string;
@@ -7,11 +9,23 @@ export interface Finding {
   sev: Severity; rule: string; title: string; text: string;
   q?: QuoteId; sys?: number; feed?: string; note?: string;
   figs?: [string, string][]; src?: [string, string, QuoteId][];
+  // Drawings of an uploaded report's finding. Those of the samples are in FLOW and GAP.
+  flow?: Flow; gap?: GapData;
+}
+export type Flow = [op: string, label: string, value: string, unit: string, q?: QuoteId][];
+export type GapData = [number, number, string, string, string, string, string, string];
+/** What only a report uploaded by the user has. */
+export interface Own {
+  file: string; title?: string; fields: Field[]; skipped: [rule: string, name: string, why: string][]; passed: string[];
+  match: string | null; // the sample report with the same property
+  gates: Partial<Record<string, { title: string; text: string }>>; // tabs without figures, with the reason
 }
 export interface Report {
   id: string; prop: string; v: string; m: string; t: number;
-  value?: string; date?: string; busy?: number; f: Finding[];
+  value?: string; date?: string; busy?: number; f: Finding[]; own?: Own;
 }
+/** The user's title, or else the property type and district. */
+export const titleOf = (r: Report): string => r.own?.title ?? r.prop;
 const F = (sev: Severity, rule: string, title: string, text: string, x: Partial<Finding> = {}): Finding => ({ sev, rule, title, text, ...x });
 
 export const NA = 'Not applicable: income-producing asset — a sales-rate benchmark is not a meaningful indicator; rent/yield evidence is a pilot item.';
@@ -64,10 +78,10 @@ export const DATA: [string, string, string, QuoteId | "", number, string, "v" | 
   ['Valuation', 'Market value', 'QAR 7,650,000.00', 'value', 16, 'the Market Value is QAR 7,650,000', 'v'], ['Valuation', 'Value in words', '7,200,000', 'words', 18, 'Seven million two hundred thousand Qatari Riyals', 'v'], ['Valuation', 'Adopted rate', 'QAR 8,000.00 per sqm', 'rate', 15, 'we have adopted a rate of QAR 8,000 per sq m', 'v'],
   ['Dates', 'Valuation date', '10 Nov 2026', 'vdate', 1, '10 Nov 2026', 'v'], ['Valuer', 'Firm', 'Valuer V05', 'firm', 2, 'prepared by Valuer V05', 'v']];
 
-export const FLOW: Record<string, [op: string, label: string, value: string, unit: string, q?: QuoteId][]> = { 'R1RC-01': [['', 'Plot area', '900.00', 'sqm', 'area'], ['×', 'Adopted rate', '8,000.00', 'QAR per sqm', 'rate'], ['=', 'Recalculated', '7,200,000.00', 'QAR']], 'R4RC-05': [['', 'NOI', '1,000,000.00', 'QAR', 'noi'], ['÷', 'Yield', '8.00%', 'per annum', 'yield'], ['=', 'Recalculated', '12,500,000.00', 'QAR']] };
+export const FLOW: Record<string, Flow> = { 'R1RC-01': [['', 'Plot area', '900.00', 'sqm', 'area'], ['×', 'Adopted rate', '8,000.00', 'QAR per sqm', 'rate'], ['=', 'Recalculated', '7,200,000.00', 'QAR']], 'R4RC-05': [['', 'NOI', '1,000,000.00', 'QAR', 'noi'], ['÷', 'Yield', '8.00%', 'per annum', 'yield'], ['=', 'Recalculated', '12,500,000.00', 'QAR']] };
 
 // larger, smaller, labels, tip, comparison text
-export const GAP: Record<string, [number, number, string, string, string, string, string, string]> = {
+export const GAP: Record<string, GapData> = {
   'R1RC-01': [7650000, 7200000, '7,650,000.00', '7,200,000.00', 'Stated, QAR', 'Recalculated, QAR', '+6.25%', 'stated against recalculated'],
   'R1CK-24': [7650000, 7200000, '7,650,000', '7,200,000', 'In figures, QAR', 'In words, QAR', '450,000', 'QAR between figures and words'],
   'R4RC-05': [13400000, 12500000, '13,400,000.00', '12,500,000.00', 'Stated, QAR', 'Recalculated, QAR', '+7.20%', 'stated against recalculated'],
@@ -102,5 +116,6 @@ export const VALS: string[][] = [['PROP-0388', 'Apartment, The Pearl', '14 Oct 2
 export const AUD: string[][] = [['4,218', '10:04:51', 'auditor1', 'Access', 'Viewed report', 'Report R4'], ['4,217', '10:03:12', 'auditor1', 'Security', 'Signed in', 'Session'], ['4,216', '09:58:40', 'head1', 'Access', 'Exported scorecard CSV', 'Valuer scorecard'], ['4,215', '09:55:02', 'head1', 'Access', 'Viewed scorecard', 'Valuer scorecard'], ['4,214', '09:54:30', 'head1', 'Security', 'Signed in', 'Session'], ['4,213', '09:31:18', 'reviewer1', 'Access', 'Viewed page 16', 'Report R4'], ['4,212', '09:24:44', 'system', 'Change', 'Report ready', 'Report R4'], ['4,211', '09:22:07', 'reviewer1', 'Change', 'Uploaded report', 'Report R4'], ['4,210', '09:09:21', 'reviewer1', 'Security', 'Signed in', 'Session']];
 
 export const report = (id: string): Report | undefined => REPORTS.find((r) => r.id === id);
+export const firmName = (v: string): string => (/^V\d{2}$/.test(v) ? `Valuer ${v}` : v);
 export const count = (r: Report, s: Severity): number => r.f.filter((x) => x.sev === s).length;
 export const fmt = (n: number): string => n.toLocaleString("en-US");

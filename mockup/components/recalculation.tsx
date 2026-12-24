@@ -11,17 +11,23 @@ import { Badge, SeverityBadge } from "./ui.tsx";
 export function Recalculation({ r }: { r: Report }): React.JSX.Element {
   const { facts } = docOf(r.id);
   const eq = equation(r.id);
-  if (!eq) return <CompletenessOnly id={r.id} />;
+  if (!eq) return <CompletenessOnly r={r} />;
   return (
     <div className="fade co">
       <Formula id={r.id} eq={eq} />
-      {facts.kind === "comparison" ? <Adjustments r={r} /> : <NetIncome facts={facts} />}
+      {facts.kind === "comparison" ? <Adjustments r={r} /> : <NetIncome r={r} facts={facts} />}
       {facts.restricted && <RestrictedMarketing id={r.id} marketValue={facts.value} {...facts.restricted} />}
     </div>
   );
 }
 
-const Result = ({ rule, ok }: { rule: string; ok: boolean }): React.JSX.Element => (ok ? <Badge kind="ok" icon="✓">{rule} no finding</Badge> : <SeverityBadge sev="red" text={`${rule} red`} />);
+/** What a check gave: a finding, nothing, or not checked. */
+function Result({ r, rule }: { r: Report; rule: string }): React.JSX.Element {
+  const finding = r.f.find((f) => f.rule === rule);
+  if (finding) return <SeverityBadge sev={finding.sev} text={`${rule} ${finding.sev}`} />;
+  return skipOf(r, rule) ? <Badge kind="no" icon="–">{rule} not checked</Badge> : <Badge kind="ok" icon="✓">{rule} no finding</Badge>;
+}
+const skipOf = (r: Report, rule: string): string | undefined => r.own?.skipped.find(([name]) => name === rule)?.[2];
 
 function Formula({ id, eq }: { id: string; eq: Equation }): React.JSX.Element {
   const { wide } = useSession();
@@ -67,12 +73,16 @@ function Adjustments({ r }: { r: Report }): React.JSX.Element {
   const x = (n: number): number => 24 + ((n - low) / range) * 68;
   const after = comps.map((c) => c.adjusted), min = Math.min(...after), max = Math.max(...after);
   const change = (n: number): string => (n ? signed(n, 0) : "0%");
-  const wordsOff = r.f.some((f) => f.rule === "CK-24");
+  const wordsOff = r.f.some((f) => f.rule === "CK-24"), noWords = skipOf(r, "CK-24");
+  const inside = adopted >= min && adopted <= max;
+  const follows = (c: (typeof comps)[number]): boolean => Math.abs(c.adjusted / (c.rate * (1 + c.change / 100)) - 1) <= 0.005;
+  const off = comps.filter((c) => !follows(c)).length;
+  const noTable = skipOf(r, "RC-02") ?? skipOf(r, "RC-03");
   return (
     <div className="two">
       <section className="pn co" aria-label="Comparable adjustments">
-        <div className="ro"><h2>Comparable adjustments</h2><span className="end"><Result rule="RC-02" ok /></span></div>
-        <div className="plot" style={{ height: 196 }}>
+        <div className="ro"><h2>Comparable adjustments</h2><span className="end"><Result r={r} rule="RC-02" /></span></div>
+        {noTable ? <p>{noTable}.</p> : <><div className="plot" style={{ height: 40 + comps.length * 52 }}>
           <span className="band" style={st(`left: ${x(adopted)}%; width: 2px; top: 22px; bottom: 4px; background: var(--in)`)} />
           <span className="lab b" style={{ left: `${x(adopted)}%`, top: 0 }}>Adopted {fmt(adopted)}</span>
           {comps.map((c, i) => {
@@ -88,18 +98,20 @@ function Adjustments({ r }: { r: Report }): React.JSX.Element {
             );
           })}
         </div>
-        {cur && <p className="rd"><strong>{money(cur.rate)} → {money(cur.adjusted)}</strong><span>Comparable {at + 1}, adjusted {change(cur.change)}</span><span className="mu">matches the report</span></p>}
-        <p className="mu s">○ rate in the report, ● after adjustment, QAR per sqm. All {comps.length === 3 ? "three" : comps.length} match the report, page {quoteOf(r.id, "comps")?.page}.</p>
+        {cur && <p className="rd"><strong>{money(cur.rate)} → {money(cur.adjusted)}</strong><span>Comparable {at + 1}, adjusted {change(cur.change)}</span><span className="mu">{follows(cur) ? "matches the report" : `the report’s own adjustment gives ${money(cur.rate * (1 + cur.change / 100))}`}</span></p>}
+        <p className="mu s">○ rate in the report, ● after adjustment, QAR per sqm. {off ? `${off} of ${comps.length} do not follow from the adjustment` : `All ${comps.length === 3 ? "three" : comps.length} match the report`}, page {(quoteOf(r.id, "comps") ?? quoteOf(r.id, "comp1"))?.page}.</p></>}
       </section>
       <div className="co">
-        <section className="pn co" style={{ gap: 8 }}><span><Result rule="RC-03" ok /></span><h2>The adopted rate fits its evidence</h2><p>{money(adopted)} is within the adjusted range, {money(min)} to {money(max)}.</p></section>
-        <section className="pn co" style={{ gap: 8 }}><span><Result rule="CK-24" ok={!wordsOff} /></span><h2>Words and figures {wordsOff ? "differ" : "agree"}</h2><div className="kv" style={{ border: 0 }}><span className="mu">Figures, page {quoteOf(r.id, "value")?.page}</span><strong>{fmt(facts.value)}</strong></div><div className="kv"><span className="mu">Words, page {quoteOf(r.id, "words")?.page}</span><strong>{facts.words.toLowerCase()}</strong></div></section>
+        <section className="pn co" style={{ gap: 8 }}><span><Result r={r} rule="RC-03" /></span><h2>{noTable ? "The adopted rate and its evidence" : inside ? "The adopted rate fits its evidence" : "The adopted rate is outside its evidence"}</h2><p>{noTable ? `${noTable}.` : `${money(adopted)} is ${inside ? "within" : "outside"} the adjusted range, ${money(min)} to ${money(max)}.`}</p></section>
+        <section className="pn co" style={{ gap: 8 }}><span><Result r={r} rule="CK-24" /></span><h2>{noWords ? "Value in words not found" : `Words and figures ${wordsOff ? "differ" : "agree"}`}</h2><div className="kv" style={{ border: 0 }}><span className="mu">Figures, page {quoteOf(r.id, "value")?.page}</span><strong>{fmt(facts.value)}</strong></div>{!noWords && <div className="kv"><span className="mu">Words, page {quoteOf(r.id, "words")?.page}</span><strong>{facts.words.toLowerCase()}</strong></div>}</section>
       </div>
     </div>
   );
 }
 
-function NetIncome({ facts }: { facts: Facts }): React.JSX.Element {
+function NetIncome({ r, facts }: { r: Report; facts: Facts }): React.JSX.Element {
+  const lacking = r.own && [["gross rent", facts.rent], ["occupancy", facts.occupancy], ["operating costs", facts.costs]].filter(([, v]) => v === undefined).map(([name]) => name);
+  if (lacking?.length) return <section className="pn co" aria-label="Net operating income"><div className="ro"><Result r={r} rule="RC-04" /><h2>Net operating income</h2></div><p>The steps to the net operating income cannot be drawn: {lacking.join(", ")} not found in the report.</p></section>;
   const { rent = 0, vacancy = 0, costs = 0, noi = 0, occupancy = 100 } = facts;
   const missing = occupancy < 100 && !vacancy;
   const allowance = (rent * vacancy) / 100, scale = 140 / rent;
@@ -128,8 +140,8 @@ function NetIncome({ facts }: { facts: Facts }): React.JSX.Element {
   );
 }
 
-function CompletenessOnly({ id }: { id: string }): React.JSX.Element {
-  const f = docOf(id).facts;
+function CompletenessOnly({ r }: { r: Report }): React.JSX.Element {
+  const { id } = r, f = docOf(id).facts;
   // What CK-28 looks for, CVA-SPEC.md §12 (M2).
   const inputs: [string, string, string][] = [
     ["Discount rate stated", `${f.discount}%`, "discount"],
@@ -142,8 +154,8 @@ function CompletenessOnly({ id }: { id: string }): React.JSX.Element {
       <p style={st("font-size: 46px; line-height: 1.04; letter-spacing: -.04em; font-weight: 700; max-width: 780px")}>Discounted cash flow is not recalculated</p>
       <p className="mu" style={{ fontSize: 18, maxWidth: 660 }}>Structural completeness checks only (CK-28…31); no recalculation. The same applies to residual, profits and DRC reports.</p>
       <div className="pn co" style={{ width: "100%", maxWidth: 660, gap: 4 }}>
-        <div className="ro" style={{ paddingBottom: 8 }}><h2>CK-28 DCF completeness</h2><span className="end"><Badge kind="ok" icon="✓">No finding</Badge></span></div>
-        {inputs.map(([label, value, q]) => <div key={label} className="kv"><span>{label}</span><span className="ro" style={{ gap: 12 }}><strong>{value}</strong><span className="mu">Page {quoteOf(id, q)?.page}</span><Badge kind="ok" icon="✓">Yes</Badge></span></div>)}
+        <div className="ro" style={{ paddingBottom: 8 }}><h2>CK-28 DCF completeness</h2><span className="end"><Result r={r} rule="CK-28" /></span></div>
+        {inputs.map(([label, value, q]) => <div key={label} className="kv"><span>{label}</span><span className="ro" style={{ gap: 12 }}>{quoteOf(id, q) ? <><strong>{value}</strong><span className="mu">Page {quoteOf(id, q)?.page}</span><Badge kind="ok" icon="✓">Yes</Badge></> : <Badge kind="no" icon="–">Not found</Badge>}</span></div>)}
       </div>
     </section>
   );

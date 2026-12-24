@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { signed } from "../data/calc.ts";
+import { money, signed } from "../data/calc.ts";
 import { NA, fmt, type Report } from "../data/canvas.ts";
 import { docOf } from "../data/docs.ts";
 import { BENCH, deviation, medianOf, salesOf, subjectRate, type Benchmark as Data } from "../data/insight.ts";
@@ -86,8 +86,8 @@ function Distribution({ r, data }: { r: Report; data: Data }): React.JSX.Element
               <tbody>
                 {compared.map((c, i) => (
                   <tr key={c.ref} className={onComp(i) ? "go on" : "go"} onClick={() => { setComps(true); setPick(["comp", i]); }}>
-                    <th scope="row">{c.ref}</th><td>{c.date}</td><td className="n">{fmt(c.area)}.00</td><td className="n">{fmt(c.rate)}</td><td className="n">P{data.comps[i]}</td>
-                    <td>{c.ref === data.unverified ? <SeverityBadge sev="amber" text="Unverified, BM-02" /> : <Badge kind="ok" icon="✓">Verified</Badge>}</td>
+                    <th scope="row">{c.ref}</th><td>{c.date}</td><td className="n">{money(c.area)}</td><td className="n">{fmt(c.rate)}</td><td className="n">P{data.comps[i]}</td>
+                    <td>{data.unverified?.includes(c.ref) ? <SeverityBadge sev="amber" text="Unverified, BM-02" /> : <Badge kind="ok" icon="✓">Verified</Badge>}</td>
                   </tr>
                 ))}
               </tbody>
@@ -97,7 +97,7 @@ function Distribution({ r, data }: { r: Report; data: Data }): React.JSX.Element
         <section className="pn">
           <div className="ro"><h2>How sure is this?</h2><span className="end"><Badge kind="ok" icon="✓">High confidence</Badge></span></div>
           <div style={{ paddingTop: 8 }}>
-            {[["Peer sales", String(data.n)], ["Period", `12 months to ${facts.valued}`], ["Area basis", facts.basis === "unit" ? "Unit" : "Plot"], ["Index since comparables", signed(data.index, 1)], ["Lineage", data.lineage]].map(([k, v]) => <div key={k} className="kv"><span className="mu">{k}</span><strong>{v}</strong></div>)}
+            {[["Peer sales", String(data.n)], ["Period", `12 months to ${facts.valued}`], ["Area basis", facts.basis === "unit" ? "Unit" : "Plot"], ["Index since comparables", Number.isNaN(data.index) ? "Not checked" : signed(data.index, 1)], ["Lineage", data.lineage]].map(([k, v]) => <div key={k} className="kv"><span className="mu">{k}</span><strong>{v}</strong></div>)}
           </div>
         </section>
       </div>

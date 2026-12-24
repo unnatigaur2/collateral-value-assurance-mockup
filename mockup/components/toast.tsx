@@ -11,7 +11,7 @@ export function useToast(): [toast: React.ReactNode, say: (text: string) => void
   return [text && <p className="toast" role="status">{text}</p>, setText];
 }
 
-export function download(name: string, type: string, content: string): void {
+export function download(name: string, type: string, content: BlobPart): void {
   const url = URL.createObjectURL(new Blob([content], { type }));
   const link = document.createElement("a");
   link.href = url;
