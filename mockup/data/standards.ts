@@ -1,0 +1,23 @@
+// The Standards screen: security controls of the main CVA application, not of this mockup.
+// Only what is in the main repository and tested may be "tested". Standards are matched by topic.
+// Checked against collateral-value-assurance main at commit 497883c, 23 Dec 2026.
+export const CHECKED = "23 Dec 2026, version 497883c";
+
+export interface Control { name: string; iso: string; isoName: string; nia: string; does: string; tried: string; result: string; evidence: string; status: "tested" | "part"; left?: string }
+export const CONTROLS: Control[] = [
+  { name: "Separate database accounts", iso: "8.2", isoName: "Privileged access rights", nia: "Access control", does: "The application has its own limited account. It cannot change the structure of the database.", tried: "Drop a table with the application’s account", result: "ERROR: must be owner of table loan", evidence: "test_database_roles.py", status: "tested" },
+  { name: "Protected audit records", iso: "8.15", isoName: "Logging", nia: "Logging and monitoring", does: "Audit records can be added and read. The database refuses changes and deletions, even from its administrator.", tried: "Delete audit records as database administrator", result: "ERROR: audit_log is append-only", evidence: "test_database_roles.py", status: "part", left: "Still to build: recording what users do, and the audit chain check." },
+  { name: "Closed internal network", iso: "8.22", isoName: "Segregation of networks", nia: "Network security", does: "Application services have no direct way out. One gateway lets traffic through to approved addresses only.", tried: "Send data from the application to example.com", result: "403 Forbidden", evidence: "test_platform_egress.py", status: "tested" },
+  { name: "Locked-down services", iso: "8.9", isoName: "Configuration management", nia: "Product security", does: "Every service runs with a read-only file system, no extra system permissions and fixed resource limits.", tried: "Write a file inside the application", result: "Read-only file system", evidence: "test_platform_hardening.py", status: "tested" },
+  { name: "Passwords and keys", iso: "5.17", isoName: "Authentication information", nia: "Access control", does: "Secrets are random, kept out of the code and given to services as files. The full code history is scanned for leaks.", tried: "Save a password in the code", result: "The change is blocked", evidence: "test_platform_secret_scan.py", status: "tested" },
+  { name: "Vulnerability scanning", iso: "8.8", isoName: "Management of technical vulnerabilities", nia: "Software security", does: "Libraries and images are scanned. An accepted risk needs an owner, a reason and an end date within 90 days.", tried: "Use an exception after its end date", result: "The build fails", evidence: "test_platform_security_gate.py", status: "tested" },
+  { name: "Safe coding checks", iso: "8.28", isoName: "Secure coding", nia: "Software security", does: "Two scanners check the code for unsafe patterns. Developers cannot silence a warning inside the code.", tried: "Add a known unsafe pattern", result: "The build fails", evidence: "test_platform_sast.py", status: "tested" },
+  { name: "Verified outside software", iso: "5.21", isoName: "ICT supply chain security", nia: "Third-party security", does: "Every library is locked to an exact version and fingerprint. Each image gets a full parts list (SBOM).", tried: "Build with a fixable high-risk weakness in an image", result: "The build fails", evidence: "test_platform_image_scan.py", status: "tested" },
+  { name: "Separate environments", iso: "8.31", isoName: "Separation of environments", nia: "Change management", does: "CVA must be told where it runs: development, test, demo or production.", tried: "Start with an unknown environment", result: "CVA refuses to start", evidence: "test_platform_api.py", status: "tested" },
+  { name: "Controlled changes", iso: "8.32", isoName: "Change management", nia: "Change management", does: "A code change needs a matching specification change, and its reason is kept on record.", tried: "Change code without its specification", result: "The check fails", evidence: "ci.yml, job spec-check", status: "tested" },
+];
+
+export const NEXT: [when: string, items: string[]][] = [
+  ["Being built next", ["Sign-in and access by role", "Encryption of stored files, and HTTPS", "Virus scan of every upload", "Record of user activity"]],
+  ["Before real data is used", ["Independent penetration test", "Your own security review", "An AI model your bank approves", "QCB data and AI rules: close the open points"]],
+];

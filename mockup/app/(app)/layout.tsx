@@ -11,7 +11,12 @@ const MENU: { label: string; path: string; icon: string; count?: number; roles: 
   { label: "Reports", path: "/reports", icon: "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6", roles: ["Reviewer", "Head of Valuation", "Auditor"] },
   { label: "Upload", path: "/upload", icon: "M12 16V4M7 9l5-5 5 5M4 16v4h16v-4", roles: ["Reviewer", "Head of Valuation"] },
   { label: "Valuer scorecard", path: "/valuers", icon: "M5 20V10M12 20V4M19 20v-7M3 20h18", count: FIRM.length, roles: ["Head of Valuation", "Auditor"] },
+  { label: "Portfolio", path: "/portfolio", icon: "M3 21V9l9-6 9 6v12zM9 21v-7h6v7", roles: ["Head of Valuation", "Auditor"] },
+  { label: "Stress test", path: "/stress", icon: "M3 6l6 6 4-4 8 9M21 11v6h-6", roles: ["Head of Valuation", "Auditor"] },
+  { label: "Revaluation list", path: "/revaluation", icon: "M20 11a8 8 0 1 0-2 6M20 5v6h-6", roles: ["Head of Valuation", "Auditor"] },
   { label: "Audit log", path: "/audit", icon: "M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4", roles: ["Auditor"] },
+  { label: "Compliance check", path: "/proof", icon: "M9 3h6v4H9zM15 5h4v16H5V5h4M9 14l2 2 4-4", roles: ["Head of Valuation", "Auditor"] },
+  { label: "Standards", path: "/standards", icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6", roles: ["Head of Valuation", "Auditor"] },
 ];
 
 export default function AppLayout({ children }: { children: ReactNode }): React.JSX.Element | null {

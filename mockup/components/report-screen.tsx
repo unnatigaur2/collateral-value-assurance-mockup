@@ -7,6 +7,8 @@ import { firmName, titleOf, type Report } from "../data/canvas.ts";
 import { Benchmark } from "./benchmark.tsx";
 import { DocWorkspace } from "./doc-workspace.tsx";
 import { Governance } from "./governance.tsx";
+import { DecisionTab } from "./decision.tsx";
+import { Memo } from "./memo.tsx";
 import { useSession } from "./session.tsx";
 import { useState } from "react";
 import { Recalculation } from "./recalculation.tsx";
@@ -47,7 +49,7 @@ function Screen({ r, tab, finding, state }: Props & { r: Report }): React.JSX.El
   };
   return (
     <main className="main fade" style={{ gap: 14, paddingTop: 20 }}>
-      <header className="dk ban">
+      <header className="dk ban noprint">
         <button type="button" className="btn gh sq" aria-label="Back to reports" title="Back to reports" onClick={() => { router.push("/reports"); }}><Icon d="M19 12H5M11 6l-6 6 6 6" size={20} width={2.2} /></button>
         <div style={{ flex: "1 1 340px", minWidth: 0 }}>
           <h1 style={st("font-size: 34px; line-height: 1.05; letter-spacing: -.035em; font-weight: 700; overflow-wrap: anywhere")}>{titleOf(r)}</h1>
@@ -62,8 +64,8 @@ function Screen({ r, tab, finding, state }: Props & { r: Report }): React.JSX.El
           <button type="button" className="btn end" onClick={() => { router.push(`/reports/${latest}/${tab}`); }}>Open the latest version</button>
         </div>
       )}
-      <div className="ro" style={{ gap: 12 }}>
-      <nav className="tabs" aria-label="Report" style={{ flex: "1 1 auto" }}>
+      <div className="ro noprint" style={{ gap: 12 }}>
+      <nav className="tabs" aria-label="Report" style={{ flex: "1 1 auto", gap: 0 }}>
         {TABS.map((t) => <button key={t.slug} type="button" className={t.slug === tab ? "tab on" : "tab"} aria-current={t.slug === tab ? "page" : undefined} onClick={() => { router.push(`/reports/${r.id}/${t.slug}`); }}>{t.name}</button>)}
       </nav>
       {versions.length > 1 && (
@@ -84,6 +86,8 @@ function Screen({ r, tab, finding, state }: Props & { r: Report }): React.JSX.El
       {!gate && tab === "benchmark" && <Benchmark r={r} />}
       {!gate && tab === "variance" && <Variance r={r} />}
       {!gate && tab === "governance" && <Governance r={r} />}
+      {tab === "decision" && <DecisionTab r={r} old={old} />}
+      {tab === "memo" && <Memo r={r} />}
       <Foot />
       {toast}
     </main>

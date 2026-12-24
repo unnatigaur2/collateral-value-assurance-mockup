@@ -1,13 +1,13 @@
 import { Badge, Foot } from "../../../components/ui.tsx";
 
-const SCREENS = ["Report inbox", "Upload", "Review workspace", "Valuer scorecard", "Audit log"];
-// CVA-SPEC.md §4.1
+const SCREENS = ["Report inbox", "Upload", "Review workspace", "Valuer scorecard", "Portfolio, stress, revaluation", "Compliance check, Standards", "Audit log"];
+// CVA-SPEC.md §4.1. The Portfolio and Compliance columns are of the mockup only (docs/plan/mockup-screens.md).
 const ACCESS: [string, ...boolean[]][] = [
-  ["Reviewer", true, true, true, false, false],
-  ["Head of Valuation", true, true, true, true, false],
-  ["Auditor (read-only)", true, false, true, true, true],
-  ["Credit Risk", false, false, false, false, false],
-  ["Admin", false, false, false, false, false],
+  ["Reviewer", true, true, true, false, false, false, false],
+  ["Head of Valuation", true, true, true, true, true, true, false],
+  ["Auditor (read-only)", true, false, true, true, true, true, true],
+  ["Credit Risk", false, false, false, false, false, false, false],
+  ["Admin", false, false, false, false, false, false, false],
 ];
 
 export default function Access(): React.JSX.Element {

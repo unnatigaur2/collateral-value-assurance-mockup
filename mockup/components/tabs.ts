@@ -5,6 +5,8 @@ export const TABS = [
   { slug: "benchmark", name: "Benchmark" },
   { slug: "variance", name: "Variance" },
   { slug: "governance", name: "Governance" },
+  { slug: "decision", name: "Decision" },
+  { slug: "memo", name: "Credit memo" },
 ] as const;
 export type TabSlug = (typeof TABS)[number]["slug"];
 

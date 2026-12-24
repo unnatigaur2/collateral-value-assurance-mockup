@@ -6,6 +6,7 @@ import { FOOT, GROUP, SEV, SHORT, STAGES, TOPGAP, count, firmName, titleOf, type
 import { noOf, shownReports, versionOf } from "../data/activity.ts";
 import { searchText } from "../data/search.ts";
 import { gapOf } from "./gap.ts";
+import { ApprovalQueue } from "./decision.tsx";
 import { useSession } from "./session.tsx";
 import { st } from "./st.ts";
 import { Badge, Seg, SeverityBadge } from "./ui.tsx";
@@ -85,6 +86,7 @@ export function Inbox({ initial }: { initial: DemoState }): React.JSX.Element {
           {role !== "Auditor" && <button type="button" className="btn main1" onClick={() => { router.push("/upload"); }}>Upload reports</button>}
         </div>
       </header>
+      {ok && role === "Head of Valuation" && <ApprovalQueue />}
       <div className="tiles" role="group" aria-label="Filter by status">
         {tiles.map(([k, title, look, sub]) => (
           <button key={k} type="button" className={`tile ${look}${status === k ? " on" : ""}`} aria-pressed={status === k} onClick={() => { setStatus(status === k ? "all" : k); }}>

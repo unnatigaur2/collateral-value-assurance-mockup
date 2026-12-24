@@ -28,6 +28,8 @@ interface Session {
   record: (category: AuditCategory, what: string, entity: string) => void;
   /** Names the version of the report when it has more than one. */
   recordReport: (what: string, id: string) => void;
+  /** A step of a review decision (data/decisions.ts), done by the signed-in user. */
+  act: (step: (a: Activity, who: string, at: number) => Activity) => void;
   uploadR1: () => void;
   jobs: Job[];
   /** With `of`, a report number, the file becomes a new version of that report and keeps its title. */
@@ -58,7 +60,7 @@ export function SessionProvider({ children }: { children: ReactNode }): React.JS
   useEffect(() => {
     // /login?reset=1 takes the demo back to the start.
     if (location.pathname === "/login" && new URLSearchParams(location.search).get("reset") === "1") {
-      for (const key of ["cva-user", "cva-activity"]) sessionStorage.removeItem(key);
+      for (const key of ["cva-user", "cva-activity", "cva-proof", "cva-proof-name"]) sessionStorage.removeItem(key);
       localStorage.removeItem("cva-theme");
       void forgetFiles();
       history.replaceState(history.state, "", "/login");
@@ -150,6 +152,7 @@ export function SessionProvider({ children }: { children: ReactNode }): React.JS
     activity,
     record,
     recordReport,
+    act: (step) => { const at = Date.now(); setActivity((a) => step(a, user, at)); },
     uploadR1: () => { const at = Date.now(); setActivity((a) => startUpload(a, user, at)); },
     ready,
     user,

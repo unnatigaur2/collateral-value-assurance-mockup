@@ -1,8 +1,8 @@
 # Mockup site: screens and tasks
 
-Status: T1 to T30 done.
+Status: T1 to T38 done.
 
-A clickable mockup of Demo 1 that follows the "Version 2" boards of the design canvas "Collateral Value Assurance — Wireframes". It has no backend, database or LLM: all data is sample data in the code, or read from a PDF that the user uploads in the browser. It is not the product build, which stays in `docs/plan/build-order.md`.
+A clickable mockup of Demo 1, plus Features 3 and 4 as mockup only, that follows the "Version 2" boards of the design canvas "Collateral Value Assurance — Wireframes". It has no backend, database or LLM: all data is sample data in the code, or read from a PDF that the user uploads in the browser. Only the Compliance check screen contacts the real CVA application. It is not the product build, which stays in `docs/plan/build-order.md`.
 
 **Sources:** the 15 Version 2 boards; CVA-SPEC.md §4.1 (roles), §11.5 (R1–R8), §12 (modules), §13 (UI), §20 (demo storyline).
 
@@ -13,7 +13,7 @@ A clickable mockup of Demo 1 that follows the "Version 2" boards of the design c
 | Location | New folder `mockup/`. `frontend/` is not touched: FE-001 and its tests require an empty start page there |
 | Stack | Next.js App Router, React and strict TypeScript, at the versions in `frontend/package.json` |
 | Styling and charts | Version 2's own CSS and hand-drawn charts are carried over. Tailwind, shadcn/ui and Recharts (ADR-0006) are left out, because using them would mean redrawing the design |
-| Left out (product owner's instruction) | Security controls, the tester and code-reviewer agents, `/change` records. Sign-in is simulated and protects nothing |
+| Left out (product owner's instruction) | Security controls, the tester and code-reviewer agents, `/change` records. Sign-in is simulated and protects nothing. Exception: the Compliance check and Standards screens |
 | Still applies | UI wording of §2.1, "Simulated feed" labels, the §13.1 footer, no real bank, firm or person names |
 | Data | Sample figures only. Any figure not in the canvas or the spec is marked illustrative in the data file |
 
@@ -111,6 +111,27 @@ Only R1 findings have a quote and highlight. On the scorecard, only V03 has a de
 **Clean Upload page**
 - The sample row of R1 is cleared like the user's own files: once R1 is Ready and the user leaves the Upload page, the row is gone on return. R1 stays in the inbox.
 
+### Features 3 and 4, Compliance check (approved 24 Dec 2026)
+
+Mockup only. CVA-SPEC.md does not describe Features 3 and 4. Source: the old full specification, v3.1.3, M7 to M9.
+
+| # | Screen | Route | Who sees it |
+|---|---|---|---|
+| 15 | Compliance check | `/proof` | Head, Auditor |
+| 16 | Standards | `/standards` | Head, Auditor |
+| 17 | Portfolio | `/portfolio` | Head, Auditor |
+| 18 | Stress test | `/stress` | Head, Auditor |
+| 19 | Revaluation list | `/revaluation` | Head, Auditor |
+| 20 | Review decision | `/reports/[id]/decision` | Reviewer, Head, Auditor |
+| 21 | Credit memo | `/reports/[id]/memo` | Reviewer, Head, Auditor |
+
+- One set of 40 sample loans feeds screens 17 to 21. Eight are the loans of R1 to R8, with the figures already in the mockup.
+- Loan-to-value = outstanding loan / current accepted value.
+- Limit: 80%, labelled "Sample limit, to be set by the bank".
+- The Auditor can only view.
+- Every decision is recorded in the audit log.
+- `/login?reset=1` clears decisions.
+
 ## 4. Tasks
 
 In build order. Each is done when its check passes in the browser at 1440×900.
@@ -158,6 +179,16 @@ In build order. Each is done when its check passes in the browser at 1440×900.
 ### Stage 7: Report title and a clean Upload page
 - [x] **T29 Report title** when uploading. *Check:* a typed title is shown in the inbox, on the report and in the PDF, an empty one gives the automatic title, and version 2 keeps the title.
 - [x] **T30 Clear the R1 row** after it is Ready and the user leaves the page. *Check:* Upload, Reports, Upload shows only the empty drop area and the rejected-file example.
+
+### Stage 8: Features 3 and 4, Compliance check
+- [x] **T31 Compliance check and Standards.** *Check:* with CVA off, no test shows Blocked.
+- [x] **T32 Sample loans.** *Check:* all screens show the same totals.
+- [x] **T33 Stress test,** "The Pearl and Lusail apartments −15%". *Check:* R2 goes from 69.2% to 81.4% and R3 from 72.0% to 84.6%, both over the limit.
+- [x] **T34 Portfolio:** total value, properties, valuations older than 12 months, loans over the limit or within 5 points of it.
+- [x] **T35 Review decision:** accept or override each finding (reason of 15 characters or more), then accept the value, adjust it or return the report. *Check:* cannot submit with an open red finding.
+- [x] **T36 Approval:** the Head approves or sends back with a reason. *Check:* nobody approves their own submission, and an approved value updates the Portfolio.
+- [x] **T37 Credit memo:** values, findings and decisions, loan-to-value before and after, sign-off. *Check:* figures match T32 and T36.
+- [x] **T38 Revaluation list** with the reason for each property: old valuation, close to the limit, expired valuer, or second valuation missing.
 
 **Dependencies:** T1 → T2 → T3, then the rest. T6 comes before T7. T14 needs T6 to T12. T4, T5, T8 to T13 do not depend on each other.
 

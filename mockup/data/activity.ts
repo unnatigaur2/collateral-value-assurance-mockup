@@ -1,12 +1,13 @@
 // What the user does in this browser tab: the uploads and the audit entries. Kept in sessionStorage.
 import { AUD, FIRM, REPORTS, STAGES, count, type Report } from "./canvas.ts";
+import type { Decisions } from "./decisions.ts";
 import type { Extract } from "./extract.ts";
 import { reportFrom, type Upload } from "./rules.ts";
 
 export type AuditCategory = "Change" | "Security" | "Access";
 export interface Entry { at: number; who: string; category: AuditCategory; what: string; entity: string }
-export interface Activity { startedAt: number | null; r1Ready: boolean; /** R1 is no longer listed on the Upload page. */ r1Cleared: boolean; entries: Entry[]; uploads: Upload[] }
-export const START: Activity = { startedAt: null, r1Ready: false, r1Cleared: false, entries: [], uploads: [] };
+export interface Activity { startedAt: number | null; r1Ready: boolean; /** R1 is no longer listed on the Upload page. */ r1Cleared: boolean; entries: Entry[]; uploads: Upload[]; decisions: Decisions }
+export const START: Activity = { startedAt: null, r1Ready: false, r1Cleared: false, entries: [], uploads: [], decisions: {} };
 
 export const MAX_BYTES = 50 * 1024 * 1024; // FR-1-1
 export const MAX_PAGES = 150;

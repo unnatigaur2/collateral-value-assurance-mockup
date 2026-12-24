@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node dev.mjs",
     "build": "node --env-file=telemetry.env node_modules/next/dist/bin/next build",
-    "start": "node --env-file=telemetry.env node_modules/next/dist/bin/next start -p 3100",
+    "start": "node --env-file=telemetry.env node_modules/next/dist/bin/next start -p 3100 -H 127.0.0.1",
     "test": "node --test \"tests/*.test.ts\"",
     "typecheck": "node --env-file=telemetry.env node_modules/next/dist/bin/next typegen && tsc --noEmit"
   },
