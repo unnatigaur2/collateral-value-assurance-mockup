@@ -3,16 +3,19 @@
 import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { START, UPLOAD_MS, addUpload, cleanTitle, clearR1, entityOf, finishUpload, nextId, nextVersion, restore, samePlot, startUpload, titleFor, versionName, versionsOf, withEntry, type Activity, type AuditCategory } from "../data/activity.ts";
+import { ASSIGNMENTS, VALUERS, wrongFile, wrongFirm } from "../data/assignments.ts";
 import { cleanFiles, forgetFiles, saveFile } from "./files.ts";
 import { OTHER_PLOT, Refused, going, intake, lastStages, precheck, type Job, type Pick } from "./intake.ts";
 
-export type Role = "Reviewer" | "Head of Valuation" | "Auditor";
+export type Role = "Reviewer" | "Head of Valuation" | "Auditor" | "Valuer";
 
 // Simulated sign-in: any password works and nothing is protected.
 export const USERS: Record<string, { role: Role; home: string }> = {
   reviewer1: { role: "Reviewer", home: "/reports" },
   head1: { role: "Head of Valuation", home: "/valuers" },
   auditor1: { role: "Auditor", home: "/audit" },
+  valuer06: { role: "Valuer", home: "/assignments" },
+  valuer03: { role: "Valuer", home: "/assignments" },
 };
 
 interface Session {
@@ -32,8 +35,8 @@ interface Session {
   act: (step: (a: Activity, who: string, at: number) => Activity) => void;
   uploadR1: () => void;
   jobs: Job[];
-  /** With `of`, a report number, the file becomes a new version of that report and keeps its title. */
-  uploadFiles: (files: Pick[], of?: string) => void;
+  /** With `of`, a report number, the file becomes a new version of that report and keeps its title. `assignment` is set when a valuer sends it. */
+  uploadFiles: (files: Pick[], of?: string, assignment?: string) => void;
   dismiss: (key: number) => void;
 }
 
@@ -113,11 +116,11 @@ export function SessionProvider({ children }: { children: ReactNode }): React.JS
   }, [user]);
 
   /** Files are taken one after the other, so each gets the next report number. */
-  const uploadFiles = (files: Pick[], of?: string): void => {
-    const who = user;
+  const uploadFiles = (files: Pick[], of?: string, assignment?: string): void => {
+    const who = user, firm = VALUERS[who];
     const added = files.map(({ file, title }, i): [Job, File] => {
       const refused = precheck(file);
-      return [{ key: Date.now() + i / 1000, file: file.name, state: refused ? "refused" : "waiting", stage: -1, notes: {}, text: refused, title: of ? titleFor(latest.current, of) : cleanTitle(title), of }, file];
+      return [{ key: Date.now() + i / 1000, file: file.name, state: refused ? "refused" : "waiting", stage: -1, notes: {}, text: refused, title: of ? titleFor(latest.current, of) : cleanTitle(title), of, assignment, firm }, file];
     });
     setJobs((old) => [...added.map(([job]) => job), ...old]);
     for (const [{ key, state, title }, file] of added) {
@@ -128,12 +131,14 @@ export function SessionProvider({ children }: { children: ReactNode }): React.JS
           const { bytes, x } = await intake(file, (stage, notes) => { update({ state: "running", stage, notes }); });
           const now = latest.current, current = of && now.uploads.find((u) => u.id === versionsOf(now, of).at(-1));
           if (current && !samePlot(current.x, x)) throw new Refused(OTHER_PLOT);
+          const asked = ASSIGNMENTS.find((s) => s.id === assignment), wrong = asked ? wrongFile(asked, x) : firm ? wrongFirm(firm, x) : "";
+          if (wrong) throw new Refused(wrong);
           const id = of ? nextVersion(now, of) : nextId(now);
           recordAs(who, "Change", of ? "Uploaded new version" : "Uploaded report", of ? versionName(id) : `Report ${id}`);
           await saveFile(id, bytes);
           await lastStages((stage) => { update({ stage }); });
           const at = Date.now();
-          setActivity((a) => addUpload(a, { id, file: file.name, size: file.size, x, title }, at));
+          setActivity((a) => addUpload(a, { id, file: file.name, size: file.size, x, title, assignment, firm }, at));
           update({ state: "ready", id });
           // The next file needs the new list to find its own number.
           await new Promise((done) => { setTimeout(done, 0); });

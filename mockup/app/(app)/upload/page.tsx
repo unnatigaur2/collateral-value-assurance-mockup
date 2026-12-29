@@ -2,19 +2,19 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { precheck, type Job, type Pick } from "../../../components/intake.ts";
+import { JobPanel, NOTE } from "../../../components/job-panel.tsx";
+import { precheck, type Pick } from "../../../components/intake.ts";
 import { useSession } from "../../../components/session.tsx";
 import { st } from "../../../components/st.ts";
 import { Badge, Foot } from "../../../components/ui.tsx";
-import { MAX_TITLE, STAGE_MS, noOf, versionOf } from "../../../data/activity.ts";
+import { MAX_TITLE, STAGE_MS } from "../../../data/activity.ts";
 import { STAGES } from "../../../data/canvas.ts";
 import { docOf } from "../../../data/docs.ts";
 
-const NOTE: Record<Job["state"], string> = { waiting: "Waiting", running: "Processing", ready: "Ready", refused: "Refused" };
-
 export default function Upload(): React.JSX.Element {
   const router = useRouter();
-  const { activity: { startedAt, r1Ready, r1Cleared }, uploadR1, jobs, uploadFiles, dismiss } = useSession();
+  const { activity: { startedAt, r1Ready, r1Cleared }, uploadR1, jobs: all, uploadFiles, dismiss } = useSession();
+  const jobs = all.filter((j) => !j.assignment && !j.firm); // a valuer's files are shown on the valuer's screens
   const [clock, setClock] = useState(() => Date.now());
   const [over, setOver] = useState(false);
   const [picks, setPicks] = useState<Pick[]>([]); // chosen, not uploaded yet
@@ -82,31 +82,5 @@ export default function Upload(): React.JSX.Element {
       )}
       <Foot />
     </main>
-  );
-}
-
-/** One of the user's own files on its way through the stages. */
-function JobPanel({ job, open, dismiss }: { job: Job; open: () => void; dismiss: () => void }): React.JSX.Element {
-  const { state, stage, notes } = job;
-  if (state === "refused") {
-    return (
-      <section className="pn ro" role="alert">
-        <Badge kind="red" icon="▲">Refused</Badge>
-        <div style={{ flex: "1 1 300px", minWidth: 0 }}><strong style={{ overflowWrap: "anywhere" }}>{job.file}</strong><p className="mu">{job.of && `${job.of} stays as it is. `}{job.text}</p></div>
-        <button type="button" className="btn end" onClick={dismiss}>Dismiss</button>
-      </section>
-    );
-  }
-  const at = state === "ready" ? STAGES.length : stage;
-  return (
-    <section className="pn" aria-label={`Upload of ${job.file}`}>
-      <div className="ro" style={{ paddingBottom: 18 }}>
-        {job.id && <span className="rid">{noOf(job.id)}</span>}
-        <div style={{ minWidth: 0 }}><strong style={{ fontSize: 18, overflowWrap: "anywhere" }}>{job.file}</strong><p className="mu s">{job.title && `Title: ${job.title}. `}{job.of ? `New version of ${job.of}${job.id ? `: version ${versionOf(job.id)}` : ""}. ` : ""}Your own file, read in this browser</p></div>
-        <span className={`sev ${state === "ready" ? "ok" : "info"} end`}>{NOTE[state]}</span>
-        {state === "ready" && <button type="button" className="btn lime" onClick={open}>Open {noOf(job.id ?? "")}</button>}
-      </div>
-      <ol className="hs">{STAGES.map((k, i) => <li key={k} className={i < at ? "d" : i === at ? "r" : ""}>{k}<br /><span className="s">{notes[k] ?? (i < at ? "✓ Done" : i === at ? "Running" : "Waiting")}</span></li>)}</ol>
-    </section>
   );
 }

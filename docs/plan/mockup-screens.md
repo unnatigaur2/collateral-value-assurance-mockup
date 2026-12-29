@@ -132,6 +132,134 @@ Mockup only. CVA-SPEC.md does not describe Features 3 and 4. Source: the old ful
 - Every decision is recorded in the audit log.
 - `/login?reset=1` clears decisions.
 
+### Loan and borrower panel (T39, approved 29 Dec 2026)
+
+A panel on each report that shows the loan the property secures and who borrowed it. Field names come from CVA-SPEC.md §9 (`loan`, `borrower_group`) and §10 (MX-4).
+
+**Where and who**
+- In the report header, on all tabs, closed at first. A "Loan and borrower" button opens it.
+- Reviewer, Head and Auditor see it, as they see the report. It is view only.
+- The panel is labelled "Simulated feed".
+
+**Fields**
+
+| Group | Field |
+|---|---|
+| Loan | Loan reference, purpose, start date, original amount, outstanding amount, loan-to-value |
+| Borrower | Borrower reference, category |
+| Borrower group | Group reference, group name, other sample loans of the group (reference, property, outstanding amount) |
+
+- Purpose: residential, investment or commercial, other corporate.
+- Category: Qatari, Qatari company, resident, resident company, non-resident.
+- Loan-to-value is the same figure as on the Portfolio, so it follows an approved decision.
+
+**Data**
+- Added to the 40 sample loans, all made up and marked illustrative. No person names: a borrower is a reference only (`BR-…`). Group names are fictional.
+- The outstanding amount and value of each loan stay as they are. The original amount is not below the outstanding amount, and the start date is before 1 Dec 2026.
+- The groups GRP-0118 (6 properties, mainly V03) and GRP-0742 (4 properties, mainly V05) of the scorecard get those numbers of sample loans. The scorecard shows the shares these loans give, so 91% and 84% may change. Both stay above 80%.
+- Every other loan has a group of its own or shares a small one.
+
+**Uploaded reports**
+- The panel shows the loan of the matched property. Without a match it says "No loan found for this property."
+
+**Audit log**
+- Opening the panel records "Viewed loan details" with the report number. The entry holds no borrower reference.
+
+**Not included**
+- Borrower names, contacts or documents; repayment history; editing; a separate borrower page; loan details in the findings report PDF or the credit memo.
+
+**Change to T39: a "Loan" tab (approved 29 Dec 2026)**
+- A "Loan" tab after "Governance" replaces the header button and panel. It is a full page of the report, at `/reports/[id]/loan`.
+- At the top: outstanding amount, current accepted value and loan-to-value as large figures.
+- Below: the groups and fields of the table above. The other loans of the group are a table: loan, property, value, outstanding, loan-to-value.
+- Added fields, as in the MX-4 loan feed (§10): property (type, district and plot number where known), and the date the figures are as of (1 Dec 2026).
+- Opening the tab records "Viewed loan details".
+- CVA-SPEC.md §13.2 has no loan screen, so this is an addition for the mockup. Only the field names come from the spec.
+
+### Valuer flow (T40, approved 29 Dec 2026)
+
+The valuer's side: what the bank asked a firm to value, sending the report, and its outcome. An addition for the mockup. CVA-SPEC.md has no valuer sign-in (§4.1) and no instruction of valuers.
+
+**Users**
+- `valuer06` (firm V06) and `valuer03` (firm V03), with any password. Role "Valuer". First screen after sign-in: My assignments.
+
+| # | Screen | Route | Who sees it |
+|---|---|---|---|
+| 22 | My assignments | `/assignments` | Valuer |
+| 23 | Assignment | `/assignments/[id]` | Valuer |
+
+**Assignments (sample data, marked illustrative)**
+- Each has: reference (`AS-…`), property type and district, plot number, instruction date, due date.
+- `valuer06`: the plot of `test-matched-land.pdf` (PLOT-0505), not yet submitted, and one more open assignment.
+- `valuer03`: the property of R3, already submitted, and one open assignment that is past its due date and marked "Overdue".
+- No one creates or changes assignments in the mockup.
+
+**Status**
+
+| Status | When |
+|---|---|
+| Assigned | No report yet |
+| Submitted | The report is ready and no one has decided on a finding |
+| Under review | The Reviewer has started, or the Head has not yet approved, or the Head has sent it back |
+| Returned | The review's outcome is "Return to the valuer" |
+| Approved | The Head has approved |
+
+**Submitting**
+- The Assignment screen takes one PDF. It goes through the same stages, limits and checks as any upload, on that screen.
+- The PDF must state the plot number of the assignment and the valuer's own firm. Otherwise it is refused, with the reason.
+- The report gets the next number (R10, R11 and so on) and appears in the inbox like any upload.
+- For a returned report, the screen shows the reviewer's reason and takes a corrected PDF, which becomes the next version. Its status is "Submitted" again.
+- R3 is a fixed sample: if it is returned, the reason is shown, without an upload.
+
+**What a valuer sees**
+- Only the firm's own assignments: property, dates, status, the report number and version, the value stated in the report and, when returned, the reason.
+- Not: findings, benchmark, variance, governance, recalculation, loan and borrower, other firms, scorecard, inbox, audit log. Opening one of these addresses leads back to My assignments.
+- A later version that names another firm, added by the bank, is not shown: the valuer sees their firm's latest version and its status.
+
+**Audit log**
+- "Signed in", "Uploaded report", "Uploaded new version" and "Viewed assignment" are recorded with the valuer's user name.
+
+**Same tab**
+- As for decisions: sign out and in as `reviewer1` in the same tab to review. `/login?reset=1` clears submissions.
+
+### Valuer upload without an assignment (T41, approved 29 Dec 2026)
+
+A valuer can send a report that no assignment asked for. An addition to T40.
+
+**Uploading**
+- My assignments has an "Upload a report without an assignment" area below the table: one PDF, by "Choose file" or by dropping it on the area. It goes through the same stages, limits and checks as any upload, on that screen.
+- The PDF must name the valuer's own firm. Otherwise it is refused, with the reason. No plot number is compared with the assignments.
+- The report gets the next number and appears in the inbox like any upload. It is not linked to an assignment: an open assignment for the same plot stays "Assigned" or "Overdue".
+
+**After sending**
+- A second table, "Sent without an assignment", lists the firm's own reports: report number and version, file name, value stated in the report and status (Submitted, Under review, Returned or Approved, as in T40).
+- A returned report shows the reviewer's reason under its row and takes a corrected PDF, which becomes the next version. The T27 plot rule and the firm rule apply.
+- A valuer sees nothing more of the report than under T40.
+
+**Audit log**
+- "Uploaded report" and "Uploaded new version", with the valuer's user name.
+
+### Valuer report details, and a shorter upload view (T42, approved 29 Dec 2026)
+
+**Report details**
+- Clicking a row in "Sent without an assignment" opens `/assignments/sent/[no]` (screen 24, Valuer only), with a way back to My assignments.
+- It shows the report number, version, file name, status, the value stated in the report, the reviewer's reason when returned, the values read from the PDF each with its page and quote, and the pages of the valuer's own PDF.
+- It shows the latest version that names the valuer's firm. A report of another firm, or one sent for an assignment, leads back to My assignments.
+- Still not shown: findings, benchmark, variance, governance, recalculation, loan and borrower.
+- Opening it records "Viewed report" with the report number and the valuer's user name.
+
+**Upload view**
+- On the valuer's screens (My assignments and Assignment), the stages of an upload disappear by themselves once the report is Ready. A refused file stays, with its reason, until "Dismiss".
+- The bank's Upload page does not change.
+
+### A tab for uploads without an assignment (T43, approved 29 Dec 2026)
+
+Changes where T41 and T42 are shown. What they do stays the same.
+
+- A valuer's side menu has a second tab, "Without assignment", at `/sent` (screen 25, Valuer only).
+- The upload area, its stages and refusals, and the table "Sent without an assignment" move there from My assignments. My assignments shows only the assignments.
+- The report details move to `/sent/[no]`, with "Back to reports without an assignment". The tab stays marked as selected there.
+
 ## 4. Tasks
 
 In build order. Each is done when its check passes in the browser at 1440×900.
@@ -189,6 +317,15 @@ In build order. Each is done when its check passes in the browser at 1440×900.
 - [x] **T36 Approval:** the Head approves or sends back with a reason. *Check:* nobody approves their own submission, and an approved value updates the Portfolio.
 - [x] **T37 Credit memo:** values, findings and decisions, loan-to-value before and after, sign-off. *Check:* figures match T32 and T36.
 - [x] **T38 Revaluation list** with the reason for each property: old valuation, close to the limit, expired valuer, or second valuation missing.
+
+### Stage 9: Loan and borrower panel
+- [ ] **T39 Loan and borrower panel.** *Check:* R1 to R8 show their loan with the same outstanding amount and loan-to-value as the Portfolio; an uploaded PDF without a match shows the "No loan found" message; opening the panel appears in the audit log.
+
+### Stage 10: Valuer flow
+- [ ] **T40 Valuer flow.** *Check:* `valuer06` submits `test-matched-land.pdf`, `reviewer1` returns it with a reason, `valuer06` sees the reason and uploads `test-matched-land-corrected.pdf` as version 2, and after the Head's approval the assignment reads "Approved". A PDF for another plot or firm is refused, and `/valuers` leads back to My assignments.
+- [x] **T41 Upload without an assignment.** *Check:* `valuer06` sends `test-matched-land.pdf` from My assignments, it appears in the second table and in the reviewer's inbox, and AS-101 stays "Assigned"; after a return the corrected PDF becomes version 2. `valuer03` sending the same file is refused.
+- [x] **T42 Valuer report details.** *Check:* after `valuer06` sends `test-matched-land.pdf`, the stages disappear when it is Ready, and clicking its row shows the values and pages with no finding; `valuer03` opening that address is led back.
+- [x] **T43 A tab for uploads without an assignment.** *Check:* `valuer06` uploads and opens a report under "Without assignment", My assignments has no upload area, and `reviewer1` opening `/sent` is led back.
 
 **Dependencies:** T1 → T2 → T3, then the rest. T6 comes before T7. T14 needs T6 to T12. T4, T5, T8 to T13 do not depend on each other.
 

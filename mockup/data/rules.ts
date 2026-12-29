@@ -9,7 +9,7 @@ import { BENCH, DUAL_THRESHOLD, EXPOSURE, HISTORY, INDEX_SINCE_PREVIOUS, MAX_SAM
 import { numberFromWords } from "./words.ts";
 
 /** What the browser tab keeps of an uploaded report. The findings are worked out from it again after a refresh. */
-export interface Upload { id: string; file: string; size: number; x: Extract; title?: string }
+export interface Upload { id: string; file: string; size: number; x: Extract; title?: string; /** The valuer's assignment it was sent for. */ assignment?: string; /** The valuer's firm, when a valuer sent it. */ firm?: string }
 
 export const TODAY = "1 Dec 2026"; // FR-2-6, demo date
 const SAMPLES = ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8"];

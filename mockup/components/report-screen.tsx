@@ -5,6 +5,7 @@ import { equation, money } from "../data/calc.ts";
 import { noOf, reportIn, versionOf, versionsOf } from "../data/activity.ts";
 import { firmName, titleOf, type Report } from "../data/canvas.ts";
 import { Benchmark } from "./benchmark.tsx";
+import { LoanTab } from "./borrower.tsx";
 import { DocWorkspace } from "./doc-workspace.tsx";
 import { Governance } from "./governance.tsx";
 import { DecisionTab } from "./decision.tsx";
@@ -86,6 +87,7 @@ function Screen({ r, tab, finding, state }: Props & { r: Report }): React.JSX.El
       {!gate && tab === "benchmark" && <Benchmark r={r} />}
       {!gate && tab === "variance" && <Variance r={r} />}
       {!gate && tab === "governance" && <Governance r={r} />}
+      {tab === "loan" && <LoanTab r={r} />}
       {tab === "decision" && <DecisionTab r={r} old={old} />}
       {tab === "memo" && <Memo r={r} />}
       <Foot />

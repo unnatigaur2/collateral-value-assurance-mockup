@@ -6,7 +6,9 @@ import { daysBetween, equation } from "../data/calc.ts";
 import { FIRM, REPORTS, report } from "../data/canvas.ts";
 import { DOCS, docOf, quoteOf, type Facts } from "../data/docs.ts";
 import { fieldsOf } from "../data/fields.ts";
-import { GROUPS, isExpired, isFlagged, num, scorecardCsv } from "../data/firms.ts";
+import { isExpired, isFlagged, num, scorecardCsv } from "../data/firms.ts";
+import { concentration } from "../data/borrowers.ts";
+import { LOANS } from "../data/loans.ts";
 import { BENCH, DUAL_THRESHOLD, EXPOSURE, INDEX_SINCE_PREVIOUS, MAX_SAME_FIRM, changePct, deviation, historyOf, sameFirmRun, salesOf, subjectRate } from "../data/insight.ts";
 
 const IDS = ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8"];
@@ -164,7 +166,7 @@ test("FR-6-10 CSV holds the header and all 12 firms, 13 columns each", () => {
   for (const l of lines) equal(l.split('","').length, 13, l);
   ok(lines.some((l) => l.startsWith('"Valuer V11"') && l.endsWith('"Expired"')));
 });
-test("FR-6-12 listed borrower groups are above the 80% limit", () => { ok(GROUPS.length >= 2 && GROUPS.every((g) => g[2] > 80)); });
+test("FR-6-12 listed borrower groups are above the 80% limit", () => { const groups = concentration(LOANS); ok(groups.length >= 2 && groups.every((g) => g[2] > 80)); });
 test("§2.1, §17 no banned wording, no missing content in the site or the reports", () => {
   const root = new URL("../", import.meta.url);
   const files = ["app", "components", "data", "report"].flatMap((d) => readdirSync(new URL(d, root), { recursive: true, encoding: "utf8" }).filter((f) => /\.(tsx?|py|json|html)$/.test(f)).map((f) => `${d}/${f}`));

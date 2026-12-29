@@ -1,8 +1,9 @@
-"""Makes four PDFs to try the upload with. Everything in them is fictional.
+"""Makes six PDFs to try the upload with. Everything in them is fictional.
 
 test-other-layout.pdf    a valuation report with another look and other wordings than R1 to R8
 test-matched-land.pdf    a valuation report on a property of the simulated bank data, with findings on every tab
 test-matched-land-corrected.pdf  the same report with the value corrected, to upload as its version 2
+test-as-102.pdf and test-as-102-corrected.pdf  for assignment AS-102 of the valuer flow
 test-not-a-valuation.pdf a document that is not a valuation report
 
 Run: python report/make_test_pdfs.py (needs reportlab)
@@ -93,6 +94,26 @@ def matched_land(name, value, words, issued):
     write(name, "Land valuation report (synthetic)", story)
 
 
+def as102(name, value, words, issued):
+    # For assignment AS-102 of the valuer flow (T40). Planted: 18,000 x 130 sqm is 2,340,000, not 2,450,000 (RC-01).
+    # The corrected report has the value that follows. The plot is in no feed.
+    story = [
+        Paragraph("Apartment valuation report", ParagraphStyle("t", parent=HEAD, fontSize=30, leading=38)), Spacer(1, 12),
+        grid([["Client", "The Bank"], ["Prepared by", "Valuer V06"], ["Valuation date", "30 November 2026"], ["Report date", issued], ["Plot number", "PLOT-0731"], ["Market value", f"QAR {value}"]], [150, 300]),
+        Spacer(1, 20), *p("This document was written for a software demonstration. The property, the firm, the people and all figures are fictional."), PageBreak(),
+        Paragraph("Instruction", HEAD), *p("We were instructed by the Bank on 25 November 2026. The Bank is our client and the only intended user of this report.", "The valuation is required for secured lending.", "We are independent of the Bank, the borrower and the owner."),
+        Paragraph("Basis of value", SUB), *p("The property is valued on the basis of Market Value, in Qatari Riyals."),
+        Paragraph("The apartment", HEAD), *p("The property is an apartment located in The Pearl. It has two bedrooms and one parking space.", "The apartment was inspected on 27 November 2026. It was a full inspection, inside and outside.", "The apartment is in good condition.", "The apartment is held freehold. The unit area is 130 sqm according to the title plan."), PageBreak(),
+        Paragraph("Comparable sales", HEAD),
+        grid([["Ref.", "Sale date", "Size, sqm", "Rate per sqm", "Adjustment", "Adjusted rate"], ["TX-00411", "12 Aug 2026", "125", "17,500", "+2%", "17,850"], ["TX-00412", "3 Sep 2026", "134", "18,200", "0%", "18,200"], ["TX-00413", "20 Oct 2026", "128", "18,100", "-1%", "17,919"]], [75, 85, 75, 85, 75, 80], header=True),
+        Spacer(1, 14), *p("All three sales are in the same district."), PageBreak(),
+        Paragraph("Valuation", HEAD), *p("We used the comparison method. We adopt a rate of QAR 18,000 per sqm of unit area.", f"In our opinion the market value of the property is QAR {value} (Qatari Riyals {words})."),
+        Paragraph("Assumptions", SUB), *p("The figure is subject to the usual assumptions: good title and no unpaid charges.", "No special assumptions have been made."),
+        Paragraph("Signature", HEAD), grid([["Valuer", "Sample Valuer (fictional)"], ["Qualification", "Qualified valuer (fictional)"], ["Registration number", "DEMO-0601"], ["Signature", "Signed by Sample Valuer"]], [150, 300]),
+    ]
+    write(name, "Apartment valuation report (synthetic)", story)
+
+
 def not_a_valuation():
     story = [
         Paragraph("Maintenance plan 2027", ParagraphStyle("t", parent=HEAD, fontSize=30, leading=38)), *p("Fictional residential compound, PLOT-0913. Issued on 3 November 2026."),
@@ -107,4 +128,6 @@ if __name__ == "__main__":
     other_layout()
     matched_land("test-matched-land.pdf", "39,900,000", "thirty-nine million nine hundred thousand", "27 November 2026")
     matched_land("test-matched-land-corrected.pdf", "39,000,000", "thirty-nine million", "30 November 2026")
+    as102("test-as-102.pdf", "2,450,000", "two million four hundred fifty thousand", "1 December 2026")
+    as102("test-as-102-corrected.pdf", "2,340,000", "two million three hundred forty thousand", "1 December 2026")
     not_a_valuation()

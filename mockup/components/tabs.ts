@@ -5,6 +5,7 @@ export const TABS = [
   { slug: "benchmark", name: "Benchmark" },
   { slug: "variance", name: "Variance" },
   { slug: "governance", name: "Governance" },
+  { slug: "loan", name: "Loan" },
   { slug: "decision", name: "Decision" },
   { slug: "memo", name: "Credit memo" },
 ] as const;

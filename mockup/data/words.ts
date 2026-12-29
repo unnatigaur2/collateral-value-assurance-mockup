@@ -3,7 +3,7 @@ const UNITS = "zero one two three four five six seven eight nine ten eleven twel
 const TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
 const SCALE: Record<string, number> = { thousand: 1000, million: 1_000_000, billion: 1_000_000_000 };
 /** A regular expression for one number word. */
-export const NUMBER_WORD = `(?:${[...UNITS, ...TENS.slice(2), "hundred", "and", ...Object.keys(SCALE)].join("|")})`;
+export const NUMBER_WORD = `(?:${[...UNITS, ...TENS.slice(2), "hundred", "and", ...Object.keys(SCALE)].join("|")})\\b`;
 
 export function numberFromWords(text: string): number | null {
   let total = 0, part = 0, seen = false;
