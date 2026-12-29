@@ -15,7 +15,7 @@ export default function Scorecard(): React.JSX.Element {
   const { wide, activity, record } = useSession();
   const firms = shownFirms(activity);
   const [toast, say] = useToast();
-  const [view, setView] = useState<"Chart" | "Table">("Chart");
+  const [view, setView] = useState<"Chart" | "Table">("Table");
   const [sort, setSort] = useState(3);
   const [firm, setFirm] = useState("V03");
   const at = (f: string[], i: number): number => num(f[i] ?? "");
@@ -27,7 +27,7 @@ export default function Scorecard(): React.JSX.Element {
       <header className="ro" style={{ alignItems: "flex-end" }}>
         <div><h1 className="h1">Valuer scorecard</h1><p className="mu" style={{ fontSize: 17, marginTop: 8 }}>{firms.length} firms, {firms.filter(isFlagged).length} flagged for review. Select a firm to see why.</p></div>
         <div className="ro end">
-          <Seg label="View" value={view} options={[["Chart", "Chart"], ["Table", "Table"]]} onPick={setView} />
+          <Seg label="View" value={view} options={[["Table", "Table"], ["Chart", "Chart"]]} onPick={setView} />
           <button type="button" className="btn main1" onClick={() => { download("valuer-scorecard.csv", "text/csv", scorecardCsv(firms)); record("Access", "Exported scorecard CSV", "Valuer scorecard"); say("Scorecard CSV exported. The export is in the audit log."); }}>Export CSV</button>
         </div>
       </header>
