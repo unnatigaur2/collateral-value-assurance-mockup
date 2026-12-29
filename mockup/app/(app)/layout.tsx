@@ -8,6 +8,8 @@ import { shownReports } from "../../data/activity.ts";
 import { FIRM } from "../../data/canvas.ts";
 
 const MENU: { label: string; path: string; icon: string; count?: number; roles: Role[] }[] = [
+  { label: "My assignments", path: "/assignments", icon: "M9 3h6v4H9zM15 5h4v16H5V5h4M9 12h6M9 16h6", roles: ["Valuer"] },
+  { label: "Without assignment", path: "/sent", icon: "M12 16V4M7 9l5-5 5 5M4 16v4h16v-4", roles: ["Valuer"] },
   { label: "Reports", path: "/reports", icon: "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6", roles: ["Reviewer", "Head of Valuation", "Auditor"] },
   { label: "Upload", path: "/upload", icon: "M12 16V4M7 9l5-5 5 5M4 16v4h16v-4", roles: ["Reviewer", "Head of Valuation"] },
   { label: "Valuer scorecard", path: "/valuers", icon: "M5 20V10M12 20V4M19 20v-7M3 20h18", count: FIRM.length, roles: ["Head of Valuation", "Auditor"] },

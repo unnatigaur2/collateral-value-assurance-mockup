@@ -5,7 +5,7 @@ import { extract, isValuation, type Extract } from "../data/extract.ts";
 import { readPages } from "../data/read.ts";
 import { openPdf } from "./files.ts";
 
-export interface Job { key: number; file: string; state: "waiting" | "running" | "ready" | "refused"; stage: number; notes: Record<string, string>; text: string; title?: string; id?: string; /** The report number, when the file is a new version. */ of?: string }
+export interface Job { key: number; file: string; state: "waiting" | "running" | "ready" | "refused"; stage: number; notes: Record<string, string>; text: string; title?: string; id?: string; /** The report number, when the file is a new version. */ of?: string; /** Set when a valuer sends the file. */ assignment?: string; /** The valuer's firm, when a valuer sends the file. */ firm?: string }
 /** A file with the title that the user typed. */
 export interface Pick { file: File; title: string }
 /** What stays in the list when the user leaves the Upload page. */

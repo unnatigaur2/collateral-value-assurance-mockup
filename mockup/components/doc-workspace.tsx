@@ -203,7 +203,7 @@ function heightOf(id: string, n: number): number {
 }
 
 /** One page: its picture, with the quotes marked on top at their stored positions (FR-9-1). */
-function Sheet({ id, n, zoom, quote, hidden, near }: { id: string; n: number; zoom: number; quote: QuoteId | null; hidden: boolean; near: boolean }): React.JSX.Element {
+export function Sheet({ id, n, zoom, quote, hidden, near }: { id: string; n: number; zoom: number; quote: QuoteId | null; hidden: boolean; near: boolean }): React.JSX.Element {
   const quotes = Object.entries(docOf(id).quotes).filter(([, q]) => q.page === n);
   const place = ([left, top, width, height]: [number, number, number, number]): React.CSSProperties => ({ position: "absolute", left: `${left}%`, top: `${top}%`, width: `${width}%`, height: `${height}%` });
   return (

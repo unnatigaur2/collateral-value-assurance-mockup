@@ -37,7 +37,6 @@ export function recentValuations(code: string): string[][] {
   });
 }
 
-export const GROUPS: [string, string, number][] = [["GRP-0118", "6 properties, mainly Valuer V03", 91], ["GRP-0742", "4 properties, mainly Valuer V05", 84]];
 export const COLUMNS = ["Firm", "Volume", "Share of value", "Mean deviation", "90% interval", "Over +10%", "2nd val. variance", "Red per upload", "Historic defects", "Median days", "Over 10-day SLA", "GV-01 count", "Panel"];
 
 /** The whole scorecard as a CSV file (FR-6-10). */

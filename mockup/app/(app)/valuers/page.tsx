@@ -6,7 +6,9 @@ import { useSession } from "../../../components/session.tsx";
 import { download, useToast } from "../../../components/toast.tsx";
 import { Foot, Seg } from "../../../components/ui.tsx";
 import { shownFirms } from "../../../data/activity.ts";
-import { COLUMNS, GROUPS, intervalOf, isFlagged, num, scorecardCsv } from "../../../data/firms.ts";
+import { concentration } from "../../../data/borrowers.ts";
+import { loansNow } from "../../../data/loans.ts";
+import { COLUMNS, intervalOf, isFlagged, num, scorecardCsv } from "../../../data/firms.ts";
 
 const x = (n: number): number => ((n + 2) / 16) * 100;
 const SORTS: [number, string][] = [[3, "By deviation"], [1, "By volume"], [7, "By red per upload"], [9, "By median days"]];
@@ -76,10 +78,11 @@ export default function Scorecard(): React.JSX.Element {
 }
 
 function Groups(): React.JSX.Element {
+  const { activity } = useSession();
   return (
     <section className="pn" aria-label="Borrower-group concentration">
       <div className="ro"><h2>Borrower groups that rely on one firm</h2><span className="mu end">GV-02. Limit 80%, placeholder — to be set by bank policy</span></div>
-      {GROUPS.map(([id, text, share]) => <div key={id} style={{ display: "grid", gridTemplateColumns: "170px minmax(0,1fr) 54px", gap: 16, alignItems: "center", paddingTop: 18 }}><span><strong>{id}</strong><br /><span className="mu s">{text}</span></span><div className="mt o" role="img" aria-label={`${share} percent of value; the limit is 80 percent`}><i style={{ width: `${share}%` }} /><u style={{ left: "80%" }} /></div><strong style={{ fontSize: 20 }}>{share}%</strong></div>)}
+      {concentration(loansNow(activity.decisions)).map(([id, text, share]) => <div key={id} style={{ display: "grid", gridTemplateColumns: "170px minmax(0,1fr) 54px", gap: 16, alignItems: "center", paddingTop: 18 }}><span><strong>{id}</strong><br /><span className="mu s">{text}</span></span><div className="mt o" role="img" aria-label={`${share} percent of value; the limit is 80 percent`}><i style={{ width: `${share}%` }} /><u style={{ left: "80%" }} /></div><strong style={{ fontSize: 20 }}>{share}%</strong></div>)}
     </section>
   );
 }
