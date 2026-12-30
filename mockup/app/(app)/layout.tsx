@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { USERS, useSession, type Role } from "../../components/session.tsx";
 import { Icon } from "../../components/ui.tsx";
 import { shownReports } from "../../data/activity.ts";
@@ -22,7 +22,8 @@ const MENU: { label: string; path: string; icon: string; count?: number; roles: 
 ];
 
 export default function AppLayout({ children }: { children: ReactNode }): React.JSX.Element | null {
-  const { ready, user, role, dark, signOut, toggleTheme, activity } = useSession();
+  const { ready, user, role, dark, wide, signOut, toggleTheme, activity } = useSession();
+  const [slim, setSlim] = useState(false); // the menu shows icons only
   const path = usePathname();
   const router = useRouter();
   const item = MENU.find((m) => path.startsWith(m.path));
@@ -32,21 +33,25 @@ export default function AppLayout({ children }: { children: ReactNode }): React.
     if (ready && !allowed) router.replace(USERS[user]?.home ?? "/login");
   }, [ready, allowed, user, router]);
 
+  useEffect(() => { setSlim(localStorage.getItem("cva-menu") === "slim"); }, []);
+  const toggleMenu = (): void => { localStorage.setItem("cva-menu", slim ? "full" : "slim"); setSlim(!slim); };
+
   if (!allowed) return null;
   const countOf = (m: (typeof MENU)[number]): number | undefined => (m.path === "/reports" ? shownReports(activity).length : m.count);
   return (
     <>
-      <nav className="side" aria-label="Main">
+      <nav className={slim ? "side slim" : "side"} aria-label="Main">
+        {wide && <button type="button" className="nav fold" data-tip="Show menu" aria-label={slim ? "Show menu names" : "Show icons only"} aria-expanded={!slim} onClick={toggleMenu}><Icon d="M4 4h16v16H4zM9 4v16" /></button>}
         <div className="brand"><span className="tx" style={{ color: "inherit" }}>Collateral<br />Value </span><span className="tx">Assurance</span><small className="tx" style={{ display: "block", marginTop: 10, fontSize: 12, fontWeight: 600, letterSpacing: 0, color: "#B7C7E0" }}>Prototype · sample data</small></div>
         {MENU.filter((m) => m.roles.includes(role)).map((m) => (
-          <button key={m.path} type="button" className={m === item ? "nav on" : "nav"} aria-current={m === item ? "page" : undefined} title={m.label} onClick={() => { router.push(m.path); }}>
+          <button key={m.path} type="button" className={m === item ? "nav on" : "nav"} aria-current={m === item ? "page" : undefined} data-tip={m.label} onClick={() => { router.push(m.path); }}>
             <Icon d={m.icon} /><span className="tx">{m.label}</span>{countOf(m) && <em className="tx">{countOf(m)}</em>}
           </button>
         ))}
         <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 4 }}>
-          <button type="button" className="nav" title={dark ? "Light mode" : "Dark mode"} onClick={toggleTheme}><Icon d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" /><span className="tx">{dark ? "Light mode" : "Dark mode"}</span></button>
-          <button type="button" className="nav" title="Sign out" onClick={signOut}><Icon d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9" /><span className="tx">Sign out</span></button>
-          <div className="who">
+          <button type="button" className="nav" data-tip={dark ? "Light mode" : "Dark mode"} onClick={toggleTheme}><Icon d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" /><span className="tx">{dark ? "Light mode" : "Dark mode"}</span></button>
+          <button type="button" className="nav" data-tip="Sign out" onClick={signOut}><Icon d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9" /><span className="tx">Sign out</span></button>
+          <div className="who" title={`${user}, ${role}`}>
             <span aria-hidden="true" style={{ flex: "none", width: 36, height: 36, borderRadius: 12, background: "#DFB642", color: "#1B1B1A", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700 }}>{role[0]}</span>
             <span className="tx" style={{ lineHeight: 1.25 }}><strong>{user}</strong><br /><span className="s" style={{ color: "#B7C7E0" }}>{role}{role === "Auditor" && " (read-only)"}</span></span>
           </div>
