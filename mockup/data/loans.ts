@@ -38,8 +38,8 @@ export const LOANS: Loan[] = [
   ...OTHERS.map(([type, district, value, share, firm, valued, second = false], i): Loan => ({ ref: ref(i + 8), type, district, value, owed: Math.round((value * share) / 1_000_000) * 10_000, firm, valued, second })),
 ];
 
-/** The loan of a report. An uploaded report has one only if its property matches. */
-export const loanOf = (r: Report, loans: Loan[] = LOANS): Loan | undefined => loans.find((l) => l.report === (r.own ? r.own.match : r.id));
+/** The loan of a report. An uploaded report has one only if it was requested for a loan or its property matches. */
+export const loanOf = (r: Report, loans: Loan[] = LOANS): Loan | undefined => loans.find((l) => (r.own?.loan ? l.ref === r.own.loan : l.report === (r.own ? r.own.match : r.id)));
 
 /** The loans with the values the Head has approved in this tab. The latest approval of a property counts. */
 export function loansNow(decisions: Decisions): Loan[] {

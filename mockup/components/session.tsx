@@ -131,7 +131,7 @@ export function SessionProvider({ children }: { children: ReactNode }): React.JS
           const { bytes, x } = await intake(file, (stage, notes) => { update({ state: "running", stage, notes }); });
           const now = latest.current, current = of && now.uploads.find((u) => u.id === versionsOf(now, of).at(-1));
           if (current && !samePlot(current.x, x)) throw new Refused(OTHER_PLOT);
-          const asked = ASSIGNMENTS.find((s) => s.id === assignment), wrong = asked ? wrongFile(asked, x) : firm ? wrongFirm(firm, x) : "";
+          const asked = [...ASSIGNMENTS, ...now.requests].find((s) => s.id === assignment), wrong = asked ? wrongFile(asked, x) : firm ? wrongFirm(firm, x) : "";
           if (wrong) throw new Refused(wrong);
           const id = of ? nextVersion(now, of) : nextId(now);
           recordAs(who, "Change", of ? "Uploaded new version" : "Uploaded report", of ? versionName(id) : `Report ${id}`);

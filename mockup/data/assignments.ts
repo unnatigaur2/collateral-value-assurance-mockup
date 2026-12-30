@@ -16,7 +16,8 @@ export const ASSIGNMENTS: Assignment[] = [
   { id: "AS-104", firm: "V03", type: "Apartment", district: "Lusail", plot: "PLOT-0644", instructed: "9 Nov 2026", due: "24 Nov 2026" },
 ];
 
-export const assignmentsOf = (user: string): Assignment[] => ASSIGNMENTS.filter((a) => a.firm === VALUERS[user]);
+/** The sample assignments and those the Head requested (T44). */
+export const assignmentsOf = (user: string, requests: Assignment[] = []): Assignment[] => [...ASSIGNMENTS, ...requests].filter((a) => a.firm === VALUERS[user]);
 
 /** The latest version of a report that names the firm: a version the bank added for another firm is not the valuer's to see. */
 const latestOf = (a: Activity, no: string, firm: string | undefined): string | undefined => a.uploads.findLast((u) => noOf(u.id) === no && u.x.facts.firm === firm)?.id;

@@ -14,7 +14,7 @@ export default function AssignmentPage(): React.JSX.Element | null {
   const { id } = useParams<{ id: string }>();
   const { activity, user, record, jobs, uploadFiles, dismiss } = useSession();
   // Only the firm's own assignments can be opened.
-  const s = assignmentsOf(user).find((a) => a.id === id);
+  const s = assignmentsOf(user, activity.requests).find((a) => a.id === id);
 
   useEffect(() => { if (s) record("Access", "Viewed assignment", `Assignment ${s.id}`); else router.replace("/assignments"); }, [s, record, router]);
   if (!s) return null;

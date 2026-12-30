@@ -192,7 +192,7 @@ The valuer's side: what the bank asked a firm to value, sending the report, and 
 - Each has: reference (`AS-…`), property type and district, plot number, instruction date, due date.
 - `valuer06`: the plot of `test-matched-land.pdf` (PLOT-0505), not yet submitted, and one more open assignment.
 - `valuer03`: the property of R3, already submitted, and one open assignment that is past its due date and marked "Overdue".
-- No one creates or changes assignments in the mockup.
+- No one creates or changes these. The Head adds assignments with T44.
 
 **Status**
 
@@ -260,6 +260,21 @@ Changes where T41 and T42 are shown. What they do stays the same.
 - The upload area, its stages and refusals, and the table "Sent without an assignment" move there from My assignments. My assignments shows only the assignments.
 - The report details move to `/sent/[no]`, with "Back to reports without an assignment". The tab stays marked as selected there.
 
+### Request revaluation (T44, approved 30 Dec 2026)
+
+CVA lists what is due. The Head decides when to send it.
+
+- The Revaluation list has a "Request revaluation" button on each row, for the Head only. The Auditor can only view.
+- The Head picks a valuer firm and a due date. A firm whose panel status has expired cannot be picked. The firm that valued the property last is marked "Valued it last time".
+- The due date is after the fixed day of the demo, 1 Dec 2026, which is also the instruction date.
+- The request becomes an assignment (AS-105 onwards) in that firm's My assignments, with status "Assigned".
+- The row then shows "Requested", with the firm and the due date. A property with an open request cannot be requested again.
+- When the firm has sent its report, the row shows "Report received", or "Returned to the valuer" while a corrected report is awaited. The request is open until the Head approves the report.
+- The report belongs to the loan of the request, so its approved value counts in the Portfolio.
+- A sample loan without a report has a made-up plot number (LN-1010 has PLOT-1010), because a valuer's PDF must state the plot of its assignment (T40).
+- The audit log records "Requested revaluation" with the loan number.
+- `/login?reset=1` clears requests.
+
 ## 4. Tasks
 
 In build order. Each is done when its check passes in the browser at 1440×900.
@@ -326,6 +341,9 @@ In build order. Each is done when its check passes in the browser at 1440×900.
 - [x] **T41 Upload without an assignment.** *Check:* `valuer06` sends `test-matched-land.pdf` from My assignments, it appears in the second table and in the reviewer's inbox, and AS-101 stays "Assigned"; after a return the corrected PDF becomes version 2. `valuer03` sending the same file is refused.
 - [x] **T42 Valuer report details.** *Check:* after `valuer06` sends `test-matched-land.pdf`, the stages disappear when it is Ready, and clicking its row shows the values and pages with no finding; `valuer03` opening that address is led back.
 - [x] **T43 A tab for uploads without an assignment.** *Check:* `valuer06` uploads and opens a report under "Without assignment", My assignments has no upload area, and `reviewer1` opening `/sent` is led back.
+
+### Stage 11: Request revaluation
+- [x] **T44 Request revaluation.** *Check:* `head1` requests LN-1005 from V06, `valuer06` sees it and sends `test-matched-land.pdf`, and the row shows "Report received".
 
 **Dependencies:** T1 → T2 → T3, then the rest. T6 comes before T7. T14 needs T6 to T12. T4, T5, T8 to T13 do not depend on each other.
 
