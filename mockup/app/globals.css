@@ -11,7 +11,7 @@ body{margin:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .mu{color:var(--mu)}.s{font-size:13px}.b{font-weight:700}
 .ro{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.co{display:flex;flex-direction:column;gap:14px;min-width:0}.end{margin-left:auto}
-.side{flex:none;width:236px;display:flex;flex-direction:column;gap:6px;padding:24px 14px 18px;background:var(--sb);color:#FFFFFF}
+.side{position:relative;z-index:8;flex:none;width:236px;transition:width 160ms ease;display:flex;flex-direction:column;gap:6px;padding:24px 14px 18px;background:var(--sb);color:#FFFFFF}
 .brand{padding:0 10px 22px;font-size:18px;line-height:1.1;font-weight:700;letter-spacing:-.02em}
 .brand span{color:#DFB642}
 .nav{white-space:nowrap;display:flex!important;align-items:center;gap:12px;min-height:46px;padding:0 12px!important;border-radius:13px;color:#C6D2E6!important;font-weight:600!important;transition:background 150ms,color 150ms}
@@ -20,7 +20,9 @@ body{margin:0}
 .nav em{margin:0 -4px 0 auto;min-width:24px;padding:1px 3px;border-radius:12px;background:#17376B;font-style:normal;font-size:13px;text-align:center}
 .nav.on em{background:#001940;color:#DFB642}
 .who{display:flex;align-items:center;gap:10px;padding:12px 10px 0;margin-top:6px;border-top:1px solid #17376B}
-.narrow .side{width:72px;padding:20px 10px}.narrow .side .tx{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.narrow .side,.side.slim{width:72px;padding:20px 10px}.narrow .side .tx,.slim .tx{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.fold{position:absolute!important;top:16px;right:8px;min-height:40px;padding:0 9px!important}.slim .fold{position:relative!important;top:0;right:0;min-height:46px;padding:0 12px!important}.slim .brand{padding:0}
+.nav{position:relative}.narrow .side .nav:is(:hover,:focus-visible)::after,.slim .nav:is(:hover,:focus-visible)::after{content:attr(data-tip);position:absolute;left:calc(100% + 14px);top:50%;transform:translateY(-50%);padding:6px 11px;border-radius:10px;background:#17376B;color:#FFFFFF;font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none}
 .main{flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column;gap:18px;padding:26px 30px 12px;overflow:hidden auto}
 .fade{animation:fa 200ms ease}@keyframes fa{from{opacity:0}}
 .h1{font-size:30px;line-height:1.02;letter-spacing:-.035em;font-weight:700}
