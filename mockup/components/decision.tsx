@@ -36,7 +36,7 @@ export function DecisionTab({ r, old }: { r: Report; old: boolean }): React.JSX.
   return (
     <div className="fade two">
       <section className="pn" style={{ padding: "18px 0 6px" }} aria-label="Findings to decide">
-        <div className="ro" style={{ padding: "0 22px 12px" }}><h2>1. Decide each finding</h2><span className="mu s end">Red findings must be decided. The others are optional.</span></div>
+        <div className="ro" style={{ padding: "0 22px 12px" }}><h2>1. Decide each finding</h2><span className="mu s end">High findings must be decided. The others are optional.</span></div>
         {!r.f.length && <p style={{ padding: "0 22px 16px" }}>This report has no findings.</p>}
         {r.f.map((f, i) => <FindingRow key={keyOf(f, i)} f={f} m={d.marks[keyOf(f, i)]} can={can} set={(how, reason) => { act((a, who, at) => mark(a, r.id, keyOf(f, i), how, reason, who, at)); }} id={`f${i}`} />)}
       </section>

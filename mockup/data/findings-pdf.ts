@@ -24,9 +24,9 @@ export function findingsText(r: Report, versions = 1): Block[] {
   add(`Approach and method: ${r.m}`);
   add(`Valuation date: ${r.date}`);
   add(`Value stated in report: ${r.value}`);
-  if (r.own && !r.own.match) add("No matching property found");
+  if (r.own && !r.own.match && !r.own.loan) add("No matching property found");
   const n = { red: count(r, "red"), amber: count(r, "amber"), info: count(r, "info") };
-  add(`${n.red} red, ${n.amber} amber, ${n.info} info`, { bold: true, size: 12, space: 8 });
+  add(`${n.red} high, ${n.amber} medium, ${n.info} info`, { bold: true, size: 12, space: 8 });
   add("Flagged for reviewer decision", { colour: GREY });
 
   heading("Findings");

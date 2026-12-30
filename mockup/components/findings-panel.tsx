@@ -42,8 +42,8 @@ export function FindingsPanel({ r, selected, quote, onFinding, onQuote, onScroll
 
   const options: ["all" | Severity, string, string][] = [
     ["all", `All ${r.f.length}`, "All findings"],
-    ["red", `▲ ${count(r, "red")}`, "Red findings"],
-    ["amber", `◆ ${count(r, "amber")}`, "Amber findings"],
+    ["red", `▲ ${count(r, "red")}`, "High findings"],
+    ["amber", `◆ ${count(r, "amber")}`, "Medium findings"],
   ];
   if (count(r, "info")) options.push(["info", `● ${count(r, "info")}`, "Info findings"]);
 

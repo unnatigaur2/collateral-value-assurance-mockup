@@ -47,8 +47,8 @@ export function Memo({ r }: { r: Report }): React.JSX.Element {
           </> : <p className="mu">No matching loan was found for this property.</p>}
         </div>
       </div>
-      <div><h3 style={{ fontSize: 15, paddingBottom: 6 }}>Findings: {count(r, "red")} red, {count(r, "amber")} amber</h3>
-        {!list.length && <p className="mu">No red or amber findings.</p>}
+      <div><h3 style={{ fontSize: 15, paddingBottom: 6 }}>Findings: {count(r, "red")} high, {count(r, "amber")} medium</h3>
+        {!list.length && <p className="mu">No high or medium findings.</p>}
         {list.length > 0 && <table className="tb"><thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Decision</th></tr></thead><tbody>{list.map(({ x, m }, i) => <tr key={i}><th scope="row">{x.title} <span className="mu s">{x.rule}</span></th><td><SeverityBadge sev={x.sev} /></td><td>{m ? (m.how === "accepted" ? "Accepted" : `Overridden: ${m.reason}`) : "Not decided"}</td></tr>)}</tbody></table>}
       </div>
       <div><h3 style={{ fontSize: 15, paddingBottom: 6 }}>Sign-off</h3>

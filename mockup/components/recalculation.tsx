@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { equation, money, signed, type Equation } from "../data/calc.ts";
-import { fmt, type Report } from "../data/canvas.ts";
+import { SEV, fmt, type Report } from "../data/canvas.ts";
 import { docOf, quoteOf, type Facts } from "../data/docs.ts";
 import { useSession } from "./session.tsx";
 import { st } from "./st.ts";
@@ -24,7 +24,7 @@ export function Recalculation({ r }: { r: Report }): React.JSX.Element {
 /** What a check gave: a finding, nothing, or not checked. */
 function Result({ r, rule }: { r: Report; rule: string }): React.JSX.Element {
   const finding = r.f.find((f) => f.rule === rule);
-  if (finding) return <SeverityBadge sev={finding.sev} text={`${rule} ${finding.sev}`} />;
+  if (finding) return <SeverityBadge sev={finding.sev} text={`${rule}, ${SEV[finding.sev][1]}`} />;
   return skipOf(r, rule) ? <Badge kind="no" icon="–">{rule} not checked</Badge> : <Badge kind="ok" icon="✓">{rule} no finding</Badge>;
 }
 const skipOf = (r: Report, rule: string): string | undefined => r.own?.skipped.find(([name]) => name === rule)?.[2];
