@@ -4,12 +4,15 @@ import { useRouter } from "next/navigation";
 import { equation, money } from "../data/calc.ts";
 import { noOf, reportIn, versionOf, versionsOf } from "../data/activity.ts";
 import { firmName, titleOf, type Report } from "../data/canvas.ts";
+import { decisionOf } from "../data/decisions.ts";
+import { milestonesOf } from "../data/milestones.ts";
 import { Benchmark } from "./benchmark.tsx";
 import { LoanTab } from "./borrower.tsx";
 import { DocWorkspace } from "./doc-workspace.tsx";
 import { Governance } from "./governance.tsx";
 import { DecisionTab } from "./decision.tsx";
 import { Memo } from "./memo.tsx";
+import { Milestones } from "./milestones.tsx";
 import { useSession } from "./session.tsx";
 import { useState } from "react";
 import { Recalculation } from "./recalculation.tsx";
@@ -59,6 +62,7 @@ function Screen({ r, tab, finding, state }: Props & { r: Report }): React.JSX.El
         <div><p className="mu s">Value stated in report</p><p style={st(FIGURE)}>{r.value}</p></div>
         {recalculated && <div style={st("padding-left: 20px; border-left: 1px solid #33578F")}><p className="mu s">Recalculated</p><p style={st(`${FIGURE}; color: #DFB642`)}>QAR {money(recalculated)}</p></div>}
       </header>
+      <Milestones steps={milestonesOf(r, decisionOf(activity, r.id), old)} />
       {old && (
         <div className="pn ro" role="note">
           <strong>Version {version} of {versions.length}, replaced by a newer version</strong>
