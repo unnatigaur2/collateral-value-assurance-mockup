@@ -18,6 +18,7 @@ export type GapData = [number, number, string, string, string, string, string, s
 export interface Own {
   file: string; title?: string; fields: Field[]; skipped: [rule: string, name: string, why: string][]; passed: string[];
   match: string | null; // the sample report with the same property
+  loan?: string; // the loan of the revaluation request it was sent for
   gates: Partial<Record<string, { title: string; text: string }>>; // tabs without figures, with the reason
 }
 export interface Report {

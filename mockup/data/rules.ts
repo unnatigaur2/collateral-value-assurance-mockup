@@ -9,7 +9,7 @@ import { BENCH, DUAL_THRESHOLD, EXPOSURE, HISTORY, INDEX_SINCE_PREVIOUS, MAX_SAM
 import { numberFromWords } from "./words.ts";
 
 /** What the browser tab keeps of an uploaded report. The findings are worked out from it again after a refresh. */
-export interface Upload { id: string; file: string; size: number; x: Extract; title?: string; /** The valuer's assignment it was sent for. */ assignment?: string; /** The valuer's firm, when a valuer sent it. */ firm?: string }
+export interface Upload { id: string; file: string; size: number; x: Extract; title?: string; /** The valuer's assignment it was sent for. */ assignment?: string; /** The valuer's firm, when a valuer sent it. */ firm?: string; /** The loan, when it was sent for a revaluation request. */ loan?: string }
 
 export const TODAY = "1 Dec 2026"; // FR-2-6, demo date
 const SAMPLES = ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8"];
@@ -45,7 +45,7 @@ const isFull = (c: FoundComp): c is FullComp => !!c.date && !!c.area && !!c.rate
 
 export interface Checked { report: Report; facts: Facts; comps: Comp[]; bench?: Benchmark; history: Valuation[]; exposure?: number; indexSince?: number }
 
-export function check({ id, file, x, title }: Upload): Checked {
+export function check({ id, file, x, title, loan }: Upload): Checked {
   const { quotes: q, comps, scans, method } = x, f = x.facts;
   const findings: Finding[] = [], skipped: [string, string, string][] = [], passed: string[] = [];
   const bad = (sev: Severity, rule: string, title: string, text: string, more: Partial<Finding> = {}): void => { findings.push({ sev, rule, title, text, ...more }); };
@@ -240,7 +240,7 @@ export function check({ id, file, x, title }: Upload): Checked {
   const kind = f.type?.replace(/ \(.*/, "") ?? "Property";
   const report: Report = {
     id, prop: f.district ? `${kind}, ${f.district}` : kind, v: f.firm ?? "", m: METHOD[method], t: 50 + Number.parseInt(id.slice(1), 10), value: f.value === undefined ? "Not found" : `QAR ${money(f.value)}`, date: valued ?? "not found", f: findings,
-    own: { file, title, fields: fieldsFrom(x, scanned), skipped, passed, match, gates },
+    own: { file, title, fields: fieldsFrom(x, scanned), skipped, passed, match, gates, loan },
   };
   return { report, facts, bench, history, exposure, indexSince, comps: full.map((c, i) => ({ ref: c.ref ?? `Comparable ${i + 1}`, date: c.date, area: c.area, rate: c.rate, change: c.change ?? Number.NaN, adjusted: c.adjusted ?? Number.NaN })) };
 }
