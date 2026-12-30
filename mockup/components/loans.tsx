@@ -13,5 +13,5 @@ export function LoanFeed(): React.JSX.Element {
 }
 /** A figure with its name, on a plain panel. */
 export function Figure({ name, value, note, look = "" }: { name: string; value: string; note: string; look?: string }): React.JSX.Element {
-  return <div className={`tile ${look}`} style={{ transform: "none" }}><span className="b">{name}</span><strong style={{ fontSize: 42 }}>{value}</strong><span className="mu s">{note}</span></div>;
+  return <div className={`tile ${look}`} style={{ transform: "none" }}><span className="b">{name}</span><strong style={{ fontSize: 28 }}>{value}</strong><span className="mu s">{note}</span></div>;
 }

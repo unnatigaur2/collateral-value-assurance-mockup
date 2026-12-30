@@ -15,7 +15,7 @@ export default function Standards(): React.JSX.Element {
     <main className="main fade">
       <header>
         <h1 className="h1">Security and standards</h1>
-        <p className="mu" style={{ fontSize: 17, marginTop: 8 }}>{CONTROLS.length} controls in the CVA application, matched to ISO/IEC 27001 and Qatar’s NIA. {tested} are built and tested, {CONTROLS.length - tested} is partly built.</p>
+        <p className="mu" style={{ fontSize: 15, marginTop: 8 }}>{CONTROLS.length} controls in the CVA application, matched to ISO/IEC 27001 and Qatar’s NIA. {tested} are built and tested, {CONTROLS.length - tested} is partly built.</p>
         <p className="mu s" style={{ marginTop: 4 }}>Our own check of the main CVA application on {CHECKED}. Matched to the standards by topic, not yet reviewed by an outside auditor.</p>
       </header>
       <div className="two">
@@ -34,7 +34,7 @@ export default function Standards(): React.JSX.Element {
         </section>
         <div className="co">
           <section className="dk co" style={{ padding: "22px 24px" }} aria-live="polite">
-            <div className="ro"><h2 style={{ fontSize: 24 }}>{on.name}</h2></div>
+            <div className="ro"><h2 style={{ fontSize: 19 }}>{on.name}</h2></div>
             <p>{on.does}</p>
             <div><p className="mu s">What we tried</p><p className="b">{on.tried}</p></div>
             <div><p className="mu s">What happened</p><p style={st("margin-top: 6px; padding: 12px 14px; border-radius: 12px; background: #000B1F; color: #DFB642; font-weight: 700; font-family: ui-monospace, Consolas, monospace; overflow-wrap: anywhere")}>{on.result}</p></div>

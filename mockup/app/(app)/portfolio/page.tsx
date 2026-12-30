@@ -20,7 +20,7 @@ export default function Portfolio(): React.JSX.Element {
   return (
     <main className="main fade">
       <header className="ro" style={{ alignItems: "flex-end" }}>
-        <div><h1 className="h1">Portfolio</h1><p className="mu" style={{ fontSize: 17, marginTop: 8 }}>A sample of {loans.length} loans, each secured by one property.</p></div>
+        <div><h1 className="h1">Portfolio</h1><p className="mu" style={{ fontSize: 15, marginTop: 8 }}>A sample of {loans.length} loans, each secured by one property.</p></div>
         <button type="button" className="btn main1 end" onClick={() => { router.push("/stress"); }}>Run a stress test</button>
       </header>
       <LoanFeed />

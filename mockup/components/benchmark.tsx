@@ -47,7 +47,7 @@ function Distribution({ r, data }: { r: Report; data: Data }): React.JSX.Element
     <div className="fade co">
       <section className="pn co" aria-label="Rate distribution">
         <div className="ro" style={{ alignItems: "flex-end" }}>
-          <div><p style={st("font-size: 50px; line-height: 1; letter-spacing: -.045em; font-weight: 700")}>{headline}</p><p className="mu" style={{ fontSize: 17, marginTop: 8 }}>Independent market evidence (simulated feed). Reference range, not a valuation</p></div>
+          <div><p style={st("font-size: 32px; line-height: 1; letter-spacing: -.045em; font-weight: 700")}>{headline}</p><p className="mu" style={{ fontSize: 15, marginTop: 8 }}>Independent market evidence (simulated feed). Reference range, not a valuation</p></div>
           <span className="feed end">Simulated feed — MoJ bulletin format</span>
         </div>
         <div className="plot" role="group" aria-label={`${data.n} peer sales by rate`} style={{ height: 306 }}>
@@ -55,13 +55,13 @@ function Distribution({ r, data }: { r: Report; data: Data }): React.JSX.Element
             const left = x(a * median), right = x(b * median);
             return [
               <span key={name} className="band" style={st(`left: ${left}%; width: ${right - left}%; top: 26px; height: 224px; border-radius: 0; background: var(${colour})`)} />,
-              <span key={`${name}-label`} className="lab s" style={st(`left: ${(left + right) / 2}%; top: 2px; font-size: 14px; font-weight: 600`)}>{name}</span>,
+              <span key={`${name}-label`} className="lab s" style={st(`left: ${(left + right) / 2}%; top: 2px; font-size: 13px; font-weight: 600`)}>{name}</span>,
             ];
           })}
           {dots.map((d, i) => <span key={i} className={kind === "sale" && at === i ? "ps on" : "ps"} style={st(`left: ${d.left}%; width: 17px; height: 17px; margin-left: -8px; top: ${250 - d.up * 19}px`)} onMouseEnter={() => { setPick(["sale", i]); }} />)}
           <span className="band" style={st(`left: ${x(median)}%; width: 2px; top: 44px; height: 206px; background: var(--in)`)} />
           <span className="band" style={st(`left: ${x(rate)}%; width: 4px; margin-left: -2px; top: 96px; height: 154px; background: ${high ? "#A61B12" : "#DFB642"}`)} />
-          <span className="lab" style={st(`left: ${x(rate)}%; top: 42px; padding: 2px 12px; border-radius: 10px; background: #001940; color: #FFFFFF`)}><strong style={{ fontSize: 19 }}>{fmt(rate)}</strong><br />This report, P{data.at}</span>
+          <span className="lab" style={st(`left: ${x(rate)}%; top: 42px; padding: 2px 12px; border-radius: 10px; background: #001940; color: #FFFFFF`)}><strong style={{ fontSize: 16 }}>{fmt(rate)}</strong><br />This report, P{data.at}</span>
           <span className="band" style={st("left: 0; right: 0; top: 250px; height: 1px; background: var(--ctl)")} />
           {ticks.map(([k, v]) => <span key={k} className="lab" style={{ left: `${x(v)}%`, top: 268 }}><strong>{k}</strong><br /><span className="mu">{fmt(v)}</span></span>)}
           {comps && compared.map((c, i) => {

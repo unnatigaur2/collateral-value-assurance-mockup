@@ -42,7 +42,7 @@ export default function AssignmentPage(): React.JSX.Element | null {
       )}
       {canSend && (
         <label className="dk drop">
-          <strong style={{ fontSize: 26 }}>{version ? "Send the corrected report" : "Send the valuation report"}</strong>
+          <strong style={{ fontSize: 20 }}>{version ? "Send the corrected report" : "Send the valuation report"}</strong>
           <span className="mu">One PDF, up to 50 MB and 150 pages. Use fictional files only. It is read in this browser and not sent anywhere.</span>
           <input className="sr" type="file" accept="application/pdf,.pdf" aria-label="Choose the PDF file" onChange={(e) => { const files = [...(e.target.files ?? [])]; if (files.length) uploadFiles(files.map((file) => ({ file, title: "" })), version, s.id); e.target.value = ""; }} />
           <span className="btn lime">Choose file</span>

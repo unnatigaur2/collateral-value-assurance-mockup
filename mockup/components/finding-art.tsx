@@ -34,7 +34,7 @@ export function FindingArt({ r, f, quote, onQuote }: { r: Report; f: Finding; qu
       )}
       {gap && (
         <div>
-          <p className="ro" style={{ justifyContent: "space-between", alignItems: "baseline", paddingBottom: 7 }}><strong style={st("font-size: 30px; line-height: 1; letter-spacing: -.04em")}>{gap.tip}</strong><span className="mu s">{gap.vs}</span></p>
+          <p className="ro" style={{ justifyContent: "space-between", alignItems: "baseline", paddingBottom: 7 }}><strong style={st("font-size: 22px; line-height: 1; letter-spacing: -.04em")}>{gap.tip}</strong><span className="mu s">{gap.vs}</span></p>
           <div className={gap.cls} role="img" aria-label={gap.aria}><i className="a" style={{ width: gap.width }} /><i className="x" style={{ flex: "1 1 0" }} /></div>
           <p className="ro s" style={{ justifyContent: "space-between", paddingTop: 7 }}><span><span className="mu">{gap.k2}</span><br /><strong>{gap.v2}</strong></span><span style={{ textAlign: "right" }}><span className="mu">{gap.k1}</span><br /><strong>{gap.v1}</strong></span></p>
         </div>
@@ -80,7 +80,7 @@ function PeerRange({ start }: { start: number }): React.JSX.Element {
   return (
     <>
       <div className="plot" role="group" aria-label="Report rate and comparables against 148 peer sales" style={{ height: 142 }}>
-        <span style={st(`position: absolute; top: 7px; right: ${100 - px(22183)}%; margin-right: 20px; font-size: 14px; font-weight: 700`)}>This report</span>
+        <span style={st(`position: absolute; top: 7px; right: ${100 - px(22183)}%; margin-right: 20px; font-size: 13px; font-weight: 700`)}>This report</span>
         <span className="band" style={st(`${span(14765, 21682)}; background: var(--h1)`)} />
         <span className="band" style={st(`${span(16168, 19795)}; background: var(--h2)`)} />
         <span className="band" style={st(`left: ${px(17890)}%; width: 3px; margin-left: -1px; top: 38px; height: 52px; background: var(--in)`)} />
