@@ -21,7 +21,7 @@ The reports R1 to R8 are synthetic. To rebuild them after a change in `report/fa
 
 One set of 40 sample loans (`data/loans.ts`) feeds these screens. `reviewer1` decides on a report in its Decision tab, `head1` finds it at the top of Reports and approves it, and the approved value then counts in the Portfolio, the Stress test and the Revaluation list. Decisions stay in the browser tab, so sign out and in again in the same tab. `/login?reset=1` clears them.
 
-On the Revaluation list, `head1` can request a revaluation from a valuer firm. It becomes an assignment of that firm. To try it, request LN-1005 from V06, then send `report/pdf/test-matched-land.pdf` as `valuer06` in the same tab.
+On the Revaluation list, `head1` can request a revaluation from a valuer firm. It becomes an assignment of that firm. To try it, request LN-1030 from V06, then send `report/pdf/test-umm-salal-land.pdf` as `valuer06` in the same tab. Once the Head approves it, the property leaves the list.
 
 ## Compliance check screen
 

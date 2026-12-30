@@ -204,10 +204,10 @@ export function check({ id, file, x, title, loan }: Upload): Checked {
   const history: Valuation[] = [];
   let exposure: number | undefined, indexSince: number | undefined;
   if (!match || !valued || !f.value || !f.firm) {
-    const why = match ? "Not checked — valuation date, value or valuer firm not found in the report" : "Not checked — no matching property";
+    const why = match ? "Not checked — valuation date, value or valuer firm not found in the report" : loan ? "Not checked — the sample data has no valuation history for this property" : "Not checked — no matching property";
     for (const rule of ["VR-01", "VR-02", "GV-01", "GV-03"]) skip(rule, why);
-    const text = match ? `${why}.` : `${why}. ${f.plot ? `${f.plot} is` : "The plot number is"} not in the simulated collateral system, so there are no earlier valuations and no exposure to compare with.`;
-    gates["variance"] = gates["governance"] = { title: match ? "Not checked" : "No matching property found", text };
+    const text = match || loan ? `${why}.` : `${why}. ${f.plot ? `${f.plot} is` : "The plot number is"} not in the simulated collateral system, so there are no earlier valuations and no exposure to compare with.`;
+    gates["variance"] = gates["governance"] = { title: match || loan ? "Not checked" : "No matching property found", text };
   } else {
     history.push(...(HISTORY[match] ?? []).filter((v) => v.label !== "This report" && daysBetween(v.date, valued) > 0));
     const second = history.find((v) => v.label === "Second valuation"), previous = history.find((v) => v.label === "Previous valuation");
@@ -221,7 +221,7 @@ export function check({ id, file, x, title, loan }: Upload): Checked {
     } else if (!sameQuarter) skip("VR-01", "Not checked — the simulated index does not cover this valuation date");
     if (second) {
       const change = changePct(second.value, f.value), size = Math.abs(change);
-      if (size > 10) bad(size > 20 ? "red" : "amber", "VR-02", `Value is ${size.toFixed(1)}% ${change < 0 ? "below" : "above"} the second valuation`, size > 20 ? "Variance above 20% is red." : "Variance above 10% is amber.", { q: "value", gap: bar(f.value, second.value, "This report, QAR", "Second valuation, QAR", signed(change, 1), "against the second valuation") }); else pass("VR-02");
+      if (size > 10) bad(size > 20 ? "red" : "amber", "VR-02", `Value is ${size.toFixed(1)}% ${change < 0 ? "below" : "above"} the second valuation`, size > 20 ? "Variance above 20% is high." : "Variance above 10% is medium.", { q: "value", gap: bar(f.value, second.value, "This report, QAR", "Second valuation, QAR", signed(change, 1), "against the second valuation") }); else pass("VR-02");
     }
     exposure = EXPOSURE[match] ?? 0;
     HISTORY[id] = history;

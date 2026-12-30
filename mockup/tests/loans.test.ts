@@ -40,7 +40,7 @@ test("Revaluation: each reason follows from the loan", () => {
 });
 test("Decision: no submission with an open red finding, or without a reason where one is needed", () => {
   equal(submit(START, r3, "accept", 0, "", "reviewer1", 1), START);
-  ok(problem(r3, decisionOf(START, "R3"), "accept", 0, "").startsWith("2 red findings"));
+  ok(problem(r3, decisionOf(START, "R3"), "accept", 0, "").startsWith("2 high findings"));
   equal(mark(START, "R3", "BM-01:0", "overridden", "too short", "reviewer1", 1), START);
   const done = decide(START), d = decisionOf(done, "R3");
   equal(problem(r3, d, "accept", 0, ""), "");

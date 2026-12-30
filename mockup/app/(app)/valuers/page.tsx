@@ -11,7 +11,7 @@ import { loansNow } from "../../../data/loans.ts";
 import { COLUMNS, intervalOf, isFlagged, num, scorecardCsv } from "../../../data/firms.ts";
 
 const x = (n: number): number => ((n + 2) / 16) * 100;
-const SORTS: [number, string][] = [[3, "By deviation"], [1, "By volume"], [7, "By red per upload"], [9, "By median days"]];
+const SORTS: [number, string][] = [[3, "By deviation"], [1, "By volume"], [7, "By high per upload"], [9, "By median days"]];
 
 export default function Scorecard(): React.JSX.Element {
   const { wide, activity, record } = useSession();

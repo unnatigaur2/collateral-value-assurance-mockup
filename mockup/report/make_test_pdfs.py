@@ -1,9 +1,10 @@
-"""Makes six PDFs to try the upload with. Everything in them is fictional.
+"""Makes seven PDFs to try the upload with. Everything in them is fictional.
 
 test-other-layout.pdf    a valuation report with another look and other wordings than R1 to R8
 test-matched-land.pdf    a valuation report on a property of the simulated bank data, with findings on every tab
 test-matched-land-corrected.pdf  the same report with the value corrected, to upload as its version 2
 test-as-102.pdf and test-as-102-corrected.pdf  for assignment AS-102 of the valuer flow
+test-umm-salal-land.pdf  for a revaluation request of LN-1030 to Valuer V06
 test-not-a-valuation.pdf a document that is not a valuation report
 
 Run: python report/make_test_pdfs.py (needs reportlab)
@@ -124,10 +125,34 @@ def not_a_valuation():
     write("test-not-a-valuation.pdf", "Maintenance plan (synthetic)", story)
 
 
+def umm_salal_land():
+    # For a revaluation request of LN-1030 to V06, instructed on the day of the demo. 3,450 x 1,700 sqm is 5,865,000, which
+    # brings the loan of 4,350,000 to 74.2%, so the property leaves the Revaluation list once the Head approves it.
+    # Planted: one comparable is 13 months old (CK-19, medium).
+    story = [
+        Paragraph("Land valuation report", ParagraphStyle("t", parent=HEAD, fontSize=30, leading=38)), Spacer(1, 12),
+        grid([["Client", "The Bank"], ["Prepared by", "Valuer V06"], ["Valuation date", "1 December 2026"], ["Report date", "1 December 2026"], ["Plot number", "PLOT-1030"], ["Market value", "QAR 5,865,000"]], [150, 300]),
+        Spacer(1, 20), *p("This document was written for a software demonstration. The property, the firm, the people and all figures are fictional."), PageBreak(),
+        Paragraph("Instruction", HEAD), *p("We were instructed by the Bank on 1 December 2026. The Bank is our client and the only intended user of this report.", "The valuation is required for secured lending."),
+        Paragraph("Basis of value", SUB), *p("The property is valued on the basis of Market Value, in Qatari Riyals."),
+        Paragraph("The land", HEAD), *p("The property is a plot of vacant land located in Umm Salal. It is level, regular in shape and has a surfaced road on one side.", "The land was inspected on 1 December 2026 during a full inspection. It is in good condition and free of buildings.", "The land area is 1,700 sqm according to the title deed. The tenure is freehold."),
+        PageBreak(),
+        Paragraph("Comparable sales", HEAD),
+        grid([["Ref.", "Sale date", "Size, sqm", "Rate per sqm", "Adjustment", "Adjusted rate"], ["TX-01211", "22 Oct 2025", "1,650", "3,300", "+4%", "3,432"], ["TX-01212", "14 Apr 2026", "1,820", "3,380", "+2%", "3,448"], ["TX-01213", "9 Sep 2026", "1,710", "3,500", "-1%", "3,465"]], [70, 80, 70, 80, 75, 85], header=True),
+        Spacer(1, 14), *p("The first sale is the oldest and has the least weight. The third is on the same road as the property and has the most."), PageBreak(),
+        Paragraph("Valuation", HEAD), *p("We used the comparison method. We adopt a rate of QAR 3,450 per sqm of land.", "In our opinion the market value of the property is QAR 5,865,000 (Qatari Riyals five million eight hundred sixty-five thousand)."),
+        Paragraph("Assumptions", SUB), *p("The figure is subject to the usual assumptions: good title, no contamination and no unpaid charges.", "No special assumptions have been made."),
+        Paragraph("Independence", SUB), *p("We are independent of the borrower and the owner, and have no conflict of interest."),
+        Paragraph("Signature", HEAD), grid([["Valuer", "Sample Valuer (fictional)"], ["Qualification", "Qualified valuer (fictional)"], ["Registration number", "REG-V06-01"], ["Signature", "Signed by Sample Valuer"]], [150, 300]),
+    ]
+    write("test-umm-salal-land.pdf", "Land valuation report (synthetic)", story)
+
+
 if __name__ == "__main__":
     other_layout()
     matched_land("test-matched-land.pdf", "39,900,000", "thirty-nine million nine hundred thousand", "27 November 2026")
     matched_land("test-matched-land-corrected.pdf", "39,000,000", "thirty-nine million", "30 November 2026")
     as102("test-as-102.pdf", "2,450,000", "two million four hundred fifty thousand", "1 December 2026")
     as102("test-as-102-corrected.pdf", "2,340,000", "two million three hundred forty thousand", "1 December 2026")
+    umm_salal_land()
     not_a_valuation()

@@ -57,14 +57,15 @@ export const REPORTS: Report[] = [
     F('amber', 'BM-02', 'One comparable could not be verified', 'Its quoted reference does not appear in any bulletin.', { q: 'comp3' }),
     F('amber', 'GV-03', 'Second valuation needed', 'Exposure is above the threshold and there is no second valuation in the last 12 months.', { sys: 1, figs: [['24,500,000.00', 'Exposure, QAR'], ['20,000,000.00', 'Threshold, QAR']], note: 'Threshold: Placeholder — to be set by bank policy.' })] },
   { id: 'R6', prop: 'Office building, West Bay', v: 'V08', m: 'Income / DCF', t: 30, value: 'QAR 50,000,000.00', date: '12 Nov 2026', f: [
-    F('red', 'VR-02', 'Value is 22.0% above the second valuation', 'Variance above 20% is red.', { q: 'value', figs: [['50,000,000.00', 'This report, QAR'], ['41,000,000.00', 'Second valuation, QAR']] }),
+    F('red', 'VR-02', 'Value is 22.0% above the second valuation', 'Variance above 20% is high.', { q: 'value', figs: [['50,000,000.00', 'This report, QAR'], ['41,000,000.00', 'Second valuation, QAR']] }),
     F('info', 'BM-NA', 'Benchmark not applicable', NA, { sys: 1 })] },
   { id: 'R7', prop: 'Residential building, Al Rayyan', v: 'V01', m: 'Income / investment capitalisation', t: 34, value: 'QAR 24,000,000.00', date: '9 Nov 2026', f: [F('info', 'BM-NA', 'Benchmark not applicable', NA, { sys: 1 })] },
-  { id: 'R8', prop: 'Apartment, Al Gharrafa', v: 'V09', m: 'Market / comparison', t: 38, value: 'QAR 990,000.00', date: '6 Nov 2026', f: [F('red', 'CK-19', 'Comparables are too old', 'The comparables are 20 months old. More than 18 months is red.', { q: 'comps' })] },
+  { id: 'R8', prop: 'Apartment, Al Gharrafa', v: 'V09', m: 'Market / comparison', t: 38, value: 'QAR 990,000.00', date: '6 Nov 2026', f: [F('red', 'CK-19', 'Comparables are too old', 'The comparables are 20 months old. More than 18 months is high.', { q: 'comps' })] },
   { id: 'R9', prop: 'No matching property found', v: '', m: 'Income / investment capitalisation', t: 46, busy: 1, f: [] }
 ];
 
-export const SEV: Record<Severity, [icon: string, text: string]> = { red: ['▲', 'Red'], amber: ['◆', 'Amber'], info: ['●', 'Info'] };
+/** The names on screen. The rules and CVA-SPEC.md call them red and amber. */
+export const SEV: Record<Severity, [icon: string, text: string]> = { red: ['▲', 'High'], amber: ['◆', 'Medium'], info: ['●', 'Info'] };
 
 export const GROUP: Record<string, string> = { CK: 'Checklist', RC: 'Recalculation', BM: 'Benchmark', VR: 'Variance', GV: 'Governance' };
 

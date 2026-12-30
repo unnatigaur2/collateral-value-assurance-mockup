@@ -59,7 +59,7 @@ export function Inbox({ initial }: { initial: DemoState }): React.JSX.Element {
   const go = (id: string, rule?: string): void => { router.push(`/reports/${id}/findings${rule ? `?finding=${rule}` : ""}`); };
 
   const tiles: [Status, string, string, string][] = [
-    ["red", "With red findings", "ink", base.length ? `${all.filter((f) => f.sev === "red").length} red findings in total` : ""],
+    ["red", "With high findings", "ink", base.length ? `${all.filter((f) => f.sev === "red").length} high findings in total` : ""],
     ["ready", "Ready", "li", "checks finished"],
     ["busy", "Processing", "gy", "running checks"],
     ["all", "All reports", "", added.length ? `${added.length} uploaded just now` : "uploaded 1 Dec 2026"],
@@ -74,7 +74,7 @@ export function Inbox({ initial }: { initial: DemoState }): React.JSX.Element {
     <main className="main fade">
       <p className="sr" aria-live="polite">{ok ? `${list.length} reports shown` : ""}</p>
       <header className="ro" style={{ alignItems: "flex-end" }}>
-        <div><h1 className="h1">Needs your review</h1><p className="mu" style={{ fontSize: 15, marginTop: 8 }}>{ok && `${redReports} of ${base.length} reports have red findings. Start with the most urgent.`}</p></div>
+        <div><h1 className="h1">Needs your review</h1><p className="mu" style={{ fontSize: 15, marginTop: 8 }}>{ok && `${redReports} of ${base.length} reports have high findings. Start with the most urgent.`}</p></div>
         <div className="ro end">
           <label className="sr" htmlFor="q">Search reports</label>
           <input id="q" type="search" className="fld" style={{ width: 230 }} placeholder="Search reports" value={q} onChange={(e) => { setQ(e.target.value); }} />
@@ -92,7 +92,7 @@ export function Inbox({ initial }: { initial: DemoState }): React.JSX.Element {
       <div className="two" style={{ gridTemplateColumns: "minmax(0,1fr)" }}>
         <section className="pn" style={{ padding: 0, overflow: "hidden" }} aria-label="Reports">
           <div className="ro" style={{ padding: "14px 22px" }}>
-            <Seg label="Severity" value={sev} options={[["all", "All"], ["red", "▲ Red"], ["amber", "◆ Amber"]]} onPick={setSev} />
+            <Seg label="Severity" value={sev} options={[["all", "All"], ["red", "▲ High"], ["amber", "◆ Medium"]]} onPick={setSev} />
             <label className="sr" htmlFor="fv">Valuer</label>
             <select id="fv" className="fld" value={valuer} onChange={(e) => { setValuer(e.target.value); }}>
               <option value="">All valuers</option>
@@ -116,7 +116,7 @@ export function Inbox({ initial }: { initial: DemoState }): React.JSX.Element {
           {ok && view === "Table" && list.length > 0 && (
             <div style={{ overflowX: "auto" }}>
               <table className="tb" style={{ minWidth: 700 }}>
-                <thead><tr><th scope="col">Report</th><th scope="col">Valuer</th><th scope="col">Approach / method</th><th scope="col">Status</th><th scope="col" className="n">Red</th><th scope="col" className="n">Amber</th><th scope="col" className="n">Uploaded</th></tr></thead>
+                <thead><tr><th scope="col">Report</th><th scope="col">Valuer</th><th scope="col">Approach / method</th><th scope="col">Status</th><th scope="col" className="n">High</th><th scope="col" className="n">Medium</th><th scope="col" className="n">Uploaded</th></tr></thead>
                 <tbody>
                   {list.map((r) => (
                     <tr key={r.id} className={r.busy ? "" : "go"} onClick={() => { if (!r.busy) go(r.id); }}>
@@ -147,7 +147,7 @@ function Row({ r, go }: { r: Report; go: (id: string) => void }): React.JSX.Elem
         <span style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
           {r.busy ? <Badge kind="info" icon="●">Processing</Badge>
             : flagged.length ? flagged.map((f) => <SeverityBadge key={f.rule} sev={f.sev} text={SHORT[r.id + f.rule] ?? (r.own && f.title)} />)
-            : <Badge kind="ok" icon="✓">No red or amber findings</Badge>}
+            : <Badge kind="ok" icon="✓">No high or medium findings</Badge>}
         </span>
       </button>
     </article>

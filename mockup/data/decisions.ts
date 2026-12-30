@@ -29,7 +29,7 @@ export const openRed = (r: Report, d: Decision): number => r.f.filter((f, i) => 
 /** Why the review cannot be submitted yet, or "" when it can. */
 export function problem(r: Report, d: Decision, outcome: Outcome | undefined, value: number, reason: string): string {
   const red = openRed(r, d);
-  if (red) return `${red} red finding${red > 1 ? "s" : ""} still need${red > 1 ? "" : "s"} a decision.`;
+  if (red) return `${red} high finding${red > 1 ? "s" : ""} still need${red > 1 ? "" : "s"} a decision.`;
   if (!outcome) return "Choose what to do with the value.";
   if (outcome === "accept" && !docOf(r.id).facts.value) return "The report states no value that could be read, so it cannot be accepted as it is.";
   if (outcome === "adjust" && !(value > 0)) return "Enter the adjusted value.";

@@ -57,7 +57,7 @@ function Screen({ r, tab, finding, state }: Props & { r: Report }): React.JSX.El
         <button type="button" className="btn gh sq" aria-label="Back to reports" title="Back to reports" onClick={() => { router.push("/reports"); }}><Icon d="M19 12H5M11 6l-6 6 6 6" size={20} width={2.2} /></button>
         <div style={{ flex: "1 1 340px", minWidth: 0 }}>
           <h1 style={st("font-size: 24px; line-height: 1.05; letter-spacing: -.035em; font-weight: 700; overflow-wrap: anywhere")}>{titleOf(r)}</h1>
-          <p className="mu" style={{ marginTop: 4 }}>{no}{versions.length > 1 && `, version ${version}`}, {r.own?.title && `${r.prop}, `}{firmName(r.v) || "valuer not found"}, {r.m}, valuation date {r.date}{r.own && !r.own.match && ". No matching property found"}</p>
+          <p className="mu" style={{ marginTop: 4 }}>{no}{versions.length > 1 && `, version ${version}`}, {r.own?.title && `${r.prop}, `}{firmName(r.v) || "valuer not found"}, {r.m}, valuation date {r.date}{r.own && !r.own.match && !r.own.loan && ". No matching property found"}</p>
         </div>
         <div><p className="mu s">Value stated in report</p><p style={st(FIGURE)}>{r.value}</p></div>
         {recalculated && <div style={st("padding-left: 20px; border-left: 1px solid #33578F")}><p className="mu s">Recalculated</p><p style={st(`${FIGURE}; color: #DFB642`)}>QAR {money(recalculated)}</p></div>}

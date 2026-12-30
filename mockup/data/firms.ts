@@ -37,7 +37,7 @@ export function recentValuations(code: string): string[][] {
   });
 }
 
-export const COLUMNS = ["Firm", "Volume", "Share of value", "Mean deviation", "90% interval", "Over +10%", "2nd val. variance", "Red per upload", "Historic defects", "Median days", "Over 10-day SLA", "GV-01 count", "Panel"];
+export const COLUMNS = ["Firm", "Volume", "Share of value", "Mean deviation", "90% interval", "Over +10%", "2nd val. variance", "High per upload", "Historic defects", "Median days", "Over 10-day SLA", "GV-01 count", "Panel"];
 
 /** The whole scorecard as a CSV file (FR-6-10). */
 export function scorecardCsv(firms: string[][]): string {

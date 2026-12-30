@@ -6,7 +6,7 @@ import { useSession } from "./session.tsx";
 import { st } from "./st.ts";
 import { Badge } from "./ui.tsx";
 
-const MEASURES: [string, number][] = [["Share of value", 2], ["90% interval", 4], ["Over +10%", 5], ["Second valuation variance", 6], ["Red per upload", 7], ["Historic defects", 8], ["Median days", 9], ["Over 10-day SLA", 10], ["GV-01 count", 11]];
+const MEASURES: [string, number][] = [["Share of value", 2], ["90% interval", 4], ["Over +10%", 5], ["Second valuation variance", 6], ["High per upload", 7], ["Historic defects", 8], ["Median days", 9], ["Over 10-day SLA", 10], ["GV-01 count", 11]];
 const SHORT_LIST = [6, 7, 8, 11];
 export const PanelBadge = ({ code }: { code: string }): React.JSX.Element => (isExpired(code) ? <Badge kind="no" icon="✕">Expired</Badge> : <Badge kind="ok" icon="✓">On panel</Badge>);
 
@@ -18,7 +18,7 @@ export function Firm({ code, full }: { code: string; full: boolean }): React.JSX
   if (!d) return null;
   const v = (i: number): string => `${d[i]}${i === 2 ? "%" : ""}`;
   const big: [string, string, string][] = [["Mean deviation", v(3), `90% interval ${v(4)}`], ["Valuations", v(1), `${v(2)} of portfolio value`], ["Over +10%", v(5), "of applicable valuations"], ["Median turnaround", `${v(9)} days`, `${v(10)} over the 10-day SLA`]];
-  if (full) big.push(["Historic defects", v(8), d[7] === "—" ? "no uploads yet" : `${d[7]} red per uploaded report`]);
+  if (full) big.push(["Historic defects", v(8), d[7] === "—" ? "no uploads yet" : `${d[7]} high per uploaded report`]);
   const measures = MEASURES.filter(([, i]) => full || SHORT_LIST.includes(i)).map(([k, i]) => <div key={k} className="kv"><span className="mu">{k}</span><strong>{v(i)}</strong></div>);
   return (
     <section className="co" aria-label="Firm detail">

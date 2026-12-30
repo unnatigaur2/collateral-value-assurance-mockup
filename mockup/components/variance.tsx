@@ -70,11 +70,11 @@ function SecondValuation({ change }: { change: number }): React.JSX.Element {
   return (
     <Rule badge={verdict(size > 20 ? "red" : size > 10 ? "amber" : null)} title="VR-02 Second valuation" text={`This report is ${size.toFixed(1)}% ${change < 0 ? "below" : "above"} the second valuation.`}>
       <div style={{ padding: "6px 0 30px" }}>
-        <div className="mt" role="img" aria-label={`${size.toFixed(1)} percent on a scale to 25 percent; amber above 10, red above 20`} style={{ background: "linear-gradient(90deg, var(--off) 0 40%, var(--ambb) 40% 80%, var(--redb) 80%)" }}>
+        <div className="mt" role="img" aria-label={`${size.toFixed(1)} percent on a scale to 25 percent; medium above 10, high above 20`} style={{ background: "linear-gradient(90deg, var(--off) 0 40%, var(--ambb) 40% 80%, var(--redb) 80%)" }}>
           <u style={{ left: `${Math.min(100, size * 4)}%` }} /><span className="lab" style={{ left: "40%", top: 25 }}>10%</span><span className="lab" style={{ left: "80%", top: 25 }}>20%</span>
         </div>
       </div>
-      <p className="mu s">Above 10% is amber, above 20% is red. Flagged for reviewer decision.</p>
+      <p className="mu s">Above 10% is medium, above 20% is high. Flagged for reviewer decision.</p>
     </Rule>
   );
 }
