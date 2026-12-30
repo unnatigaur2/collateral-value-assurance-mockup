@@ -20,9 +20,9 @@ export default function SentWithoutAssignment(): React.JSX.Element {
   const send = (files: FileList | null, of?: string): void => { const file = files?.[0]; if (file && !busy) uploadFiles([{ file, title: "" }], of); };
   return (
     <main className="main fade">
-      <header><h1 className="h1">Without an assignment</h1><p className="mu" style={{ fontSize: 17, marginTop: 8 }}>Send a report that the bank did not ask for in an assignment.</p></header>
+      <header><h1 className="h1">Without an assignment</h1><p className="mu" style={{ fontSize: 15, marginTop: 8 }}>Send a report that the bank did not ask for in an assignment.</p></header>
       <label className={over ? "dk drop on" : "dk drop"} style={{ flex: "none" }} onDragOver={(e) => { e.preventDefault(); setOver(!busy); }} onDragLeave={() => { setOver(false); }} onDrop={(e) => { e.preventDefault(); setOver(false); send(e.dataTransfer.files); }}>
-        <strong style={{ fontSize: 26 }}>Upload a report</strong>
+        <strong style={{ fontSize: 20 }}>Upload a report</strong>
         <span className="mu">One PDF, up to 50 MB and 150 pages. Drop it here or choose it. Use fictional files only. It is read in this browser and not sent anywhere.</span>
         <input className="sr" type="file" accept="application/pdf,.pdf" disabled={busy} aria-label="Choose a PDF file without an assignment" onChange={(e) => { send(e.target.files); e.target.value = ""; }} />
         <span className="btn lime">{busy ? "Processing" : "Choose file"}</span>

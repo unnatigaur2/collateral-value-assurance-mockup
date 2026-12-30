@@ -37,7 +37,7 @@ export default function AppLayout({ children }: { children: ReactNode }): React.
   return (
     <>
       <nav className="side" aria-label="Main">
-        <div className="brand"><span className="tx" style={{ color: "inherit" }}>Collateral<br />Value </span><span className="tx">Assurance</span><small className="tx" style={{ display: "block", marginTop: 10, fontSize: 13, fontWeight: 600, letterSpacing: 0, color: "#B7C7E0" }}>Prototype · sample data</small></div>
+        <div className="brand"><span className="tx" style={{ color: "inherit" }}>Collateral<br />Value </span><span className="tx">Assurance</span><small className="tx" style={{ display: "block", marginTop: 10, fontSize: 12, fontWeight: 600, letterSpacing: 0, color: "#B7C7E0" }}>Prototype · sample data</small></div>
         {MENU.filter((m) => m.roles.includes(role)).map((m) => (
           <button key={m.path} type="button" className={m === item ? "nav on" : "nav"} aria-current={m === item ? "page" : undefined} title={m.label} onClick={() => { router.push(m.path); }}>
             <Icon d={m.icon} /><span className="tx">{m.label}</span>{countOf(m) && <em className="tx">{countOf(m)}</em>}

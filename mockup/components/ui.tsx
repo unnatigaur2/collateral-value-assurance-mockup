@@ -43,8 +43,8 @@ export function Message({ badge, title, text, children }: { badge?: React.ReactN
   return (
     <section className="fade co" style={{ flex: "1 1 auto", justifyContent: "center", alignItems: "flex-start", padding: "30px 8%" }}>
       {badge}
-      <p style={st("font-size: 46px; line-height: 1.04; letter-spacing: -.04em; font-weight: 700; max-width: 780px")}>{title}</p>
-      <p className="mu" style={{ fontSize: 18, maxWidth: 660 }}>{text}</p>
+      <p style={st("font-size: 30px; line-height: 1.04; letter-spacing: -.04em; font-weight: 700; max-width: 780px")}>{title}</p>
+      <p className="mu" style={{ fontSize: 15, maxWidth: 660 }}>{text}</p>
       {children}
     </section>
   );

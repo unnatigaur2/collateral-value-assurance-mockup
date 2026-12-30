@@ -43,7 +43,7 @@ export default function Proof(): React.JSX.Element {
       <header className="ro" style={{ alignItems: "flex-end" }}>
         <div style={{ flex: "1 1 0", minWidth: 0 }}>
           <h1 className="h1">Compliance check</h1>
-          <p className="mu" style={{ fontSize: 17, marginTop: 8 }}>Real security tests on the real CVA application, and the rule each one supports.</p>
+          <p className="mu" style={{ fontSize: 15, marginTop: 8 }}>Real security tests on the real CVA application, and the rule each one supports.</p>
         </div>
         <div className="ro end noprint">
           <Badge kind={link === "yes" ? "ok" : link === "no" ? "red" : "no"} icon={link === "yes" ? "✓" : link === "no" ? "▲" : "–"}>{link === "yes" ? "Connected to the real application" : link === "no" ? "Real application not connected" : "Connecting"}</Badge>
@@ -60,20 +60,20 @@ export default function Proof(): React.JSX.Element {
               const [kind, icon, text] = r ? LOOK[r.outcome] : LOOK.offline;
               return (
                 <tr key={t.id}>
-                  <th scope="row" style={{ width: "33%" }}><strong style={{ fontSize: 17 }}>{i + 1}. {t.title}</strong><br /><span className="mu s" style={{ fontWeight: 500 }}>{t.like}</span></th>
+                  <th scope="row" style={{ width: "33%" }}><strong style={{ fontSize: 15 }}>{i + 1}. {t.title}</strong><br /><span className="mu s" style={{ fontWeight: 500 }}>{t.like}</span></th>
                   <td style={{ width: "25%" }}>{t.asks}<br /><span className="mu s">QCB {t.rule}, ISO 27001 {t.iso}</span></td>
                   <td aria-live="polite">
                     <div className="ro" style={{ flexWrap: "nowrap", gap: 14 }}>
                       <div style={{ flex: "1 1 0", minWidth: 0 }}>
                         {busy ? <span className="mu">Trying…</span> : r ? (
                           <>
-                            <div className="ro" style={{ gap: 8 }}><Badge kind={kind} icon={icon} style="font-size: 16px; padding: 5px 13px">{t.id === "checks" ? (r.outcome === "blocked" ? "Passed" : r.outcome === "not-blocked" ? "Not passed" : text) : text}</Badge>{r.site && <strong>{r.site}</strong>}<span className="mu s">{timeText(r.at)}</span></div>
+                            <div className="ro" style={{ gap: 8 }}><Badge kind={kind} icon={icon} style="font-size: 15px; padding: 5px 13px">{t.id === "checks" ? (r.outcome === "blocked" ? "Passed" : r.outcome === "not-blocked" ? "Not passed" : text) : text}</Badge>{r.site && <strong>{r.site}</strong>}<span className="mu s">{timeText(r.at)}</span></div>
                             <p style={{ marginTop: 5 }}>{r.outcome === "blocked" ? t.blocked : t.id === "checks" && r.outcome === "not-blocked" ? "At least one inspection failed." : WHY[r.outcome as keyof typeof WHY]}</p>
                             {r.list && <p className="s" style={{ marginTop: 3 }}>{r.list.map((l) => `${l.ok ? "✓" : "▲"} ${l.name}`).join("  ·  ")}</p>}
                             {r.outcome !== "offline" && <details className="mu s noprint" style={{ marginTop: 3, overflowWrap: "anywhere" }}><summary style={{ cursor: "pointer" }}>The system’s own words</summary>{r.answer}</details>}
                           </>
                         ) : t.id === "send" ? (
-                          <label className="s mu">Website the client names<input className="fld" style={{ display: "block", width: "100%", marginTop: 4, fontSize: 16, borderColor: siteError ? "var(--red)" : undefined }} placeholder="for example google.com" autoComplete="off" value={site} onChange={(e) => { setSite(e.target.value); setSiteError(false); }} onKeyDown={(e) => { if (e.key === "Enter") void run("send"); }} />{siteError && <span role="alert" style={{ color: "var(--red)" }}>Enter a website, for example google.com</span>}</label>
+                          <label className="s mu">Website the client names<input className="fld" style={{ display: "block", width: "100%", marginTop: 4, fontSize: 15, borderColor: siteError ? "var(--red)" : undefined }} placeholder="for example google.com" autoComplete="off" value={site} onChange={(e) => { setSite(e.target.value); setSiteError(false); }} onKeyDown={(e) => { if (e.key === "Enter") void run("send"); }} />{siteError && <span role="alert" style={{ color: "var(--red)" }}>Enter a website, for example google.com</span>}</label>
                         ) : <span className="mu">Not tried yet</span>}
                       </div>
                       {r && t.id === "send" && !busy ? <button type="button" className="btn noprint" disabled={!!running} onClick={() => { const { send: _, ...rest } = results; save(rest); setSite(""); }}>Another site</button>
@@ -89,7 +89,7 @@ export default function Proof(): React.JSX.Element {
       <section className="pn" style={{ padding: "14px 22px" }} aria-label="Compliance in the pipeline">
         <div className="ro"><h2>Compliance in the pipeline</h2><span className="mu s end">Planned for the future. Not met yet.</span></div>
         <div className="s" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(420px, 1fr))", columnGap: 36, marginTop: 6 }}>
-          {PIPELINE.map((c) => <div key={c.name} className="kv" style={{ alignItems: "center", padding: "5px 0" }}><span title={c.about}>{c.name}</span><Badge kind="info" style="font-size: 13px; padding: 1px 8px">In pipeline</Badge></div>)}
+          {PIPELINE.map((c) => <div key={c.name} className="kv" style={{ alignItems: "center", padding: "5px 0" }}><span title={c.about}>{c.name}</span><Badge kind="info" style="font-size: 12px; padding: 1px 8px">In pipeline</Badge></div>)}
         </div>
       </section>
       <Foot />

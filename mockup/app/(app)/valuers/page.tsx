@@ -27,7 +27,7 @@ export default function Scorecard(): React.JSX.Element {
   return (
     <main className="main fade">
       <header className="ro" style={{ alignItems: "flex-end" }}>
-        <div><h1 className="h1">Valuer scorecard</h1><p className="mu" style={{ fontSize: 17, marginTop: 8 }}>{firms.length} firms, {firms.filter(isFlagged).length} flagged for review. Select a firm to see why.</p></div>
+        <div><h1 className="h1">Valuer scorecard</h1><p className="mu" style={{ fontSize: 15, marginTop: 8 }}>{firms.length} firms, {firms.filter(isFlagged).length} flagged for review. Select a firm to see why.</p></div>
         <div className="ro end">
           <Seg label="View" value={view} options={[["Table", "Table"], ["Chart", "Chart"]]} onPick={setView} />
           <button type="button" className="btn main1" onClick={() => { download("valuer-scorecard.csv", "text/csv", scorecardCsv(firms)); record("Access", "Exported scorecard CSV", "Valuer scorecard"); say("Scorecard CSV exported. The export is in the audit log."); }}>Export CSV</button>
@@ -82,7 +82,7 @@ function Groups(): React.JSX.Element {
   return (
     <section className="pn" aria-label="Borrower-group concentration">
       <div className="ro"><h2>Borrower groups that rely on one firm</h2><span className="mu end">GV-02. Limit 80%, placeholder — to be set by bank policy</span></div>
-      {concentration(loansNow(activity.decisions)).map(([id, text, share]) => <div key={id} style={{ display: "grid", gridTemplateColumns: "170px minmax(0,1fr) 54px", gap: 16, alignItems: "center", paddingTop: 18 }}><span><strong>{id}</strong><br /><span className="mu s">{text}</span></span><div className="mt o" role="img" aria-label={`${share} percent of value; the limit is 80 percent`}><i style={{ width: `${share}%` }} /><u style={{ left: "80%" }} /></div><strong style={{ fontSize: 20 }}>{share}%</strong></div>)}
+      {concentration(loansNow(activity.decisions)).map(([id, text, share]) => <div key={id} style={{ display: "grid", gridTemplateColumns: "170px minmax(0,1fr) 54px", gap: 16, alignItems: "center", paddingTop: 18 }}><span><strong>{id}</strong><br /><span className="mu s">{text}</span></span><div className="mt o" role="img" aria-label={`${share} percent of value; the limit is 80 percent`}><i style={{ width: `${share}%` }} /><u style={{ left: "80%" }} /></div><strong style={{ fontSize: 17 }}>{share}%</strong></div>)}
     </section>
   );
 }

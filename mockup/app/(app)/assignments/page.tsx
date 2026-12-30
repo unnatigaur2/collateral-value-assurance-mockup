@@ -11,7 +11,7 @@ export default function Assignments(): React.JSX.Element {
   const { activity, user } = useSession();
   return (
     <main className="main fade">
-      <header><h1 className="h1">My assignments</h1><p className="mu" style={{ fontSize: 17, marginTop: 8 }}>Properties the bank has asked Valuer {VALUERS[user]} to value. Sample assignments.</p></header>
+      <header><h1 className="h1">My assignments</h1><p className="mu" style={{ fontSize: 15, marginTop: 8 }}>Properties the bank has asked Valuer {VALUERS[user]} to value. Sample assignments.</p></header>
       <section className="pn" style={{ flex: "none", padding: "8px 6px", overflowX: "auto" }}>
         <table className="tb">
           <thead><tr>{["Assignment", "Property", "Plot", "Instructed", "Due", "Status"].map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>

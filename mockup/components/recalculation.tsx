@@ -49,14 +49,14 @@ function Formula({ id, eq }: { id: string; eq: Equation }): React.JSX.Element {
       </div>
       <div style={{ display: "grid", gridTemplateColumns: wide ? "1.35fr 1fr" : "minmax(0, 1fr)", gap: 26, alignItems: "center" }}>
         <div>
-          <div className="ro" style={{ alignItems: "baseline", paddingBottom: 8 }}><strong style={st("font-size: 54px; line-height: 1; letter-spacing: -.05em")}>{eq.tip}</strong><span className="mu" style={{ fontSize: 17 }}>{eq.diff}</span></div>
+          <div className="ro" style={{ alignItems: "baseline", paddingBottom: 8 }}><strong style={st("font-size: 34px; line-height: 1; letter-spacing: -.05em")}>{eq.tip}</strong><span className="mu" style={{ fontSize: 15 }}>{eq.diff}</span></div>
           <div className="gap" style={{ height: 42, background: "#17376B" }}><i className="a" style={{ width: `${eq.ok ? 100 : eq.share * 100}%`, background: "#DFB642" }} />{!eq.ok && <i className="x" style={{ flex: "1 1 0" }} />}</div>
           <p className="mu" style={{ paddingTop: 8 }}>Tolerance 0.5%</p>
         </div>
         {item && quote && (
           <div key={at} className="fade" style={st("background: #FFFFFF; color: #1B1B1A; border-radius: 6px; padding: 18px 22px; min-height: 128px")}>
             <p className="s" style={st("display: flex; justify-content: space-between; color: #575756")}><span>{item.label}</span><span>Page {quote.page}</span></p>
-            <p style={st("font-size: 19px; line-height: 1.55; padding-top: 10px")}>{quote.before}<mark className="mk on">{quote.text}</mark>{quote.after}</p>
+            <p style={st("font-size: 16px; line-height: 1.55; padding-top: 10px")}>{quote.before}<mark className="mk on">{quote.text}</mark>{quote.after}</p>
           </div>
         )}
       </div>
@@ -130,7 +130,7 @@ function NetIncome({ r, facts }: { r: Report; facts: Facts }): React.JSX.Element
           const left = 4 + i * 25, top = 182 - (bottom + height) * scale;
           return [
             <span key={`${label}-bar`} className="band" style={st(`left: ${left}%; width: 17%; ${height ? `height: ${height * scale}px; top: ${top}px; background: ${colour}` : "height: 44px; top: 42px; border: 2px dashed #A61B12"}`)} />,
-            <span key={`${label}-value`} className="lab" style={{ left: `${left + 8.5}%`, top: top - 26, color: height ? undefined : "var(--red)" }}><strong style={{ fontSize: 17 }}>{value}</strong></span>,
+            <span key={`${label}-value`} className="lab" style={{ left: `${left + 8.5}%`, top: top - 26, color: height ? undefined : "var(--red)" }}><strong style={{ fontSize: 15 }}>{value}</strong></span>,
             <span key={label} className="lab mu" style={{ left: `${left + 8.5}%`, top: 188 }}>{label}</span>,
           ];
         })}
@@ -151,8 +151,8 @@ function CompletenessOnly({ r }: { r: Report }): React.JSX.Element {
   ];
   return (
     <section className="fade co" style={{ flex: "1 1 auto", justifyContent: "center", alignItems: "flex-start", padding: "30px 8%" }}>
-      <p style={st("font-size: 46px; line-height: 1.04; letter-spacing: -.04em; font-weight: 700; max-width: 780px")}>Discounted cash flow is not recalculated</p>
-      <p className="mu" style={{ fontSize: 18, maxWidth: 660 }}>Structural completeness checks only (CK-28…31); no recalculation. The same applies to residual, profits and DRC reports.</p>
+      <p style={st("font-size: 30px; line-height: 1.04; letter-spacing: -.04em; font-weight: 700; max-width: 780px")}>Discounted cash flow is not recalculated</p>
+      <p className="mu" style={{ fontSize: 15, maxWidth: 660 }}>Structural completeness checks only (CK-28…31); no recalculation. The same applies to residual, profits and DRC reports.</p>
       <div className="pn co" style={{ width: "100%", maxWidth: 660, gap: 4 }}>
         <div className="ro" style={{ paddingBottom: 8 }}><h2>CK-28 DCF completeness</h2><span className="end"><Result r={r} rule="CK-28" /></span></div>
         {inputs.map(([label, value, q]) => <div key={label} className="kv"><span>{label}</span><span className="ro" style={{ gap: 12 }}>{quoteOf(id, q) ? <><strong>{value}</strong><span className="mu">Page {quoteOf(id, q)?.page}</span><Badge kind="ok" icon="✓">Yes</Badge></> : <Badge kind="no" icon="–">Not found</Badge>}</span></div>)}
@@ -167,7 +167,7 @@ function RestrictedMarketing({ id, marketValue, value, days }: { id: string; mar
   return (
     <section className="pn co" aria-label="Value under restricted marketing period">
       <div className="ro"><h2>Value under restricted marketing period (special assumption)</h2><span className="end"><Badge kind="no" icon="–">No pass or fail</Badge></span></div>
-      <div className="ro" style={{ alignItems: "baseline" }}><strong style={st("font-size: 44px; line-height: 1; letter-spacing: -.045em")}>{ratio}%</strong><span className="mu" style={{ fontSize: 17 }}>of market value, over a disclosed period of {days} days</span></div>
+      <div className="ro" style={{ alignItems: "baseline" }}><strong style={st("font-size: 30px; line-height: 1; letter-spacing: -.045em")}>{ratio}%</strong><span className="mu" style={{ fontSize: 15 }}>of market value, over a disclosed period of {days} days</span></div>
       <div className="gap" role="img" aria-label={`${ratio} percent of market value`}><i className="a" style={{ width: `${ratio}%` }} /></div>
       <div className="kv"><span className="mu">Restricted marketing period, {days} days</span><strong>QAR {money(value)}</strong></div>
       <div className="kv"><span className="mu">Market value</span><strong>QAR {money(marketValue)}</strong></div>
