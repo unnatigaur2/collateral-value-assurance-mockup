@@ -3,7 +3,8 @@
 import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { START, UPLOAD_MS, addUpload, cleanTitle, clearR1, entityOf, finishUpload, nextId, nextVersion, restore, samePlot, startUpload, titleFor, versionName, versionsOf, withEntry, type Activity, type AuditCategory } from "../data/activity.ts";
-import { ASSIGNMENTS, VALUERS, wrongFile, wrongFirm } from "../data/assignments.ts";
+import { ASSIGNMENTS, firmOfUser, wrongFile, wrongFirm } from "../data/assignments.ts";
+import { joinValuer, profileOf } from "../data/valuers.ts";
 import { cleanFiles, forgetFiles, saveFile } from "./files.ts";
 import { OTHER_PLOT, Refused, going, intake, lastStages, precheck, type Job, type Pick } from "./intake.ts";
 
@@ -14,9 +15,12 @@ export const USERS: Record<string, { role: Role; home: string }> = {
   reviewer1: { role: "Reviewer", home: "/reports" },
   head1: { role: "Head of Valuation", home: "/valuers" },
   auditor1: { role: "Auditor", home: "/audit" },
-  valuer06: { role: "Valuer", home: "/assignments" },
-  valuer03: { role: "Valuer", home: "/assignments" },
 };
+/** The account of a username. Valuers are the two samples and those the Head added (T47). */
+export function accountOf(a: Activity, user: string): { role: Role; home: string } | undefined {
+  const valuer = profileOf(a, user);
+  return Object.hasOwn(USERS, user) ? USERS[user] : valuer && { role: "Valuer", home: valuer.joined ? "/assignments" : "/profile" };
+}
 
 interface Session {
   ready: boolean;
@@ -69,9 +73,10 @@ export function SessionProvider({ children }: { children: ReactNode }): React.JS
       history.replaceState(history.state, "", "/login");
     }
     void cleanFiles();
-    setActivity(restore(sessionStorage.getItem("cva-activity")));
+    const kept = restore(sessionStorage.getItem("cva-activity"));
+    setActivity(kept);
     const saved = sessionStorage.getItem("cva-user") ?? "";
-    setUser(saved in USERS ? saved : "");
+    setUser(accountOf(kept, saved) ? saved : "");
     setDark(localStorage.getItem("cva-theme") === "dark");
     setReady(true);
   }, []);
@@ -117,7 +122,7 @@ export function SessionProvider({ children }: { children: ReactNode }): React.JS
 
   /** Files are taken one after the other, so each gets the next report number. */
   const uploadFiles = (files: Pick[], of?: string, assignment?: string): void => {
-    const who = user, firm = VALUERS[who];
+    const who = user, firm = firmOfUser(who);
     const added = files.map(({ file, title }, i): [Job, File] => {
       const refused = precheck(file);
       return [{ key: Date.now() + i / 1000, file: file.name, state: refused ? "refused" : "waiting", stage: -1, notes: {}, text: refused, title: of ? titleFor(latest.current, of) : cleanTitle(title), of, assignment, firm }, file];
@@ -161,12 +166,13 @@ export function SessionProvider({ children }: { children: ReactNode }): React.JS
     uploadR1: () => { const at = Date.now(); setActivity((a) => startUpload(a, user, at)); },
     ready,
     user,
-    role: USERS[user]?.role ?? null,
+    role: accountOf(activity, user)?.role ?? null,
     dark,
     wide,
     signIn: (name) => {
       sessionStorage.setItem("cva-user", name);
       setUser(name);
+      setActivity((a) => joinValuer(a, name));
       recordAs(name, "Security", "Signed in", "Session");
     },
     signOut: () => {

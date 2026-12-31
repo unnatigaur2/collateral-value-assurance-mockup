@@ -59,15 +59,17 @@ export async function openPdf(bytes: Uint8Array): Promise<PDFDocumentProxy> {
   // PDF.js hands the bytes over to its worker, so it gets a copy.
   return pdf.getDocument({ data: bytes.slice(), cMapUrl: `${base}/cmaps/`, standardFontDataUrl: `${base}/standard_fonts/`, wasmUrl: `${base}/wasm/`, verbosity: 0 }).promise;
 }
+/** A file kept in this browser tab. */
+export async function bytesOf(id: string): Promise<Uint8Array> {
+  const bytes = memory.get(id) ?? (await store<Uint8Array>("readonly", (s) => s.get(`${tabKey()}/${id}`) as IDBRequest<Uint8Array>));
+  if (!bytes) throw new Error("The file is no longer in this browser tab");
+  return bytes;
+}
 /** The opened file of an uploaded report; opened once. */
 export function pdfOf(id: string): Promise<PDFDocumentProxy> {
   let doc = open.get(id);
   if (!doc) {
-    doc = (async () => {
-      const bytes = memory.get(id) ?? (await store<Uint8Array>("readonly", (s) => s.get(`${tabKey()}/${id}`) as IDBRequest<Uint8Array>));
-      if (!bytes) throw new Error("The file is no longer in this browser tab");
-      return openPdf(bytes);
-    })();
+    doc = bytesOf(id).then(openPdf);
     open.set(id, doc);
     doc.catch(() => { open.delete(id); });
   }

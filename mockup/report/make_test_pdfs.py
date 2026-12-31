@@ -1,10 +1,12 @@
-"""Makes seven PDFs to try the upload with. Everything in them is fictional.
+"""Makes ten PDFs to try the upload with. Everything in them is fictional.
 
 test-other-layout.pdf    a valuation report with another look and other wordings than R1 to R8
 test-matched-land.pdf    a valuation report on a property of the simulated bank data, with findings on every tab
 test-matched-land-corrected.pdf  the same report with the value corrected, to upload as its version 2
 test-as-102.pdf and test-as-102-corrected.pdf  for assignment AS-102 of the valuer flow
 test-umm-salal-land.pdf  for a revaluation request of LN-1030 to Valuer V06
+test-umm-salal-land-v09.pdf  the same report by Valuer V09, for a valuer that the Head has added
+test-valuer-licence.pdf and test-valuer-qualification.pdf  documents to add a valuer of V09 with
 test-not-a-valuation.pdf a document that is not a valuation report
 
 Run: python report/make_test_pdfs.py (needs reportlab)
@@ -125,13 +127,13 @@ def not_a_valuation():
     write("test-not-a-valuation.pdf", "Maintenance plan (synthetic)", story)
 
 
-def umm_salal_land():
-    # For a revaluation request of LN-1030 to V06, instructed on the day of the demo. 3,450 x 1,700 sqm is 5,865,000, which
+def umm_salal_land(name, firm):
+    # For a revaluation request of LN-1030, instructed on the day of the demo. 3,450 x 1,700 sqm is 5,865,000, which
     # brings the loan of 4,350,000 to 74.2%, so the property leaves the Revaluation list once the Head approves it.
     # Planted: one comparable is 13 months old (CK-19, medium).
     story = [
         Paragraph("Land valuation report", ParagraphStyle("t", parent=HEAD, fontSize=30, leading=38)), Spacer(1, 12),
-        grid([["Client", "The Bank"], ["Prepared by", "Valuer V06"], ["Valuation date", "1 December 2026"], ["Report date", "1 December 2026"], ["Plot number", "PLOT-1030"], ["Market value", "QAR 5,865,000"]], [150, 300]),
+        grid([["Client", "The Bank"], ["Prepared by", f"Valuer {firm}"], ["Valuation date", "1 December 2026"], ["Report date", "1 December 2026"], ["Plot number", "PLOT-1030"], ["Market value", "QAR 5,865,000"]], [150, 300]),
         Spacer(1, 20), *p("This document was written for a software demonstration. The property, the firm, the people and all figures are fictional."), PageBreak(),
         Paragraph("Instruction", HEAD), *p("We were instructed by the Bank on 1 December 2026. The Bank is our client and the only intended user of this report.", "The valuation is required for secured lending."),
         Paragraph("Basis of value", SUB), *p("The property is valued on the basis of Market Value, in Qatari Riyals."),
@@ -143,9 +145,18 @@ def umm_salal_land():
         Paragraph("Valuation", HEAD), *p("We used the comparison method. We adopt a rate of QAR 3,450 per sqm of land.", "In our opinion the market value of the property is QAR 5,865,000 (Qatari Riyals five million eight hundred sixty-five thousand)."),
         Paragraph("Assumptions", SUB), *p("The figure is subject to the usual assumptions: good title, no contamination and no unpaid charges.", "No special assumptions have been made."),
         Paragraph("Independence", SUB), *p("We are independent of the borrower and the owner, and have no conflict of interest."),
-        Paragraph("Signature", HEAD), grid([["Valuer", "Sample Valuer (fictional)"], ["Qualification", "Qualified valuer (fictional)"], ["Registration number", "REG-V06-01"], ["Signature", "Signed by Sample Valuer"]], [150, 300]),
+        Paragraph("Signature", HEAD), grid([["Valuer", "Sample Valuer (fictional)"], ["Qualification", "Qualified valuer (fictional)"], ["Registration number", f"REG-{firm}-01"], ["Signature", "Signed by Sample Valuer"]], [150, 300]),
     ]
-    write("test-umm-salal-land.pdf", "Land valuation report (synthetic)", story)
+    write(name, "Land valuation report (synthetic)", story)
+
+
+def valuer_document(name, title, rows, text):
+    # For the Add valuer screen (T47). It has the look of no real authority.
+    story = [
+        Paragraph("SAMPLE, NOT A REAL DOCUMENT", ParagraphStyle("s", parent=SUB, textColor=colors.HexColor("#A61B12"))),
+        Paragraph(title, ParagraphStyle("t", parent=HEAD, fontSize=30, leading=38)), Spacer(1, 12), grid(rows, [170, 280]), Spacer(1, 20), *p(text, "This document was written for a software demonstration. The firm, the person and the numbers are fictional."),
+    ]
+    write(name, f"{title} (synthetic)", story)
 
 
 if __name__ == "__main__":
@@ -154,5 +165,8 @@ if __name__ == "__main__":
     matched_land("test-matched-land-corrected.pdf", "39,000,000", "thirty-nine million", "30 November 2026")
     as102("test-as-102.pdf", "2,450,000", "two million four hundred fifty thousand", "1 December 2026")
     as102("test-as-102-corrected.pdf", "2,340,000", "two million three hundred forty thousand", "1 December 2026")
-    umm_salal_land()
+    umm_salal_land("test-umm-salal-land.pdf", "V06")
+    umm_salal_land("test-umm-salal-land-v09.pdf", "V09")
+    valuer_document("test-valuer-licence.pdf", "Valuation licence", [["Firm", "Valuer V09"], ["Registration number", "REG-V09-01"], ["Valid until", "30 June 2027"], ["Valuer", "Sample Valuer (fictional)"]], "The firm named above may carry out real estate valuations until the date shown.")
+    valuer_document("test-valuer-qualification.pdf", "Qualification certificate", [["Name", "Sample Valuer (fictional)"], ["Qualification", "Qualified valuer (fictional)"], ["Firm", "Valuer V09"]], "The person named above has completed the training for real estate valuers.")
     not_a_valuation()

@@ -2,13 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { USERS, useSession } from "../../components/session.tsx";
+import { accountOf, useSession } from "../../components/session.tsx";
 import { st } from "../../components/st.ts";
 import { Badge, SeverityBadge } from "../../components/ui.tsx";
 import { FOOT } from "../../data/canvas.ts";
 
 export default function Login(): React.JSX.Element {
-  const { wide, signIn } = useSession();
+  const { wide, signIn, activity } = useSession();
   const router = useRouter();
   const [user, setUser] = useState("");
   const [password, setPassword] = useState("");
@@ -17,7 +17,7 @@ export default function Login(): React.JSX.Element {
   function submit(event: React.SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
     const name = user.trim();
-    const account = USERS[name];
+    const account = accountOf(activity, name);
     if (!name || !password) setError("Enter your username and password.");
     else if (!account) setError("Sign-in failed. Check your username and password, then try again.");
     else {
