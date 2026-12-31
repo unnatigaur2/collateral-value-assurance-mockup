@@ -31,13 +31,13 @@ export function Variance({ r }: { r: Report }): React.JSX.Element {
   return (
     <div className="fade two">
       <section className="pn co" aria-label="Valuations over time">
-        <div><p style={st("font-size: 32px; line-height: 1; letter-spacing: -.045em; font-weight: 700")}>{tip}</p><p className="mu" style={{ fontSize: 15, marginTop: 8 }}>This report against the {chosen.label.toLowerCase()}, {chosen.date}</p></div>
+        <div><p style={st("font-size: 26px; line-height: 1; letter-spacing: -.045em; font-weight: 700")}>{tip}</p><p className="mu" style={{ fontSize: 14, marginTop: 8 }}>This report against the {chosen.label.toLowerCase()}, {chosen.date}</p></div>
         <div className="plot" role="group" aria-label="Valuations over time" style={{ height: 300 }}>
           <svg aria-hidden="true" width="100%" height={HEIGHT} viewBox="0 0 100 100" preserveAspectRatio="none" style={{ display: "block", borderBottom: "1px solid var(--ctl)" }}><path d={pts.map((p, i) => `${i ? "L" : "M"}${p.x} ${p.y}`).join(" ")} fill="none" stroke="var(--h2)" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" /></svg>
           <span className="band" style={st(`left: ${me.x}%; margin-left: 17px; width: 4px; top: ${upper * 2.36}px; height: ${(lower - upper) * 2.36}px; background: repeating-linear-gradient(0deg, #A61B12 0 5px, transparent 5px 8px); border-radius: 0`)} />
           <strong style={st(`position: absolute; color: var(--red); left: ${me.x}%; margin-left: 26px; top: ${(upper + lower) * 1.18 - 11}px`)}>{tip}</strong>
           {pts.map((p, i) => [
-            <span key={`${p.date}-v`} className="lab" aria-hidden="true" style={{ left: `${p.x}%`, top: p.y * 2.36 + (below(p, i) ? 14 : -58), transform: close(p) ? "translateX(-85%)" : undefined }}><strong style={{ fontSize: 15 }}>{fmt(p.value)}</strong><br /><span className="mu">{firmName(p.firm)}</span></span>,
+            <span key={`${p.date}-v`} className="lab" aria-hidden="true" style={{ left: `${p.x}%`, top: p.y * 2.36 + (below(p, i) ? 14 : -58), transform: close(p) ? "translateX(-85%)" : undefined }}><strong style={{ fontSize: 14 }}>{fmt(p.value)}</strong><br /><span className="mu">{firmName(p.firm)}</span></span>,
             <button key={p.date} type="button" className={`dot${i === last ? " dia" : ""}${at === i ? " on" : ""}`} style={{ left: `${p.x}%`, top: p.y * 2.36 }} aria-label={`${p.label}, ${p.date}, QAR ${fmt(p.value)}, Valuer ${p.firm}`} aria-pressed={at === i} onClick={() => { if (i !== last) setAt(i); }}><i /></button>,
             <span key={`${p.date}-d`} className="lab" aria-hidden="true" style={{ left: `${p.x}%`, top: 246, transform: close(p) ? "translateX(-88%)" : second && i === last ? "translateX(-42%)" : undefined }}><strong>{p.label}</strong><br /><span className="mu">{p.date}</span></span>,
           ])}

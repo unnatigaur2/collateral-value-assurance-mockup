@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { Firm, PanelBadge } from "../../../components/firm.tsx";
 import { useSession } from "../../../components/session.tsx";
 import { download, useToast } from "../../../components/toast.tsx";
-import { Foot, Seg } from "../../../components/ui.tsx";
+import { Seg } from "../../../components/ui.tsx";
 import { shownFirms } from "../../../data/activity.ts";
 import { concentration } from "../../../data/borrowers.ts";
 import { loansNow } from "../../../data/loans.ts";
@@ -29,7 +29,7 @@ export default function Scorecard(): React.JSX.Element {
   return (
     <main className="main fade">
       <header className="ro" style={{ alignItems: "flex-end" }}>
-        <div><h1 className="h1">Valuer scorecard</h1><p className="mu" style={{ fontSize: 15, marginTop: 8 }}>{firms.length} firms, {firms.filter(isFlagged).length} flagged for review. Select a firm to see why.</p></div>
+        <div><h1 className="h1">Valuer scorecard</h1><p className="mu" style={{ fontSize: 14, marginTop: 8 }}>{firms.length} firms, {firms.filter(isFlagged).length} flagged for review. Select a firm to see why.</p></div>
         <div className="ro end">
           <Seg label="View" value={view} options={[["Table", "Table"], ["Chart", "Chart"]]} onPick={setView} />
           {role === "Head of Valuation" && <button type="button" className="btn lime" onClick={() => { router.push("/valuers/add"); }}>Add valuer</button>}
@@ -74,7 +74,6 @@ export default function Scorecard(): React.JSX.Element {
         </div>
       )}
       {!chart && <Groups />}
-      <Foot />
       {toast}
     </main>
   );
@@ -85,7 +84,7 @@ function Groups(): React.JSX.Element {
   return (
     <section className="pn" aria-label="Borrower-group concentration">
       <div className="ro"><h2>Borrower groups that rely on one firm</h2><span className="mu end">GV-02. Limit 80%, placeholder — to be set by bank policy</span></div>
-      {concentration(loansNow(activity.decisions)).map(([id, text, share]) => <div key={id} style={{ display: "grid", gridTemplateColumns: "170px minmax(0,1fr) 54px", gap: 16, alignItems: "center", paddingTop: 18 }}><span><strong>{id}</strong><br /><span className="mu s">{text}</span></span><div className="mt o" role="img" aria-label={`${share} percent of value; the limit is 80 percent`}><i style={{ width: `${share}%` }} /><u style={{ left: "80%" }} /></div><strong style={{ fontSize: 17 }}>{share}%</strong></div>)}
+      {concentration(loansNow(activity.decisions)).map(([id, text, share]) => <div key={id} style={{ display: "grid", gridTemplateColumns: "170px minmax(0,1fr) 54px", gap: 16, alignItems: "center", paddingTop: 18 }}><span><strong>{id}</strong><br /><span className="mu s">{text}</span></span><div className="mt o" role="img" aria-label={`${share} percent of value; the limit is 80 percent`}><i style={{ width: `${share}%` }} /><u style={{ left: "80%" }} /></div><strong style={{ fontSize: 15 }}>{share}%</strong></div>)}
     </section>
   );
 }

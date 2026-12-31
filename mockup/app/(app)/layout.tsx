@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { accountOf, useSession, type Role } from "../../components/session.tsx";
 import { Icon } from "../../components/ui.tsx";
 import { shownReports } from "../../data/activity.ts";
@@ -23,7 +23,7 @@ const MENU: { label: string; path: string; icon: string; count?: number; roles: 
 ];
 
 export default function AppLayout({ children }: { children: ReactNode }): React.JSX.Element | null {
-  const { ready, user, role, dark, wide, signOut, toggleTheme, activity } = useSession();
+  const { ready, user, role, wide, activity } = useSession();
   const [slim, setSlim] = useState(false); // the menu shows icons only
   const path = usePathname();
   const router = useRouter();
@@ -50,15 +50,40 @@ export default function AppLayout({ children }: { children: ReactNode }): React.
           </button>
         ))}
         <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 4 }}>
-          <button type="button" className="nav" data-tip={dark ? "Light mode" : "Dark mode"} onClick={toggleTheme}><Icon d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" /><span className="tx">{dark ? "Light mode" : "Dark mode"}</span></button>
-          <button type="button" className="nav" data-tip="Sign out" onClick={signOut}><Icon d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9" /><span className="tx">Sign out</span></button>
-          <div className="who" title={`${user}, ${role}`}>
+          <UserMenu>
             <span aria-hidden="true" style={{ flex: "none", width: 36, height: 36, borderRadius: 12, background: "#DFB642", color: "#1B1B1A", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700 }}>{role[0]}</span>
             <span className="tx" style={{ lineHeight: 1.25 }}><strong>{user}</strong><br /><span className="s" style={{ color: "#B7C7E0" }}>{role}{role === "Auditor" && " (read-only)"}</span></span>
-          </div>
+          </UserMenu>
         </div>
       </nav>
       {children}
     </>
+  );
+}
+
+/** The user's name. A click opens a small menu with the theme and Sign out. */
+function UserMenu({ children }: { children: ReactNode }): React.JSX.Element {
+  const { user, role, dark, signOut, toggleTheme } = useSession();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null), name = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: PointerEvent): void => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const escape = (e: KeyboardEvent): void => { if (e.key === "Escape") { setOpen(false); name.current?.focus(); } };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => { document.removeEventListener("pointerdown", outside); document.removeEventListener("keydown", escape); };
+  }, [open]);
+  return (
+    <div ref={box} style={{ position: "relative" }}>
+      {open && (
+        <div className="um" id="user-menu">
+          <p><strong>{user}</strong><br /><span className="s">{role}</span></p>
+          <button type="button" onClick={() => { toggleTheme(); setOpen(false); }}><Icon d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" size={18} />{dark ? "Light mode" : "Dark mode"}</button>
+          <button type="button" onClick={signOut}><Icon d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9" size={18} />Sign out</button>
+        </div>
+      )}
+      <button ref={name} type="button" className="who" title={`${user}, ${role}`} aria-label={`${user}, ${role}. Account menu`} aria-expanded={open} aria-controls="user-menu" onClick={() => { setOpen(!open); }}>{children}</button>
+    </div>
   );
 }

@@ -24,7 +24,7 @@ export function JobPanel({ job, open, dismiss }: { job: Job; open?: () => void; 
     <section className="pn" aria-label={`Upload of ${job.file}`}>
       <div className="ro" style={{ paddingBottom: 18 }}>
         {job.id && <span className="rid">{noOf(job.id)}</span>}
-        <div style={{ minWidth: 0 }}><strong style={{ fontSize: 15, overflowWrap: "anywhere" }}>{job.file}</strong><p className="mu s">{job.title && `Title: ${job.title}. `}{job.of ? `New version of ${job.of}${job.id ? `: version ${versionOf(job.id)}` : ""}. ` : ""}Your own file, read in this browser</p></div>
+        <div style={{ minWidth: 0 }}><strong style={{ fontSize: 14, overflowWrap: "anywhere" }}>{job.file}</strong><p className="mu s">{job.title && `Title: ${job.title}. `}{job.of ? `New version of ${job.of}${job.id ? `: version ${versionOf(job.id)}` : ""}. ` : ""}Your own file, read in this browser</p></div>
         <span className={`sev ${state === "ready" ? "ok" : "info"} end`}>{NOTE[state]}</span>
         {state === "ready" && open && <button type="button" className="btn lime" onClick={open}>Open {noOf(job.id ?? "")}</button>}
       </div>

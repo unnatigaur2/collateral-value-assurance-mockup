@@ -2,7 +2,7 @@
 import { deepStrictEqual as same, ok, strictEqual as equal } from "node:assert";
 import { test } from "node:test";
 import { START, addUpload, type Activity } from "../data/activity.ts";
-import { ASSIGNMENTS, VALUERS, assignmentsOf, isOverdue, reportIdOf, statusOf, sentDirectly, statusOfReport, sentReport, wrongFile, wrongFirm } from "../data/assignments.ts";
+import { ASSIGNMENTS, VALUERS, assignmentsOf, isOverdue, reasonOf, reportIdOf, statusOf, sentDirectly, statusOfReport, sentReport, wrongFile, wrongFirm } from "../data/assignments.ts";
 import { report } from "../data/canvas.ts";
 import { approve, keyOf, mark, sendBack, submit } from "../data/decisions.ts";
 import { docOf } from "../data/docs.ts";
@@ -89,4 +89,11 @@ test("T42 details open only for the firm's own report sent without an assignment
   equal(sentReport(sent, "valuer03", "R10"), undefined);
   equal(sentReport(sent, "valuer06", "R1"), undefined);
   equal(sentReport(upload(START, "R10"), "valuer06", "R10"), undefined);
+});
+
+test("the status in a sentence: the bank's reason when returned, the due date when assigned", () => {
+  equal(reasonOf("Returned", "Correct the value", "7 Dec 2026"), "Correct the value");
+  ok(reasonOf("Assigned", "", "7 Dec 2026").includes("due on 7 Dec 2026"));
+  ok(reasonOf("Assigned", "", "24 Nov 2026", true).includes("was due on 24 Nov 2026"));
+  for (const s of ["Submitted", "Under review", "Approved"] as const) ok(reasonOf(s, "Private").length > 10 && !reasonOf(s, "Private").includes("Private"));
 });

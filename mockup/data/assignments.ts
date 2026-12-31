@@ -42,6 +42,13 @@ export function statusOfReport(a: Activity, id: string): Exclude<Status, "Assign
   return d && (d.status === "submitted" || d.note || Object.keys(d.marks).length) ? "Under review" : "Submitted";
 }
 
+/** The status in a sentence, for the valuer. When the bank returned the report it is the bank's reason. */
+export function reasonOf(status: Status, returned: string, due = "", overdue = false): string {
+  if (status === "Returned") return returned;
+  if (status === "Assigned") return overdue ? `The report was due on ${due} and has not been sent.` : `The bank is waiting for your report. It is due on ${due}.`;
+  return { Submitted: "The bank has your report. Its review has not started.", "Under review": "The bank is reviewing your report.", Approved: "The bank approved your report. Nothing more is needed." }[status];
+}
+
 export const isOverdue = (a: Activity, s: Assignment): boolean => !reportIdOf(a, s) && Date.parse(`${s.due} UTC`) < Date.parse(`${TODAY} UTC`);
 
 /** T41: for each report the valuer's firm sent without an assignment, the latest version that names the firm, newest first. */

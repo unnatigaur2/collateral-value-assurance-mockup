@@ -51,7 +51,7 @@ export function ExtractedPanel({ r, onField, onScroll, picked }: { r: Report; on
                 <div key={f.name} className={on ? "it on" : "it"}>
                   <button type="button" className="ih" style={{ gap: 2 }} aria-pressed={on} onClick={() => { setSelected(f.name); onField(f.q, f.page); }}>
                     <span className="ro" style={{ width: "100%" }}><span className="mu">{f.name}</span><span className="end"><Badge kind={kind} icon={icon}>{text}</Badge></span></span>
-                    <span className="ro" style={{ width: "100%" }}><strong style={{ fontSize: 15 }}>{f.value}</strong><span className="mu b s end">{f.page ? `Page ${f.page}` : ""}</span></span>
+                    <span className="ro" style={{ width: "100%" }}><strong style={{ fontSize: 14 }}>{f.value}</strong><span className="mu b s end">{f.page ? `Page ${f.page}` : ""}</span></span>
                   </button>
                   {on && <div className="det s" style={{ padding: "0 20px 14px" }}>{f.quote && <p className="rd">“{f.quote}”</p>}{why && <p style={{ paddingTop: 8 }}>{why}</p>}</div>}
                 </div>

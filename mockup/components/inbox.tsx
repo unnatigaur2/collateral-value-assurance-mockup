@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { FOOT, GROUP, SHORT, count, firmName, titleOf, type Report, type Severity } from "../data/canvas.ts";
+import { GROUP, SHORT, count, firmName, titleOf, type Report, type Severity } from "../data/canvas.ts";
 import { noOf, shownReports, versionOf } from "../data/activity.ts";
 import { searchText } from "../data/search.ts";
 import { ApprovalQueue } from "./decision.tsx";
@@ -74,7 +74,7 @@ export function Inbox({ initial }: { initial: DemoState }): React.JSX.Element {
     <main className="main fade">
       <p className="sr" aria-live="polite">{ok ? `${list.length} reports shown` : ""}</p>
       <header className="ro" style={{ alignItems: "flex-end" }}>
-        <div><h1 className="h1">Needs your review</h1><p className="mu" style={{ fontSize: 15, marginTop: 8 }}>{ok && `${redReports} of ${base.length} reports have high findings. Start with the most urgent.`}</p></div>
+        <div><h1 className="h1">Needs your review</h1><p className="mu" style={{ fontSize: 14, marginTop: 8 }}>{ok && `${redReports} of ${base.length} reports have high findings. Start with the most urgent.`}</p></div>
         <div className="ro end">
           <label className="sr" htmlFor="q">Search reports</label>
           <input id="q" type="search" className="fld" style={{ width: 230 }} placeholder="Search reports" value={q} onChange={(e) => { setQ(e.target.value); }} />
@@ -132,7 +132,6 @@ export function Inbox({ initial }: { initial: DemoState }): React.JSX.Element {
           <p className="mu s" style={{ padding: "12px 22px", borderTop: "1px solid var(--ln)" }}>{ok && `${list.length} of ${base.length} reports.`} {added.length ? `${added.map((r) => noOf(r.id)).join(", ")} uploaded just now, the others` : "Uploaded"} 1 Dec 2026, Asia/Qatar (AST).</p>
         </section>
       </div>
-      <footer className="mu s" style={{ marginTop: "auto" }}>{FOOT}</footer>
     </main>
   );
 }
@@ -143,7 +142,7 @@ function Row({ r, go }: { r: Report; go: (id: string) => void }): React.JSX.Elem
     <article className="rw">
       <button type="button" disabled={!!r.busy} onClick={() => { go(r.id); }}>
         <span className="rid">{noOf(r.id)}</span>
-        <span style={{ minWidth: 0 }}><strong style={st("display: block; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere")}>{titleOf(r)}{isNew(r) && <Badge kind="ok" style="margin-left: 8px">Just now</Badge>}{versionText(r) && <Badge kind="info" style="margin-left: 8px">{versionText(r)}</Badge>}</strong><span className="mu s">{r.own?.title && <>{r.prop}<br /></>}{r.busy ? "Running checks" : `${valuerName(r) || "Valuer not found"}, ${(r.m.split(" / ")[0] ?? "").toLowerCase()} approach`}</span></span>
+        <span style={{ minWidth: 0 }}><strong style={st("display: block; font-size: 14px; line-height: 1.25; overflow-wrap: anywhere")}>{titleOf(r)}{isNew(r) && <Badge kind="ok" style="margin-left: 8px">Just now</Badge>}{versionText(r) && <Badge kind="info" style="margin-left: 8px">{versionText(r)}</Badge>}</strong><span className="mu s">{r.own?.title && <>{r.prop}<br /></>}{r.busy ? "Running checks" : `${valuerName(r) || "Valuer not found"}, ${(r.m.split(" / ")[0] ?? "").toLowerCase()} approach`}</span></span>
         <span style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
           {r.busy ? <Badge kind="info" icon="●">Processing</Badge>
             : flagged.length ? flagged.map((f) => <SeverityBadge key={f.rule} sev={f.sev} text={SHORT[r.id + f.rule] ?? (r.own && f.title)} />)

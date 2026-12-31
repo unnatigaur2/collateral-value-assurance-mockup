@@ -1,4 +1,4 @@
-import { FOOT, SEV, type Severity } from "../data/canvas.ts";
+import { SEV, type Severity } from "../data/canvas.ts";
 import { st } from "./st.ts";
 
 export function Badge({ kind, icon, children, style }: { kind: string; icon?: string; children: React.ReactNode; style?: string }): React.JSX.Element {
@@ -43,13 +43,9 @@ export function Message({ badge, title, text, children }: { badge?: React.ReactN
   return (
     <section className="fade co" style={{ flex: "1 1 auto", justifyContent: "center", alignItems: "flex-start", padding: "30px 8%" }}>
       {badge}
-      <p style={st("font-size: 30px; line-height: 1.04; letter-spacing: -.04em; font-weight: 700; max-width: 780px")}>{title}</p>
-      <p className="mu" style={{ fontSize: 15, maxWidth: 660 }}>{text}</p>
+      <p style={st("font-size: 24px; line-height: 1.04; letter-spacing: -.04em; font-weight: 700; max-width: 780px")}>{title}</p>
+      <p className="mu" style={{ fontSize: 14, maxWidth: 660 }}>{text}</p>
       {children}
     </section>
   );
-}
-
-export function Foot(): React.JSX.Element {
-  return <footer className="mu s" style={{ marginTop: "auto" }}>{FOOT}</footer>;
 }
