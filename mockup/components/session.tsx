@@ -6,7 +6,7 @@ import { START, UPLOAD_MS, addUpload, cleanTitle, clearR1, entityOf, finishUploa
 import { ASSIGNMENTS, firmOfUser, wrongFile, wrongFirm } from "../data/assignments.ts";
 import { joinValuer, profileOf } from "../data/valuers.ts";
 import { cleanFiles, forgetFiles, saveFile } from "./files.ts";
-import { OTHER_PLOT, Refused, going, intake, lastStages, precheck, type Job, type Pick } from "./intake.ts";
+import { OTHER_PLOT, Refused, going, intake, lastStages, precheck, retried, type Job, type Pick } from "./intake.ts";
 
 export type Role = "Reviewer" | "Head of Valuation" | "Auditor" | "Valuer";
 
@@ -127,7 +127,7 @@ export function SessionProvider({ children }: { children: ReactNode }): React.JS
       const refused = precheck(file);
       return [{ key: Date.now() + i / 1000, file: file.name, state: refused ? "refused" : "waiting", stage: -1, notes: {}, text: refused, title: of ? titleFor(latest.current, of) : cleanTitle(title), of, assignment, firm }, file];
     });
-    setJobs((old) => [...added.map(([job]) => job), ...old]);
+    setJobs((old) => [...added.map(([job]) => job), ...added.reduce((list, [job]) => retried(list, job), old)]);
     for (const [{ key, state, title }, file] of added) {
       if (state === "refused") { recordAs(who, "Security", "Upload refused", "Upload"); continue; }
       const update = (change: Partial<Job>): void => { setJobs((old) => old.map((j) => (j.key === key ? { ...j, ...change, notes: { ...j.notes, ...change.notes } } : j))); };

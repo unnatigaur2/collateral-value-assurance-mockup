@@ -3,7 +3,7 @@ import { deepStrictEqual as same, equal, match, ok } from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { before, test } from "node:test";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
-import { NO_TEXT, going, type Job } from "../components/intake.ts";
+import { NO_TEXT, going, retried, type Job } from "../components/intake.ts";
 import { START, addUpload, entityOf, isOwnId, nextId, nextVersion, noOf, reportIn, restore, samePlot, shownFirms, shownReports, versionOf, versionsOf, type Activity } from "../data/activity.ts";
 import { docOf, quoteOf } from "../data/docs.ts";
 import { extract, type Extract } from "../data/extract.ts";
@@ -26,6 +26,15 @@ before(async () => {
 test("T25 leaving the Upload page clears finished and refused files and keeps the others", () => {
   const job = (key: number, state: Job["state"]): Job => ({ key, state, file: "a.pdf", stage: 0, notes: {}, text: "" });
   same(going([job(1, "waiting"), job(2, "running"), job(3, "ready"), job(4, "refused")]).map((j) => j.key), [1, 2]);
+});
+test("a valuer's next file takes the place of the refused ones for the same assignment or report only", () => {
+  const job = (key: number, more: Partial<Job>): Job => ({ key, state: "refused", file: "a.pdf", stage: 0, notes: {}, text: "", firm: "V06", ...more });
+  const left = (list: Job[], next: Partial<Job>): number[] => retried(list, job(9, { state: "waiting", ...next })).map((j) => j.key);
+  const list = [job(1, { assignment: "AS-101" }), job(2, { assignment: "AS-101", of: "R10" }), job(3, { assignment: "AS-102" }), job(4, {}), job(5, { of: "R11" }), job(6, { firm: "V03" }), job(7, { state: "running" }), job(8, { firm: undefined })];
+  same(left(list, { assignment: "AS-101", of: "R10" }), [3, 4, 5, 6, 7, 8]);
+  same(left(list, {}), [1, 2, 3, 5, 6, 7, 8]);
+  same(left(list, { of: "R11" }), [1, 2, 3, 4, 6, 7, 8]);
+  same(left(list, { firm: undefined }), [1, 2, 3, 4, 5, 6, 7, 8]);
 });
 test("T26 a phrase over a line break is found, and both lines are highlighted", () => {
   equal(first.quotes["user"]?.text, "intended user of this report");

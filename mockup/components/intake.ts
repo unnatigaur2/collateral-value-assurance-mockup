@@ -10,6 +10,8 @@ export interface Job { key: number; file: string; state: "waiting" | "running" |
 export interface Pick { file: File; title: string }
 /** What stays in the list when the user leaves the Upload page. */
 export const going = (jobs: Job[]): Job[] => jobs.filter((j) => j.state === "waiting" || j.state === "running");
+/** The list when a valuer sends `next`: it takes the place of the refused files for the same assignment or report. The bank's own list stays as it is. */
+export const retried = (jobs: Job[], next: Job): Job[] => jobs.filter((j) => !(next.firm && j.state === "refused" && j.firm === next.firm && j.assignment === next.assignment && (next.assignment || j.of === next.of)));
 /** A file that is refused, with the message for the user. */
 export class Refused extends Error {}
 
