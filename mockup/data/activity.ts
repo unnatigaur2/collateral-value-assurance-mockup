@@ -4,11 +4,12 @@ import type { Decisions } from "./decisions.ts";
 import type { Extract } from "./extract.ts";
 import type { Request } from "./requests.ts";
 import { reportFrom, type Upload } from "./rules.ts";
+import type { AddedValuer } from "./valuers.ts";
 
 export type AuditCategory = "Change" | "Security" | "Access";
 export interface Entry { at: number; who: string; category: AuditCategory; what: string; entity: string }
-export interface Activity { startedAt: number | null; r1Ready: boolean; /** R1 is no longer listed on the Upload page. */ r1Cleared: boolean; entries: Entry[]; uploads: Upload[]; decisions: Decisions; /** T44: the revaluations the Head asked for. */ requests: Request[] }
-export const START: Activity = { startedAt: null, r1Ready: false, r1Cleared: false, entries: [], uploads: [], decisions: {}, requests: [] };
+export interface Activity { startedAt: number | null; r1Ready: boolean; /** R1 is no longer listed on the Upload page. */ r1Cleared: boolean; entries: Entry[]; uploads: Upload[]; decisions: Decisions; /** T44: the revaluations the Head asked for. */ requests: Request[]; /** T47: the valuers the Head added. */ valuers: AddedValuer[] }
+export const START: Activity = { startedAt: null, r1Ready: false, r1Cleared: false, entries: [], uploads: [], decisions: {}, requests: [], valuers: [] };
 
 export const MAX_BYTES = 50 * 1024 * 1024; // FR-1-1
 export const MAX_PAGES = 150;

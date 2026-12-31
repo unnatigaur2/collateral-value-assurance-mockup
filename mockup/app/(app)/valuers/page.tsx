@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Firm, PanelBadge } from "../../../components/firm.tsx";
 import { useSession } from "../../../components/session.tsx";
@@ -14,7 +15,8 @@ const x = (n: number): number => ((n + 2) / 16) * 100;
 const SORTS: [number, string][] = [[3, "By deviation"], [1, "By volume"], [7, "By high per upload"], [9, "By median days"]];
 
 export default function Scorecard(): React.JSX.Element {
-  const { wide, activity, record } = useSession();
+  const router = useRouter();
+  const { wide, activity, record, role } = useSession();
   const firms = shownFirms(activity);
   const [toast, say] = useToast();
   const [view, setView] = useState<"Chart" | "Table">("Table");
@@ -30,6 +32,7 @@ export default function Scorecard(): React.JSX.Element {
         <div><h1 className="h1">Valuer scorecard</h1><p className="mu" style={{ fontSize: 15, marginTop: 8 }}>{firms.length} firms, {firms.filter(isFlagged).length} flagged for review. Select a firm to see why.</p></div>
         <div className="ro end">
           <Seg label="View" value={view} options={[["Table", "Table"], ["Chart", "Chart"]]} onPick={setView} />
+          {role === "Head of Valuation" && <button type="button" className="btn lime" onClick={() => { router.push("/valuers/add"); }}>Add valuer</button>}
           <button type="button" className="btn main1" onClick={() => { download("valuer-scorecard.csv", "text/csv", scorecardCsv(firms)); record("Access", "Exported scorecard CSV", "Valuer scorecard"); say("Scorecard CSV exported. The export is in the audit log."); }}>Export CSV</button>
         </div>
       </header>

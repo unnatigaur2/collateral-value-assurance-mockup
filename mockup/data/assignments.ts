@@ -6,8 +6,10 @@ import { TODAY } from "./loans.ts";
 
 export interface Assignment { id: string; firm: string; type: string; district: string; plot: string; instructed: string; due: string; /** A fixed sample report that already answers it. */ sample?: string }
 
-/** The valuers who can sign in, with their firm. */
+/** The sample valuers who can sign in, with their firm. The Head can add others (T47). */
 export const VALUERS: Record<string, string> = { valuer06: "V06", valuer03: "V03" };
+/** The firm of a valuer: valuer09 is of V09. */
+export const firmOfUser = (user: string): string | undefined => { const code = /^valuer(\d\d)$/.exec(user)?.[1]; return code && `V${code}`; };
 
 export const ASSIGNMENTS: Assignment[] = [
   { id: "AS-101", firm: "V06", type: "Vacant land", district: "Al Wakra", plot: "PLOT-0505", instructed: "16 Nov 2026", due: "7 Dec 2026" },
@@ -17,7 +19,7 @@ export const ASSIGNMENTS: Assignment[] = [
 ];
 
 /** The sample assignments and those the Head requested (T44). */
-export const assignmentsOf = (user: string, requests: Assignment[] = []): Assignment[] => [...ASSIGNMENTS, ...requests].filter((a) => a.firm === VALUERS[user]);
+export const assignmentsOf = (user: string, requests: Assignment[] = []): Assignment[] => [...ASSIGNMENTS, ...requests].filter((a) => a.firm === firmOfUser(user));
 
 /** The latest version of a report that names the firm: a version the bank added for another firm is not the valuer's to see. */
 const latestOf = (a: Activity, no: string, firm: string | undefined): string | undefined => a.uploads.findLast((u) => noOf(u.id) === no && u.x.facts.firm === firm)?.id;
@@ -44,8 +46,8 @@ export const isOverdue = (a: Activity, s: Assignment): boolean => !reportIdOf(a,
 
 /** T41: for each report the valuer's firm sent without an assignment, the latest version that names the firm, newest first. */
 export function sentDirectly(a: Activity, user: string): string[] {
-  const nos = new Set(a.uploads.filter((u) => u.firm && u.firm === VALUERS[user] && !u.assignment).map((u) => noOf(u.id)));
-  return [...nos].reverse().map((no) => latestOf(a, no, VALUERS[user]) ?? no);
+  const nos = new Set(a.uploads.filter((u) => u.firm && u.firm === firmOfUser(user) && !u.assignment).map((u) => noOf(u.id)));
+  return [...nos].reverse().map((no) => latestOf(a, no, firmOfUser(user)) ?? no);
 }
 
 /** T42: the version of report `no` whose details the valuer may open, if any. */

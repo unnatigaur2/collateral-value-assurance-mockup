@@ -7,7 +7,7 @@ import { JobPanel } from "../../../components/job-panel.tsx";
 import { useSession } from "../../../components/session.tsx";
 import { Foot } from "../../../components/ui.tsx";
 import { noOf, reportIn, versionOf } from "../../../data/activity.ts";
-import { sentDirectly, statusOfReport, VALUERS } from "../../../data/assignments.ts";
+import { sentDirectly, statusOfReport, firmOfUser } from "../../../data/assignments.ts";
 
 /** T43: the reports a valuer sends without an assignment. */
 export default function SentWithoutAssignment(): React.JSX.Element {
@@ -15,7 +15,7 @@ export default function SentWithoutAssignment(): React.JSX.Element {
   const { activity, user, jobs, uploadFiles, dismiss } = useSession();
   const [over, setOver] = useState(false);
   // T41: the firm's files that answer no assignment.
-  const mine = jobs.filter((j) => !j.assignment && j.firm === VALUERS[user]), busy = mine.some((j) => j.state === "waiting" || j.state === "running");
+  const mine = jobs.filter((j) => !j.assignment && j.firm === firmOfUser(user)), busy = mine.some((j) => j.state === "waiting" || j.state === "running");
   const sent = sentDirectly(activity, user);
   const send = (files: FileList | null, of?: string): void => { const file = files?.[0]; if (file && !busy) uploadFiles([{ file, title: "" }], of); };
   return (
