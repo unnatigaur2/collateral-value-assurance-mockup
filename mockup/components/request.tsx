@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { TODAY, type Loan } from "../data/loans.ts";
-import { CHOICES, FIRST_DUE, dueText, progressOf, requestRevaluation, type Progress, type Request } from "../data/requests.ts";
+import { CHOICES, FIRST_DUE, dueText, isWaiting, progressOf, requestRevaluation, type Progress, type Request } from "../data/requests.ts";
 import { useSession } from "./session.tsx";
 import { Badge } from "./ui.tsx";
 
@@ -15,6 +15,7 @@ export function RequestCell({ loan, request, canAsk, asking, ask }: { loan: Loan
     const progress = progressOf(activity, request), [kind, icon] = LOOK[progress];
     return <><Badge kind={kind} icon={icon}>{progress}</Badge><span className="mu s" style={{ display: "block", marginTop: 4, whiteSpace: "nowrap" }}>Valuer {request.firm}, due {request.due}</span></>;
   }
+  if (canAsk && isWaiting(activity, loan.ref)) return <span className="mu">Review the report first</span>;
   return canAsk ? <button type="button" className="btn" aria-label={`Request revaluation of ${loan.ref}`} aria-expanded={asking} disabled={asking} onClick={ask}>Request revaluation</button> : <span className="mu">Not requested</span>;
 }
 

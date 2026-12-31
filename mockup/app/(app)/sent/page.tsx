@@ -45,7 +45,7 @@ export default function SentWithoutAssignment(): React.JSX.Element {
                         <strong>Returned by the bank:</strong> {activity.decisions[id]?.reason}{" "}
                         <label className="btn pick" style={{ marginLeft: 12 }}>
                           <input className="sr" type="file" accept="application/pdf,.pdf" disabled={busy} aria-label={`Choose the corrected PDF for ${noOf(id)}`} onChange={(e) => { send(e.target.files, noOf(id)); e.target.value = ""; }} />
-                          Upload corrected PDF
+                          Upload corrected report
                         </label>
                       </td></tr>
                     )}

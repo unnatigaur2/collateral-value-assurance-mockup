@@ -15,6 +15,7 @@ A clickable mockup of Demo 1, plus Features 3 and 4 as mockup only, that follows
 | Styling and charts | Version 2's own CSS and hand-drawn charts are carried over. Tailwind, shadcn/ui and Recharts (ADR-0006) are left out, because using them would mean redrawing the design |
 | Left out (product owner's instruction) | Security controls, the tester and code-reviewer agents, `/change` records. Sign-in is simulated and protects nothing. Exception: the Compliance check and Standards screens |
 | Still applies | UI wording of §2.1, "Simulated feed" labels, the §13.1 footer, no real bank, firm or person names |
+| Severity names | On screen, red findings are called High and amber findings Medium. CVA-SPEC.md keeps red and amber |
 | Data | Sample figures only. Any figure not in the canvas or the spec is marked illustrative in the data file |
 
 ## 2. Screens
@@ -269,6 +270,7 @@ CVA lists what is due. The Head decides when to send it.
 - The due date is after the fixed day of the demo, 1 Dec 2026, which is also the instruction date.
 - The request becomes an assignment (AS-105 onwards) in that firm's My assignments, with status "Assigned".
 - The row then shows "Requested", with the firm and the due date. A property with an open request cannot be requested again.
+- A property whose new report is waiting for a decision cannot be requested. Its row shows "Review the report first".
 - When the firm has sent its report, the row shows "Report received", or "Returned to the valuer" while a corrected report is awaited. The request is open until the Head approves the report.
 - The report belongs to the loan of the request, so its approved value counts in the Portfolio.
 - A sample loan without a report has a made-up plot number (LN-1010 has PLOT-1010), because a valuer's PDF must state the plot of its assignment (T40).
@@ -343,7 +345,7 @@ In build order. Each is done when its check passes in the browser at 1440×900.
 - [x] **T43 A tab for uploads without an assignment.** *Check:* `valuer06` uploads and opens a report under "Without assignment", My assignments has no upload area, and `reviewer1` opening `/sent` is led back.
 
 ### Stage 11: Request revaluation
-- [x] **T44 Request revaluation.** *Check:* `head1` requests LN-1005 from V06, `valuer06` sees it and sends `test-matched-land.pdf`, and the row shows "Report received".
+- [x] **T44 Request revaluation.** *Check:* `head1` requests LN-1030 from V06, `valuer06` sees it and sends `test-umm-salal-land.pdf`, the row shows "Report received", and after approval the property leaves the list.
 
 **Dependencies:** T1 → T2 → T3, then the rest. T6 comes before T7. T14 needs T6 to T12. T4, T5, T8 to T13 do not depend on each other.
 
