@@ -2,12 +2,14 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { StatusBadge } from "../../../../components/assignment-status.tsx";
 import { JobPanel } from "../../../../components/job-panel.tsx";
+import { Milestones } from "../../../../components/milestones.tsx";
+import { OwnReport } from "../../../../components/own-report.tsx";
 import { useSession } from "../../../../components/session.tsx";
 import { Foot } from "../../../../components/ui.tsx";
 import { isOwnId, noOf, reportIn, versionOf } from "../../../../data/activity.ts";
 import { assignmentsOf, isOverdue, reportIdOf, statusOf } from "../../../../data/assignments.ts";
+import { valuerSteps } from "../../../../data/milestones.ts";
 
 export default function AssignmentPage(): React.JSX.Element | null {
   const router = useRouter();
@@ -29,8 +31,8 @@ export default function AssignmentPage(): React.JSX.Element | null {
   return (
     <main className="main fade">
       <header><button type="button" className="lnk" onClick={() => { router.push("/assignments"); }}>Back to my assignments</button><h1 className="h1">Assignment {s.id}</h1></header>
+      <Milestones steps={valuerSteps(status, s, isOverdue(activity, s))} />
       <section className="pn" style={{ flex: "none" }} aria-label="Assignment">
-        <div className="ro" style={{ paddingBottom: 10 }}><StatusBadge status={status} overdue={isOverdue(activity, s)} /></div>
         {facts.map(([name, value]) => <div key={name} className="kv"><span>{name}</span><strong>{value}</strong></div>)}
       </section>
       {status === "Returned" && reportId && (
@@ -42,13 +44,14 @@ export default function AssignmentPage(): React.JSX.Element | null {
       )}
       {canSend && (
         <label className="dk drop">
-          <strong style={{ fontSize: 20 }}>{version ? "Send the corrected report" : "Send the valuation report"}</strong>
+          <strong style={{ fontSize: 20 }}>{version ? "Upload corrected report" : "Upload valuation report"}</strong>
           <span className="mu">One PDF, up to 50 MB and 150 pages. Use fictional files only. It is read in this browser and not sent anywhere.</span>
           <input className="sr" type="file" accept="application/pdf,.pdf" aria-label="Choose the PDF file" onChange={(e) => { const files = [...(e.target.files ?? [])]; if (files.length) uploadFiles(files.map((file) => ({ file, title: "" })), version, s.id); e.target.value = ""; }} />
           <span className="btn lime">Choose file</span>
         </label>
       )}
       {mine.filter((job) => job.state !== "ready").map((job) => <JobPanel key={job.key} job={job} dismiss={() => { dismiss(job.key); }} />)}
+      {r && <><h2 style={{ marginTop: 4 }}>Your report</h2><OwnReport key={r.id} r={r} /></>}
       <Foot />
     </main>
   );

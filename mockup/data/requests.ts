@@ -1,10 +1,10 @@
 // T44: the Head asks a valuer firm to value a property of the Revaluation list again. Kept in the browser tab with the other activity.
-import { noOf, versionsOf, withEntry, type Activity } from "./activity.ts";
+import { noOf, shownReports, versionsOf, withEntry, type Activity } from "./activity.ts";
 import { ASSIGNMENTS, statusOf, type Assignment } from "./assignments.ts";
 import { FIRM } from "./canvas.ts";
 import { docOf } from "./docs.ts";
 import { isExpired } from "./firms.ts";
-import { TODAY, loansNow, reasonsOf, type Loan } from "./loans.ts";
+import { TODAY, loanOf, loansNow, reasonsOf, type Loan } from "./loans.ts";
 
 export interface Request extends Assignment { loan: string }
 
@@ -37,10 +37,13 @@ export function progressOf(a: Activity, q: Request): Progress {
   return status === "Assigned" ? "Requested" : status === "Returned" ? "Returned to the valuer" : "Report received";
 }
 
-/** Only the Head can request, for a property that is due and has no open request. */
+/** Whether a new report on the loan's property still waits for a decision. The bank reviews that one first. */
+export const isWaiting = (a: Activity, loan: string): boolean => shownReports(a).some((r) => !r.busy && loanOf(r)?.ref === loan && !["approved", "returned"].includes(a.decisions[r.id]?.status ?? ""));
+
+/** Only the Head can request, for a property that is due, has no open request and no report waiting for a decision. */
 export function requestRevaluation(a: Activity, ref: string, firm: string, field: string, who: string, isHead: boolean, at: number): Activity {
   const loan = loansNow(a.decisions).find((l) => l.ref === ref), due = dueText(field);
-  if (!isHead || !loan || !reasonsOf(loan).length || !due || openRequest(a, ref) || !CHOICES.some((c) => c.code === firm && !c.expired)) return a;
+  if (!isHead || !loan || !reasonsOf(loan).length || !due || openRequest(a, ref) || isWaiting(a, ref) || !CHOICES.some((c) => c.code === firm && !c.expired)) return a;
   const q: Request = { id: `AS-${FIRST + a.requests.length}`, firm, type: loan.type, district: loan.district, plot: plotOf(loan), instructed: TODAY, due, loan: ref };
   return withEntry({ ...a, requests: [...a.requests, q] }, { at, who, category: "Change", what: "Requested revaluation", entity: `Loan ${ref}` });
 }
