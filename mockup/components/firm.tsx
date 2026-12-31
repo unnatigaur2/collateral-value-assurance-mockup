@@ -5,6 +5,7 @@ import { deviations, firmOf, isExpired, isFlagged, recentValuations } from "../d
 import { useSession } from "./session.tsx";
 import { st } from "./st.ts";
 import { Badge } from "./ui.tsx";
+import { firmName } from "../data/names.ts";
 
 const MEASURES: [string, number][] = [["Share of value", 2], ["90% interval", 4], ["Over +10%", 5], ["Second valuation variance", 6], ["High per upload", 7], ["Historic defects", 8], ["Median days", 9], ["Over 10-day SLA", 10], ["GV-01 count", 11]];
 const SHORT_LIST = [6, 7, 8, 11];
@@ -23,7 +24,7 @@ export function Firm({ code, full }: { code: string; full: boolean }): React.JSX
   return (
     <section className="co" aria-label="Firm detail">
       <div className="dk" style={st("padding: 22px 24px; display: flex; flex-direction: column; gap: 14px")}>
-        <div className="ro"><h2 style={{ fontSize: 19, letterSpacing: "-.035em" }}>{full ? "Panel status and results" : `Valuer ${code}`}</h2><span className="end"><PanelBadge code={code} /></span></div>
+        <div className="ro"><h2 style={{ fontSize: 19, letterSpacing: "-.035em" }}>{full ? "Panel status and results" : firmName(code)}</h2><span className="end"><PanelBadge code={code} /></span></div>
         {isFlagged(d) && <p className="sev amber" style={{ whiteSpace: "normal", padding: "10px 14px" }}><b aria-hidden="true">◆</b>Consistent positive variance vs market evidence — review recommended</p>}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 14 }}>
           {big.map(([k, value, sub]) => <div key={k}><strong style={st("display: block; font-size: 20px; line-height: 1.1; letter-spacing: -.04em")}>{value}</strong><span className="b s">{k}</span><br /><span className="mu s">{sub}</span></div>)}
@@ -57,7 +58,7 @@ function Scatter({ code, full }: { code: string; full: boolean }): React.JSX.Ele
   const y = (v: number): number => zero - v * unit;
   const quarters = full ? ["Q3 2024", "Q1 2025", "Q3 2025", "Q1 2026", "Q3 2026"] : ["Q3 2024", "Q3 2025", "Q3 2026"];
   return (
-    <svg viewBox={`0 0 ${width} 230`} role="img" aria-label={`Deviation from the peer median for Valuer ${code}, Q3 2024 to Q3 2026`} style={{ width: "100%", height: "auto", display: "block", fontSize: 12, fontWeight: 500 }}>
+    <svg viewBox={`0 0 ${width} 230`} role="img" aria-label={`Deviation from the peer median for ${firmName(code)}, Q3 2024 to Q3 2026`} style={{ width: "100%", height: "auto", display: "block", fontSize: 12, fontWeight: 500 }}>
       {levels.map((v) => <g key={v}><line x1="58" x2={width} y1={y(v)} y2={y(v)} stroke="var(--ln)" /><text x="50" y={y(v) + 5} textAnchor="end" fill="var(--mu)">{v ? `${v > 0 ? "+" : "−"}${Math.abs(v)}%` : "Median"}</text></g>)}
       {deviations(code, n).map((v, i) => <circle key={i} cx={(70 + (i * (width - 90)) / n).toFixed(1)} cy={y(v).toFixed(1)} r="6" style={{ fill: v > 10 ? "var(--g1)" : "#8FB9F0" }} />)}
       {quarters.map((q, i) => <text key={q} x={60 + (i * (width - 120)) / (quarters.length - 1)} y="226" fill="var(--mu)">{q}</text>)}

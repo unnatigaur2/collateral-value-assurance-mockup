@@ -7,6 +7,7 @@ import { useToast } from "../../../components/toast.tsx";
 import { Badge, Seg } from "../../../components/ui.tsx";
 import { SAMPLE_LAST, auditRows, type AuditRow } from "../../../data/activity.ts";
 import { fmt } from "../../../data/canvas.ts";
+import { personName } from "../../../data/names.ts";
 
 type Category = "All" | "Change" | "Security" | "Access";
 const LOOK: Record<string, [kind: string, icon: string]> = { Change: ["ok", "+"], Security: ["info", "●"], Access: ["no", "→"] };
@@ -47,7 +48,7 @@ export default function AuditLog(): React.JSX.Element {
       <section className="pn" style={{ padding: 0 }}>
         <div className="ro" style={{ padding: "14px 20px" }}>
           <Seg<Category> label="Category" value={category} options={[["All", "All"], ["Change", "Change"], ["Security", "Security"], ["Access", "Access"]]} onPick={setCategory} />
-          <label className="sr" htmlFor="au">User</label><select id="au" className="fld" value={user} onChange={(e) => { setUser(e.target.value); }}><option value="">All users</option>{options("who").map((o) => <option key={o}>{o}</option>)}</select>
+          <label className="sr" htmlFor="au">User</label><select id="au" className="fld" value={user} onChange={(e) => { setUser(e.target.value); }}><option value="">All users</option>{options("who").map((o) => <option key={o} value={o}>{personName(o, activity.valuers)}</option>)}</select>
           <label className="sr" htmlFor="ae">Entity</label><select id="ae" className="fld" value={entity} onChange={(e) => { setEntity(e.target.value); }}><option value="">All entities</option>{options("entity").map((o) => <option key={o}>{o}</option>)}</select>
           <label className="ro" style={{ gap: 6 }}><span className="mu">From</span><input className="fld" type="date" value={from} onChange={(e) => { setFrom(e.target.value); }} /></label>
           <label className="ro" style={{ gap: 6 }}><span className="mu">To</span><input className="fld" type="date" value={to} onChange={(e) => { setTo(e.target.value); }} /></label>
@@ -61,7 +62,7 @@ export default function AuditLog(): React.JSX.Element {
               <tbody>
                 {rows.map((a) => {
                   const [look, icon] = LOOK[a.category] ?? ["no", "–"];
-                  return <tr key={a.no}><th scope="row" style={{ paddingLeft: 22 }}>{fmt(a.no)}</th><td>{a.time}</td><td className="b">{a.who}</td><td><Badge kind={look} icon={icon}>{a.category}</Badge></td><td>{a.what}</td><td>{a.entity}</td></tr>;
+                  return <tr key={a.no}><th scope="row" style={{ paddingLeft: 22 }}>{fmt(a.no)}</th><td>{a.time}</td><td className="b">{personName(a.who, activity.valuers)}</td><td><Badge kind={look} icon={icon}>{a.category}</Badge></td><td>{a.what}</td><td>{a.entity}</td></tr>;
                 })}
               </tbody>
             </table>

@@ -7,7 +7,7 @@ import type { Extract } from "../data/extract.ts";
 import { requestRevaluation } from "../data/requests.ts";
 import { FIRMS, addValuer, docProblem, isEmail, joinValuer, profileOf, usersOf, type NewValuer } from "../data/valuers.ts";
 
-const licence = { kind: "licence", file: "test-valuer-licence.pdf", type: "pdf" } as const;
+const licence = { kind: "licence", file: "Lawzan-valuation-licence.pdf", type: "pdf" } as const;
 const nine: NewValuer = { firm: "V09", name: " Sample  Valuer ", email: "valuer@example.com", docs: [licence] };
 const added = addValuer(START, nine, true, "head1", true, 1);
 
@@ -15,7 +15,7 @@ test("T47 the Head adds a valuer of a panel firm, who can then sign in", () => {
   same(usersOf(START), ["valuer06", "valuer03"]);
   same(usersOf(added), ["valuer06", "valuer03", "valuer09"]);
   same([profileOf(added, "valuer09")?.firm, profileOf(added, "valuer09")?.name], ["V09", "Sample Valuer"]);
-  same(added.entries.map((e) => [e.who, e.what, e.entity]), [["head1", "Invited valuer", "Valuer V09"]]);
+  same(added.entries.map((e) => [e.who, e.what, e.entity]), [["head1", "Invited valuer", "Lawzan Valuers"]]);
   same(usersOf(restore(JSON.stringify(added))), usersOf(added));
 });
 test("T47 nothing is added without the Head, the licence, the register check, a name or an email", () => {

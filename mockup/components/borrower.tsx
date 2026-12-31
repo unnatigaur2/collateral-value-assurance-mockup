@@ -8,6 +8,7 @@ import { docOf } from "../data/docs.ts";
 import { TODAY, isNear, isOver, loanOf, loansNow, ltv, pct } from "../data/loans.ts";
 import { Figure, LimitNote, LoanFeed, LtvBadge } from "./loans.tsx";
 import { useSession } from "./session.tsx";
+import { firmName } from "../data/names.ts";
 
 function Rows({ title, rows }: { title: string; rows: [string, string][] }): React.JSX.Element {
   return (
@@ -30,7 +31,7 @@ export function LoanTab({ r }: { r: Report }): React.JSX.Element {
       <LoanFeed />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 14 }}>
         <Figure name="Outstanding amount" value={`QAR ${money(loan.owed)}`} note={`As of ${TODAY}`} />
-        <Figure name="Current accepted value" value={`QAR ${money(loan.value)}`} note={`Valuation of ${loan.valued}, Valuer ${loan.firm}`} />
+        <Figure name="Current accepted value" value={`QAR ${money(loan.value)}`} note={`Valuation of ${loan.valued}, ${firmName(loan.firm)}`} />
         <Figure name="Loan-to-value" value={pct(share)} note={isOver(share) ? "▲ Over the limit" : isNear(share) ? "◆ Close to the limit" : "✓ Within the limit"} />
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 14, alignItems: "start" }}>
@@ -40,7 +41,7 @@ export function LoanTab({ r }: { r: Report }): React.JSX.Element {
       </div>
       <section className="pn" aria-label="Borrower group" style={{ overflowX: "auto" }}>
         <h2>Borrower group</h2>
-        <p className="mu" style={{ margin: "4px 0 10px" }}>{d.groupName}, {d.group}</p>
+        <p className="mu" style={{ margin: "4px 0 10px" }}>{d.group}</p>
         {!others.length ? <p className="mu s">No other sample loans in this group.</p> : (
           <table className="tb">
             <thead><tr><th scope="col">Loan</th><th scope="col">Property</th><th scope="col" className="n">Value, QAR</th><th scope="col" className="n">Outstanding, QAR</th><th scope="col">Loan-to-value</th></tr></thead>

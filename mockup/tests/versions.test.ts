@@ -18,7 +18,7 @@ const put = (a: Activity, id: string, x: Extract, file = `${id}.pdf`): Activity 
 let first: Extract, corrected: Extract, other: Extract, one: Activity, two: Activity;
 
 before(async () => {
-  [first, corrected, other] = await Promise.all([load("test-matched-land"), load("test-matched-land-corrected"), load("test-other-layout")]);
+  [first, corrected, other] = await Promise.all([load("Al-Wakra-land-valuation"), load("Al-Wakra-land-valuation-corrected"), load("Al-Khor-villa-appraisal")]);
   one = put(put(START, "R10", first), "R11", other);
   two = put(one, nextVersion(one, "R10"), corrected, "corrected.pdf");
 });
@@ -42,7 +42,7 @@ test("T26 a phrase over a line break is found, and both lines are highlighted", 
   ok(!rules(reportIn(one, "R10")).includes("CK-01"));
 });
 test("T26 paragraphs, headings and table rows are not joined", async () => {
-  const [page] = (await read(new Uint8Array(readFileSync(new URL("../report/pdf/test-matched-land.pdf", import.meta.url))))).slice(1);
+  const [page] = (await read(new Uint8Array(readFileSync(new URL("../report/pdf/Al-Wakra-land-valuation.pdf", import.meta.url))))).slice(1);
   match(page?.flow ?? "", /intended user of this report\.\nThe valuation/);
   match(page?.flow ?? "", /Basis of value\nThe property/);
   match(page?.flow ?? "", /Residential villas\nServices/);

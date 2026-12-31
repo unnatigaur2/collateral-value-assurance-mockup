@@ -3,6 +3,7 @@ import { noOf, type Activity } from "./activity.ts";
 import { docOf } from "./docs.ts";
 import type { Extract } from "./extract.ts";
 import { TODAY } from "./loans.ts";
+import { firmName } from "./names.ts";
 
 export interface Assignment { id: string; firm: string; type: string; district: string; plot: string; instructed: string; due: string; /** A fixed sample report that already answers it. */ sample?: string }
 
@@ -60,7 +61,7 @@ export function sentDirectly(a: Activity, user: string): string[] {
 /** T42: the version of report `no` whose details the valuer may open, if any. */
 export const sentReport = (a: Activity, user: string, no: string): string | undefined => sentDirectly(a, user).find((id) => noOf(id) === no);
 
-export const wrongFirm = (firm: string, x: Extract): string => (x.facts.firm === firm ? "" : `This PDF does not name your firm, Valuer ${firm}, as the valuer.`);
+export const wrongFirm = (firm: string, x: Extract): string => (x.facts.firm === firm ? "" : `This PDF does not name your firm, ${firmName(firm)}, as the valuer.`);
 
 /** Why the file cannot answer the assignment, or "" when it can. */
 export function wrongFile(s: Assignment, x: Extract): string {

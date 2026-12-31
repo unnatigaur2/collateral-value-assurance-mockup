@@ -13,7 +13,7 @@ import { searchText } from "../data/search.ts";
 const read = async (data: Uint8Array): Promise<string> => (await readPages(await getDocument({ data, verbosity: 0 }).promise)).map((p) => p.text).join(" ").replace(/\s+/g, " ");
 let x: Extract, one: Activity;
 before(async () => {
-  x = extract(await readPages(await getDocument({ data: new Uint8Array(readFileSync(new URL("../report/pdf/test-matched-land.pdf", import.meta.url))), verbosity: 0 }).promise));
+  x = extract(await readPages(await getDocument({ data: new Uint8Array(readFileSync(new URL("../report/pdf/Al-Wakra-land-valuation.pdf", import.meta.url))), verbosity: 0 }).promise));
   one = addUpload(addUpload(START, { id: "R10", file: "a.pdf", size: 1, x, title: "Coast road plot, December" }, 1), { id: "R11", file: "b.pdf", size: 1, x }, 9000);
 });
 

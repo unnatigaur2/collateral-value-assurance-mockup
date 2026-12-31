@@ -22,7 +22,7 @@ test("The status follows the review, step by step", () => {
 });
 test("Going back is shown as going back, never as done", () => {
   const back = steps(sendBack(sent, "R3", WHY, "head1", true, 60));
-  same([back[1]?.state, back[1]?.note, back[2]?.state], ["back", "Sent back by head1", "next"]);
+  same([back[1]?.state, back[1]?.note, back[2]?.state], ["back", "Sent back by Faris Jaberi", "next"]);
   const returned = steps(submit(all, r, "return", 0, WHY, "reviewer1", 50));
   same([returned[2]?.name, returned[2]?.state, returned[3]?.state], ["Returned to the valuer", "back", "next"]);
   ok(steps(START, true)[0]?.note.includes("newer version"));

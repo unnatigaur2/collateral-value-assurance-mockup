@@ -5,6 +5,7 @@ import { DOCS_ASKED, docId, type AddedValuer, type ValuerDoc } from "../data/val
 import { bytesOf, pdfOf } from "./files.ts";
 import { PdfPage } from "./pdf-page.tsx";
 import { useSession } from "./session.tsx";
+import { firmName } from "../data/names.ts";
 
 const WIDTH = 620;
 
@@ -12,7 +13,7 @@ const WIDTH = 620;
 export function ValuerDocs({ v }: { v: AddedValuer }): React.JSX.Element {
   const { record } = useSession();
   const [open, setOpen] = useState<ValuerDoc>();
-  if (!v.docs.length) return <p className="mu">No documents are kept for this sample valuer.</p>;
+  if (!v.docs.length) return <p className="mu">No documents on file.</p>;
   return (
     <>
       {v.docs.map((d) => {
@@ -20,7 +21,7 @@ export function ValuerDocs({ v }: { v: AddedValuer }): React.JSX.Element {
         return (
           <div key={d.kind} className="kv" style={{ alignItems: "center" }}>
             <span style={{ minWidth: 0 }}><strong>{name}</strong><br /><span className="mu s" style={{ overflowWrap: "anywhere" }}>{d.file}</span></span>
-            <button type="button" className="btn" style={{ flex: "none" }} aria-expanded={on} aria-label={`${on ? "Hide" : "View"} ${name}`} onClick={() => { if (!on) record("Access", "Viewed valuer document", `Valuer ${v.firm}, ${name.toLowerCase()}`); setOpen(on ? undefined : d); }}>{on ? "Hide" : "View"}</button>
+            <button type="button" className="btn" style={{ flex: "none" }} aria-expanded={on} aria-label={`${on ? "Hide" : "View"} ${name}`} onClick={() => { if (!on) record("Access", "Viewed valuer document", `${firmName(v.firm)}, ${name.toLowerCase()}`); setOpen(on ? undefined : d); }}>{on ? "Hide" : "View"}</button>
           </div>
         );
       })}

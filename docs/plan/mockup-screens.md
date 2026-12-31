@@ -192,7 +192,7 @@ The valuer's side: what the bank asked a firm to value, sending the report, and 
 
 **Assignments (sample data, marked illustrative)**
 - Each has: reference (`AS-…`), property type and district, plot number, instruction date, due date.
-- `valuer06`: the plot of `test-matched-land.pdf` (PLOT-0505), not yet submitted, and one more open assignment.
+- `valuer06`: the plot of `Al-Wakra-land-valuation.pdf` (PLOT-0505), not yet submitted, and one more open assignment.
 - `valuer03`: the property of R3, already submitted, and one open assignment that is past its due date and marked "Overdue".
 - No one creates or changes these. The Head adds assignments with T44.
 
@@ -341,7 +341,7 @@ In build order. Each is done when its check passes in the browser at 1440×900.
 - [x] **T25 Clear the upload list** when the user leaves the page. *Check:* finished and refused files are gone on return; a running file goes on and still becomes a report.
 - [x] **T26 Reading fixes:** phrases over a line break, and the message for a PDF without text. *Check:* "intended user" over two lines gives no CK-01 finding, and the findings of all other test PDFs stay the same.
 - [x] **T27 New version of a report.** *Check:* a corrected PDF of R10 becomes version 2 of R10, version 1 still opens with its own findings, counts use version 2, and a PDF for another plot is refused.
-- [x] **T28 Test PDF and walkthrough:** a corrected version of `test-matched-land.pdf`, without the RC-01 error. *Check:* RC-01 is in version 1 and not in version 2.
+- [x] **T28 Test PDF and walkthrough:** a corrected version of `Al-Wakra-land-valuation.pdf`, without the RC-01 error. *Check:* RC-01 is in version 1 and not in version 2.
 
 ### Stage 7: Report title and a clean Upload page
 - [x] **T29 Report title** when uploading. *Check:* a typed title is shown in the inbox, on the report and in the PDF, an empty one gives the automatic title, and version 2 keeps the title.
@@ -361,18 +361,18 @@ In build order. Each is done when its check passes in the browser at 1440×900.
 - [x] **T39 Loan and borrower panel.** *Check:* R1 to R8 show their loan with the same outstanding amount and loan-to-value as the Portfolio; an uploaded PDF without a match shows the "No loan found" message; opening the panel appears in the audit log.
 
 ### Stage 10: Valuer flow
-- [x] **T40 Valuer flow.** *Check:* `valuer06` submits `test-matched-land.pdf`, `reviewer1` returns it with a reason, `valuer06` sees the reason and uploads `test-matched-land-corrected.pdf` as version 2, and after the Head's approval the assignment reads "Approved". A PDF for another plot or firm is refused, and `/valuers` leads back to My assignments.
-- [x] **T41 Upload without an assignment.** *Check:* `valuer06` sends `test-matched-land.pdf` from My assignments, it appears in the second table and in the reviewer's inbox, and AS-101 stays "Assigned"; after a return the corrected PDF becomes version 2. `valuer03` sending the same file is refused.
-- [x] **T42 Valuer report details.** *Check:* after `valuer06` sends `test-matched-land.pdf`, the stages disappear when it is Ready, and clicking its row shows the values and pages with no finding; `valuer03` opening that address is led back.
+- [x] **T40 Valuer flow.** *Check:* `valuer06` submits `Al-Wakra-land-valuation.pdf`, `reviewer1` returns it with a reason, `valuer06` sees the reason and uploads `Al-Wakra-land-valuation-corrected.pdf` as version 2, and after the Head's approval the assignment reads "Approved". A PDF for another plot or firm is refused, and `/valuers` leads back to My assignments.
+- [x] **T41 Upload without an assignment.** *Check:* `valuer06` sends `Al-Wakra-land-valuation.pdf` from My assignments, it appears in the second table and in the reviewer's inbox, and AS-101 stays "Assigned"; after a return the corrected PDF becomes version 2. `valuer03` sending the same file is refused.
+- [x] **T42 Valuer report details.** *Check:* after `valuer06` sends `Al-Wakra-land-valuation.pdf`, the stages disappear when it is Ready, and clicking its row shows the values and pages with no finding; `valuer03` opening that address is led back.
 - [x] **T43 A tab for uploads without an assignment.** *Check:* `valuer06` uploads and opens a report under "Without assignment", My assignments has no upload area, and `reviewer1` opening `/sent` is led back.
 
 ### Stage 11: Request revaluation
-- [x] **T44 Request revaluation.** *Check:* `head1` requests LN-1030 from V06, `valuer06` sees it and sends `test-umm-salal-land.pdf`, the row shows "Report received", and after approval the property leaves the list.
+- [x] **T44 Request revaluation.** *Check:* `head1` requests LN-1030 from V06, `valuer06` sees it and sends `Umm-Salal-land-valuation-Qimran.pdf`, the row shows "Report received", and after approval the property leaves the list.
 
 ### Stage 12: Valuer feedback
 - [x] **T45 Status and own report on the Assignment screen.** *Check:* AS-104 shows "Overdue since 24 Nov 2026", and AS-103 shows its steps and the pages of R3.
-- [x] **T46 What to correct.** *Check:* after `reviewer1` accepts the findings of `test-matched-land.pdf` for AS-101 and returns it, `valuer06` sees RC-01 in full, three points to explain without the bank's figures, and no GV-03. Each quote opens at its page, and the list is gone after the corrected PDF is sent.
-- [x] **T47 Add a valuer.** *Check:* `head1` adds a valuer of V09 with `test-valuer-licence.pdf`, `valuer09` signs in and lands on My profile, and after a request for LN-1030 sends `test-umm-salal-land-v09.pdf`. V11 cannot be chosen, and `auditor1` opening `/valuers/add` is led back.
+- [x] **T46 What to correct.** *Check:* after `reviewer1` accepts the findings of `Al-Wakra-land-valuation.pdf` for AS-101 and returns it, `valuer06` sees RC-01 in full, three points to explain without the bank's figures, and no GV-03. Each quote opens at its page, and the list is gone after the corrected PDF is sent.
+- [x] **T47 Add a valuer.** *Check:* `head1` adds a valuer of V09 with `Lawzan-valuation-licence.pdf`, `valuer09` signs in and lands on My profile, and after a request for LN-1030 sends `Umm-Salal-land-valuation-Lawzan.pdf`. V11 cannot be chosen, and `auditor1` opening `/valuers/add` is led back.
 
 **Dependencies:** T1 → T2 → T3, then the rest. T6 comes before T7. T14 needs T6 to T12. T4, T5, T8 to T13 do not depend on each other.
 

@@ -1,4 +1,5 @@
 // Sample data for the mockup, copied from the Version 2 canvas. All figures are illustrative.
+import { firmName } from "./names.ts";
 // Added for the mockup: the values and dates of R2, R5, R7 and R8, the index change of R2, and the quote of each finding.
 import type { Field } from "./fields.ts";
 
@@ -35,7 +36,7 @@ export const REPORTS: Report[] = [
   { id: 'R1', prop: 'Villa, Al Waab', v: 'V05', m: 'Market / comparison', t: 10, value: 'QAR 7,650,000.00', date: '10 Nov 2026', f: [
     F('red', 'RC-01', 'Stated value differs from rate × area', 'The adopted rate times the plot area does not give the stated value. The tolerance is 0.5%.', { q: 'value', figs: [['7,650,000.00', 'Stated, QAR'], ['7,200,000.00', 'Recalculated, QAR'], ['+6.25%', 'Difference']], src: [['Stated value', 'QAR 7,650,000', 'value'], ['Adopted rate', 'QAR 8,000 per sqm', 'rate'], ['Plot area', '900.00 sqm', 'area']] }),
     F('red', 'CK-24', 'Value in words differs from figures', 'The value written in words is lower than the value in figures.', { q: 'words', figs: [['7,200,000', 'In words, QAR'], ['7,650,000', 'In figures, QAR']], src: [['Value in words', '7,200,000', 'words'], ['Value in figures', '7,650,000', 'value']] }),
-    F('amber', 'GV-01', 'Third consecutive valuation by the same firm', 'Valuer V05 also valued this property on 14 May 2025 and 20 Mar 2024.', { q: 'firm', figs: [['3', 'In a row'], ['3', 'Limit']], src: [['Valuer named in report', 'Valuer V05', 'firm']], note: 'Limit: Placeholder — to be set by bank policy.' })] },
+    F('amber', 'GV-01', 'Third consecutive valuation by the same firm', `${firmName('V05')} also valued this property on 14 May 2025 and 20 Mar 2024.`, { q: 'firm', figs: [['3', 'In a row'], ['3', 'Limit']], src: [['Valuer named in report', firmName('V05'), 'firm']], note: 'Limit: Placeholder — to be set by bank policy.' })] },
   { id: 'R2', prop: 'Apartment, Lusail', v: 'V02', m: 'Market / comparison', t: 14, value: 'QAR 1,800,000.00', date: '3 Nov 2026', f: [
     F('red', 'CK-06', 'Inspection too long before valuation date', 'The inspection took place 8 months before the valuation date. The limit is 90 days.', { q: 'inspection', src: [['Inspection', '2 Mar 2026', 'inspection'], ['Valuation date', '3 Nov 2026', 'vdate']] }),
     F('red', 'CK-19', 'Comparables are too old', '2 of 3 comparables are more than 18 months old.', { q: 'comps' }),
@@ -52,7 +53,7 @@ export const REPORTS: Report[] = [
     F('red', 'CK-22', 'Special assumption not disclosed', 'The value relies on “assumed fully let”, but this is not listed as a special assumption.', { q: 'assumed', src: [['Calculation', 'assumed fully let', 'assumed'], ['Special assumptions', 'none listed', 'special']] }),
     F('info', 'BM-NA', 'Benchmark not applicable', NA, { sys: 1 })] },
   { id: 'R5', prop: 'Vacant land, Al Wakra', v: 'V11', m: 'Market / comparison', t: 26, value: 'QAR 35,000,000.00', date: '12 Nov 2026', f: [
-    F('red', 'CK-10', 'Firm not on the panel at report date', 'The firm’s panel status had expired by the report date.', { q: 'firm', feed: 'panel register', src: [['Valuer named in report', 'Valuer V11', 'firm'], ['Report date', '15 Nov 2026', 'rdate']] }),
+    F('red', 'CK-10', 'Firm not on the panel at report date', 'The firm’s panel status had expired by the report date.', { q: 'firm', feed: 'panel register', src: [['Valuer named in report', firmName('V11'), 'firm'], ['Report date', '15 Nov 2026', 'rdate']] }),
     F('red', 'CK-12', 'Independence statement missing', 'The report contains no independence or conflict statement.', { sys: 1 }),
     F('amber', 'BM-02', 'One comparable could not be verified', 'Its quoted reference does not appear in any bulletin.', { q: 'comp3' }),
     F('amber', 'GV-03', 'Second valuation needed', 'Exposure is above the threshold and there is no second valuation in the last 12 months.', { sys: 1, figs: [['24,500,000.00', 'Exposure, QAR'], ['20,000,000.00', 'Threshold, QAR']], note: 'Threshold: Placeholder — to be set by bank policy.' })] },
@@ -78,7 +79,7 @@ export const SHORT: Record<string, string> = { 'R1RC-01': 'Value off by 6.25%', 
 // group, field, value, quote id, page, quote, state (v verified, u unverified, n not found)
 export const DATA: [string, string, string, QuoteId | "", number, string, "v" | "u" | "n"][] = [['Property', 'District', 'Al Waab', 'district', 6, 'situated in Al Waab', 'v'], ['Property', 'Property type', 'Villa (residence)', 'ptype', 6, 'a detached villa', 'v'], ['Property', 'Plot no.', 'PLOT-0101', 'plot', 7, 'Plot No. PLOT-0101', 'v'], ['Property', 'Plot area', '900.00 sqm (plot)', 'area', 9, 'plot area of 900 sq m', 'v'], ['Property', 'Tenure', 'Freehold', 'tenure', 8, 'held freehold', 'v'], ['Property', 'Permitted use', 'Residential', '', 8, 'residential use only', 'u'], ['Property', 'Reinstatement value', 'Not found', '', 0, '', 'n'],
   ['Valuation', 'Market value', 'QAR 7,650,000.00', 'value', 16, 'the Market Value is QAR 7,650,000', 'v'], ['Valuation', 'Value in words', '7,200,000', 'words', 18, 'Seven million two hundred thousand Qatari Riyals', 'v'], ['Valuation', 'Adopted rate', 'QAR 8,000.00 per sqm', 'rate', 15, 'we have adopted a rate of QAR 8,000 per sq m', 'v'],
-  ['Dates', 'Valuation date', '10 Nov 2026', 'vdate', 1, '10 Nov 2026', 'v'], ['Valuer', 'Firm', 'Valuer V05', 'firm', 2, 'prepared by Valuer V05', 'v']];
+  ['Dates', 'Valuation date', '10 Nov 2026', 'vdate', 1, '10 Nov 2026', 'v'], ['Valuer', 'Firm', firmName('V05'), 'firm', 2, `prepared by ${firmName('V05')}`, 'v']];
 
 export const FLOW: Record<string, Flow> = { 'R1RC-01': [['', 'Plot area', '900.00', 'sqm', 'area'], ['×', 'Adopted rate', '8,000.00', 'QAR per sqm', 'rate'], ['=', 'Recalculated', '7,200,000.00', 'QAR']], 'R4RC-05': [['', 'NOI', '1,000,000.00', 'QAR', 'noi'], ['÷', 'Yield', '8.00%', 'per annum', 'yield'], ['=', 'Recalculated', '12,500,000.00', 'QAR']] };
 
@@ -118,6 +119,6 @@ export const VALS: string[][] = [['PROP-0388', 'Apartment, The Pearl', '14 Oct 2
 export const AUD: string[][] = [['4,218', '10:04:51', 'auditor1', 'Access', 'Viewed report', 'Report R4'], ['4,217', '10:03:12', 'auditor1', 'Security', 'Signed in', 'Session'], ['4,216', '09:58:40', 'head1', 'Access', 'Exported scorecard CSV', 'Valuer scorecard'], ['4,215', '09:55:02', 'head1', 'Access', 'Viewed scorecard', 'Valuer scorecard'], ['4,214', '09:54:30', 'head1', 'Security', 'Signed in', 'Session'], ['4,213', '09:31:18', 'reviewer1', 'Access', 'Viewed page 16', 'Report R4'], ['4,212', '09:24:44', 'system', 'Change', 'Report ready', 'Report R4'], ['4,211', '09:22:07', 'reviewer1', 'Change', 'Uploaded report', 'Report R4'], ['4,210', '09:09:21', 'reviewer1', 'Security', 'Signed in', 'Session']];
 
 export const report = (id: string): Report | undefined => REPORTS.find((r) => r.id === id);
-export const firmName = (v: string): string => (/^V\d{2}$/.test(v) ? `Valuer ${v}` : v);
+export { firmName };
 export const count = (r: Report, s: Severity): number => r.f.filter((x) => x.sev === s).length;
 export const fmt = (n: number): string => n.toLocaleString("en-US");

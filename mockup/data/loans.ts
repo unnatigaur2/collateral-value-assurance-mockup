@@ -6,6 +6,7 @@ import type { Decisions } from "./decisions.ts";
 import { docOf } from "./docs.ts";
 import { isExpired } from "./firms.ts";
 import { DUAL_THRESHOLD, EXPOSURE, HISTORY } from "./insight.ts";
+import { firmName } from "./names.ts";
 
 export const TODAY = "1 Dec 2026"; // the fixed day of the demo
 export const LIMIT = 80;
@@ -81,7 +82,7 @@ export function reasonsOf(l: Loan): { reason: Reason; text: string }[] {
   if (isOld(l.valued)) out.push({ reason: "old", text: `Valued ${l.valued}, ${monthsOld(l.valued)} months ago` });
   if (isOver(n)) out.push({ reason: "limit", text: `Loan-to-value ${pct(n)} is over the ${LIMIT}% limit` });
   else if (isNear(n)) out.push({ reason: "limit", text: `Loan-to-value ${pct(n)} is within ${NEAR} points of the ${LIMIT}% limit` });
-  if (isExpired(l.firm)) out.push({ reason: "panel", text: `Valuer ${l.firm}’s panel status has expired` });
+  if (isExpired(l.firm)) out.push({ reason: "panel", text: `${firmName(l.firm)}’s panel status has expired` });
   if (l.owed > DUAL_THRESHOLD && !l.second) out.push({ reason: "second", text: `Loan is above QAR ${DUAL_THRESHOLD / 1e6} million with no second valuation` });
   return out;
 }

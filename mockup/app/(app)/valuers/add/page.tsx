@@ -7,6 +7,7 @@ import { useSession } from "../../../../components/session.tsx";
 import { Badge } from "../../../../components/ui.tsx";
 import { ValuerDocs } from "../../../../components/valuer-docs.tsx";
 import { DOCS_ASKED, FIRMS, addValuer, docId, docProblem, hasAccess, missing, profileOf, userOf, usersOf, type DocKind, type ValuerDoc } from "../../../../data/valuers.ts";
+import { firmName, loginOf } from "../../../../data/names.ts";
 
 type Chosen = ValuerDoc & { bytes: Uint8Array };
 
@@ -46,8 +47,8 @@ export default function AddValuer(): React.JSX.Element | null {
       </header>
       {done && (
         <section className="pn co" style={{ flex: "none", gap: 10 }} role="status" aria-label="Invitation sent">
-          <div className="ro"><Badge kind="ok" icon="✓">Invitation sent</Badge><strong>{done.name}, Valuer {done.firm}</strong></div>
-          <p>The valuer signs in with the username <strong>{done.user}</strong>. The invitation is simulated: no email was sent, and any password works in this prototype.</p>
+          <div className="ro"><Badge kind="ok" icon="✓">Invitation sent</Badge><strong>{done.name}, {firmName(done.firm)}</strong></div>
+          <p>The valuer signs in with the username <strong>{loginOf(done.user, activity.valuers)}</strong>. The invitation is simulated: no email was sent, and any password works in this prototype.</p>
           <div className="ro"><button type="button" className="btn" onClick={() => { router.push("/revaluation"); }}>Go to the Revaluation list</button><button type="button" className="btn" onClick={() => { setSent(""); }}>Add another valuer</button></div>
         </section>
       )}
@@ -58,7 +59,7 @@ export default function AddValuer(): React.JSX.Element | null {
             <div className="co" style={{ gap: 4 }}><label htmlFor="av-firm" className="b s">Valuer firm</label>
               <select id="av-firm" className="fld" value={firm} onChange={(e) => { setFirm(e.target.value); setChecked(false); }}>
                 <option value="">Choose a firm from the panel</option>
-                {FIRMS.map((f) => { const has = hasAccess(activity, f.code); return <option key={f.code} value={f.code} disabled={f.expired || has}>Valuer {f.code}{f.expired ? " – Panel status expired" : has ? " – Has access" : ""}</option>; })}
+                {FIRMS.map((f) => { const has = hasAccess(activity, f.code); return <option key={f.code} value={f.code} disabled={f.expired || has}>{firmName(f.code)}{f.expired ? " – Panel status expired" : has ? " – Has access" : ""}</option>; })}
               </select>
             </div>
             {row && (
@@ -98,13 +99,13 @@ export default function AddValuer(): React.JSX.Element | null {
           <thead><tr>{["Firm", "Valuer", "Username", "Status", "Documents"].map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
           <tbody>
             {usersOf(activity).map((user) => profileOf(activity, user)).map((v) => v && (
-              <tr key={v.user}><th scope="row">Valuer {v.firm}</th><td>{v.name}<br /><span className="mu s">{v.email}</span></td><td>{v.user}</td><td>{v.joined ? <Badge kind="ok" icon="✓">Active</Badge> : <Badge kind="info" icon="●">Invited</Badge>}</td>
-                <td>{v.docs.length ? <button type="button" className="btn" aria-expanded={open === v.user} aria-label={`Documents of Valuer ${v.firm}`} onClick={() => { setOpen(open === v.user ? "" : v.user); }}>{open === v.user ? "Close" : `Show ${v.docs.length}`}</button> : <span className="mu">Sample account</span>}</td></tr>
+              <tr key={v.user}><th scope="row">{firmName(v.firm)}</th><td>{v.name}<br /><span className="mu s">{v.email}</span></td><td>{loginOf(v.user, activity.valuers)}</td><td>{v.joined ? <Badge kind="ok" icon="✓">Active</Badge> : <Badge kind="info" icon="●">Invited</Badge>}</td>
+                <td>{v.docs.length ? <button type="button" className="btn" aria-expanded={open === v.user} aria-label={`Documents of ${firmName(v.firm)}`} onClick={() => { setOpen(open === v.user ? "" : v.user); }}>{open === v.user ? "Close" : `Show ${v.docs.length}`}</button> : <span className="mu">None on file</span>}</td></tr>
             ))}
           </tbody>
         </table>
       </section>
-      {usersOf(activity).filter((user) => user === open).map((user) => profileOf(activity, user)).map((v) => v && <section key={v.user} className="pn" style={{ flex: "none" }} aria-label={`Documents of Valuer ${v.firm}`}><h2 style={{ paddingBottom: 8 }}>Documents of Valuer {v.firm}</h2><ValuerDocs v={v} /></section>)}
+      {usersOf(activity).filter((user) => user === open).map((user) => profileOf(activity, user)).map((v) => v && <section key={v.user} className="pn" style={{ flex: "none" }} aria-label={`Documents of ${firmName(v.firm)}`}><h2 style={{ paddingBottom: 8 }}>Documents of {firmName(v.firm)}</h2><ValuerDocs v={v} /></section>)}
     </main>
   );
 }

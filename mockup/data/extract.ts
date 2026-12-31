@@ -2,6 +2,7 @@
 import type { Facts, Quote } from "./docs.ts";
 import { boxesOf, type PageText } from "./read.ts";
 import { DATE, NUMBER, NUMBER_WORD, SQFT, dateOf, numberFromWords, numberOf } from "./words.ts";
+import { FIRM_NAMES, firmCode } from "./names.ts";
 
 export type Method = "comparison" | "income" | "dcf" | "residual" | "profits" | "drc" | "other";
 export interface FoundComp { ref?: string; date?: string; area?: number; rate?: number; change?: number; adjusted?: number; quote: string }
@@ -28,7 +29,7 @@ const LOOK: Record<string, string[]> = {
   idate: [`instructed by [\\w ]{2,40} on (?<v>${DATE})`, `(?:instruction date|date of instructions?|instructed on|instructions? (?:dated|received(?: on)?))${IS}(?<v>${DATE})`],
   inspection: [`inspected (?:by us )?on (?<v>${DATE})`, `(?:inspection date|date of (?:the )?inspection)${IS}(?<v>${DATE})`, `inspection [\\w ]{0,40}\\bon (?<v>${DATE})`],
   itype: ["internally and externally|internal and external|external(?:ly)? only|full inspection|drive-by|desktop"],
-  firm: ["prepared by\\s+(?<v>Valuer V\\d{2})\\b", "(?:valuer firm|valuation firm|valuation company|prepared by|firm)\\s*[:\\t]\\s*(?<v>[^\\n\\t.:]{3,50})", "prepared by\\s+(?<v>(?-i:[A-Z])[^\\n\\t.:]{2,50})"],
+  firm: [`prepared by\\s+(?<v>${Object.values(FIRM_NAMES).join("|")}|Valuer V\\d{2})\\b`, "(?:valuer firm|valuation firm|valuation company|prepared by|firm)\\s*[:\\t]\\s*(?<v>[^\\n\\t.:]{3,50})", "prepared by\\s+(?<v>(?-i:[A-Z])[^\\n\\t.:]{2,50})"],
   client: ["client\\s*[:\\t]\\s*[^\\n\\t]*bank[^\\n\\t]*", "instructed by [^\\n.]{0,40}bank", "bank is our client"],
   user: ["intended users?[^.\\n]*"],
   purpose: ["secured lending", "(?:loan|mortgage|lending|collateral) (?:security )?purposes?", "security for (?:a|the) (?:loan|mortgage|facility)", "purpose(?: of (?:the |this )?valuation)?(?:\\s*[:\\t]\\s*| is )[^.\\n]{3,80}"],
@@ -161,7 +162,7 @@ export function extract(pages: PageText[]): Extract {
   take("rdate", date, (v) => { facts.reported = v; });
   take("idate", date, (v) => { facts.instructed = v; });
   take("inspection", date, (v) => { facts.inspected = v; });
-  take("firm", (h) => h.v.replace(/^Valuer (?=V\d{2}$)/, "").trim(), (v) => { facts.firm = v; });
+  take("firm", (h) => firmCode(h.v), (v) => { facts.firm = v; });
   take("ptype", (h) => typeOf(h.v), (v) => { facts.type = v; });
   take("district", (h) => flat(h.v), (v) => { facts.district = v; });
   take("plot", (h) => h.v, (v) => { facts.plot = v; });

@@ -38,7 +38,7 @@ export function Variance({ r }: { r: Report }): React.JSX.Element {
           <strong style={st(`position: absolute; color: var(--red); left: ${me.x}%; margin-left: 26px; top: ${(upper + lower) * 1.18 - 11}px`)}>{tip}</strong>
           {pts.map((p, i) => [
             <span key={`${p.date}-v`} className="lab" aria-hidden="true" style={{ left: `${p.x}%`, top: p.y * 2.36 + (below(p, i) ? 14 : -58), transform: close(p) ? "translateX(-85%)" : undefined }}><strong style={{ fontSize: 14 }}>{fmt(p.value)}</strong><br /><span className="mu">{firmName(p.firm)}</span></span>,
-            <button key={p.date} type="button" className={`dot${i === last ? " dia" : ""}${at === i ? " on" : ""}`} style={{ left: `${p.x}%`, top: p.y * 2.36 }} aria-label={`${p.label}, ${p.date}, QAR ${fmt(p.value)}, Valuer ${p.firm}`} aria-pressed={at === i} onClick={() => { if (i !== last) setAt(i); }}><i /></button>,
+            <button key={p.date} type="button" className={`dot${i === last ? " dia" : ""}${at === i ? " on" : ""}`} style={{ left: `${p.x}%`, top: p.y * 2.36 }} aria-label={`${p.label}, ${p.date}, QAR ${fmt(p.value)}, ${firmName(p.firm)}`} aria-pressed={at === i} onClick={() => { if (i !== last) setAt(i); }}><i /></button>,
             <span key={`${p.date}-d`} className="lab" aria-hidden="true" style={{ left: `${p.x}%`, top: 246, transform: close(p) ? "translateX(-88%)" : second && i === last ? "translateX(-42%)" : undefined }}><strong>{p.label}</strong><br /><span className="mu">{p.date}</span></span>,
           ])}
         </div>

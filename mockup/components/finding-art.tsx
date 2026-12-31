@@ -6,6 +6,7 @@ import { docOf, quoteOf } from "../data/docs.ts";
 import { BENCH, subjectRate } from "../data/insight.ts";
 import { gapOf } from "./gap.ts";
 import { st } from "./st.ts";
+import { firmName } from "../data/names.ts";
 
 export const hasFlow = (r: Report, f: Finding): boolean => !!f.flow || r.id + f.rule in FLOW;
 
@@ -59,12 +60,12 @@ function Timeline(): React.JSX.Element {
           const pick = (): void => { setAt(i); };
           return [
             <span key={`${p.date}-v`} className="lab b" style={{ left: `${p.x}%`, top: p.y * 1.4 - 34 }} aria-hidden="true">{fmt(p.value)}</span>,
-            <button key={p.date} type="button" className={at === i ? "dot on" : "dot"} style={{ left: `${p.x}%`, top: p.y * 1.4 }} aria-label={`${p.date}, Valuer V05, QAR ${fmt(p.value)}`} aria-pressed={at === i} onMouseEnter={pick} onFocus={pick} onClick={pick}><i /></button>,
+            <button key={p.date} type="button" className={at === i ? "dot on" : "dot"} style={{ left: `${p.x}%`, top: p.y * 1.4 }} aria-label={`${p.date}, ${firmName("V05")}, QAR ${fmt(p.value)}`} aria-pressed={at === i} onMouseEnter={pick} onFocus={pick} onClick={pick}><i /></button>,
             <span key={`${p.date}-d`} className="lab mu" style={{ left: `${p.x}%`, top: 148 }} aria-hidden="true">{p.date}</span>,
           ];
         })}
       </div>
-      {cur && <p className="rd"><strong>QAR {fmt(cur[2])}</strong><span>{cur[0]}, Valuer V05</span><span className="mu">{cur[3]}</span></p>}
+      {cur && <p className="rd"><strong>QAR {fmt(cur[2])}</strong><span>{cur[0]}, {firmName("V05")}</span><span className="mu">{cur[3]}</span></p>}
     </>
   );
 }

@@ -16,7 +16,7 @@ from decimal import Decimal
 from pathlib import Path
 from xml.etree import ElementTree
 
-from facts import REPORTS
+from facts import FIRMS, REPORTS, SIGNERS, registration
 from PIL import Image
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
@@ -104,12 +104,12 @@ def adjusted(comp):
 
 def build(rid, f):
     """The pages of one report."""
-    firm, noun, district = f"Valuer {f['firm']}", f["noun"], f["district"]
+    firm, noun, district = FIRMS[f['firm']], f["noun"], f["district"]
     title_type = f["type"].split(" (")[0]
     income = f["kind"] != "comparison"
     approach, method = ("Income", {"income": "investment capitalisation", "dcf": "DCF"}[f["kind"]]) if income else ("Market", "comparison")
     area_name = "floor area" if f["basis"] == "unit" else "plot area"
-    ref = f"{f['firm']}-2026-0{rid[1]}01"
+    ref = f"VR-2026-0{rid[1]}01"
     pages = []
 
     def page(title):
@@ -186,8 +186,8 @@ def build(rid, f):
         if "involvement" in f:
             p.sub("Previous involvement").text(f["involvement"] + " The work was carried out for the Bank and does not affect our independence.")
         p.sub("Fee").text("Our fee is fixed and does not depend on the value reported.")
-    page("Valuer and signature").text(f"The valuation was carried out by the valuer named below, who has the skills and local knowledge needed for this work. The valuer's [[registration|registration number is REG-{f['firm']}-001]].").table(
-        [("Valuer", "Sample Valuer (fictional)"), ("Qualification", "Registered real estate valuer (fictional)"), ("Firm", firm), ("Report date", f["reported"])]).gap(26).text("Sample Valuer", SIGN).text(f"Signed for {firm} on {f['reported']}", NOTE)
+    page("Valuer and signature").text(f"The valuation was carried out by the valuer named below, who has the skills and local knowledge needed for this work. The valuer's [[registration|registration number is {registration(f['firm'])}]].").table(
+        [("Valuer", SIGNERS[f['firm']]), ("Qualification", "Registered real estate valuer"), ("Firm", firm), ("Report date", f["reported"])]).gap(26).text(SIGNERS[f['firm']], SIGN).text(f"Signed for {firm} on {f['reported']}", NOTE)
     page("Appendix A: Photographs").picture("Street view").picture("Main view of the property").picture("Rear of the property")
     if f["kind"] == "comparison":
         page("Appendix B: Plans").picture("Plan supplied by the Bank", 330)

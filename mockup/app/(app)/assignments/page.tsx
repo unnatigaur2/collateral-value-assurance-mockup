@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { StatusBadge } from "../../../components/assignment-status.tsx";
 import { useSession } from "../../../components/session.tsx";
 import { assignmentsOf, isOverdue, statusOf, firmOfUser } from "../../../data/assignments.ts";
+import { firmName } from "../../../data/names.ts";
 
 export default function Assignments(): React.JSX.Element {
   const router = useRouter();
@@ -11,7 +12,7 @@ export default function Assignments(): React.JSX.Element {
   const mine = assignmentsOf(user, activity.requests);
   return (
     <main className="main fade">
-      <header><h1 className="h1">My assignments</h1><p className="mu" style={{ fontSize: 14, marginTop: 8 }}>Properties the bank has asked Valuer {firmOfUser(user)} to value. Sample assignments.</p></header>
+      <header><h1 className="h1">My assignments</h1><p className="mu" style={{ fontSize: 14, marginTop: 8 }}>Properties the bank has asked {firmName(firmOfUser(user) ?? "")} to value.</p></header>
       <section className="pn" style={{ flex: "none", padding: "8px 6px", overflowX: "auto" }}>
         <table className="tb">
           <thead><tr>{["Assignment", "Property", "Plot", "Instructed", "Due", "Status"].map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>

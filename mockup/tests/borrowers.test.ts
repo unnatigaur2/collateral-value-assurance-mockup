@@ -19,5 +19,5 @@ test("T39 a group lists its other loans, not the loan itself", () => {
   ok(others.every((l) => l.ref !== r1.ref && detailsOf(l).group === "GRP-0742"));
 });
 test("T39 FR-6-12 the two listed groups come from the sample loans, and no other shared group is above 80%", () => {
-  same(concentration(LOANS).map(([id, text, share]) => [id, text, share]), [["GRP-0118", "6 properties, mainly Valuer V03", 92], ["GRP-0742", "4 properties, mainly Valuer V05", 83]]);
+  same(concentration(LOANS).map(([id, text, share]) => [id, text, share]), [["GRP-0118", "6 properties, mainly Marsoud Valuers", 92], ["GRP-0742", "4 properties, mainly Ghadeen Valuation", 83]]);
 });

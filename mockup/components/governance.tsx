@@ -55,7 +55,7 @@ function DualValuation({ r }: { r: Report }): React.JSX.Element {
   const exposure = EXPOSURE[r.id] ?? 0, over = exposure > DUAL_THRESHOLD;
   const second = historyOf(r.id).find((v) => v.label === "Second valuation");
   const text = !over ? "Exposure is below the threshold, so no second valuation is needed."
-    : second ? `Exposure is above the threshold. Valuer ${second.firm} made a second valuation on ${second.date}, within the last 12 months.`
+    : second ? `Exposure is above the threshold. ${firmName(second.firm)} made a second valuation on ${second.date}, within the last 12 months.`
     : "Exposure is above the threshold and there is no second valuation in the last 12 months.";
   const flagged = over && !second;
   return (
