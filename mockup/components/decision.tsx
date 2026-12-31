@@ -10,6 +10,7 @@ import { timeText } from "../data/proof.ts";
 import { LimitNote, LtvBadge } from "./loans.tsx";
 import { useSession } from "./session.tsx";
 import { Badge, SeverityBadge } from "./ui.tsx";
+import { personName } from "../data/names.ts";
 
 const LOOK: Record<Decision["status"], [kind: string, icon: string, text: string]> = {
   open: ["info", "●", "In review"], submitted: ["amber", "◆", "Waiting for approval"], approved: ["ok", "✓", "Approved"], returned: ["no", "–", "Returned to the valuer"],
@@ -83,7 +84,7 @@ function OutcomePanel({ r, d }: { r: Report; d: Decision }): React.JSX.Element {
   return (
     <section className="pn co" aria-label="Outcome">
       <div className="ro"><h2>2. Decide the value</h2><span className="end"><StatusBadge d={d} /></span></div>
-      {d.note && <p className="ph" style={{ color: "var(--in)" }}><strong>Sent back by {d.closedBy}:</strong> {d.note}</p>}
+      {d.note && <p className="ph" style={{ color: "var(--in)" }}><strong>Sent back by {personName(d.closedBy)}:</strong> {d.note}</p>}
       <div role="radiogroup" aria-label="Outcome" className="co" style={{ gap: 4 }}>
         {(Object.keys(OUTCOMES) as Outcome[]).map((o) => <label key={o} className="ro" style={{ minHeight: 40, flexWrap: "nowrap", cursor: "pointer" }}><input type="radio" name="outcome" checked={outcome === o} onChange={() => { setOutcome(o); }} style={{ width: 20, height: 20, accentColor: "var(--g1)" }} /><span>{OUTCOMES[o]}{o === "accept" && stated ? <span className="mu">, QAR {fmt(stated)}</span> : null}</span></label>)}
       </div>
@@ -109,8 +110,8 @@ function Result({ r, d }: { r: Report; d: Decision }): React.JSX.Element {
           {d.value !== undefined && <div className="kv"><span>Accepted value</span><strong>QAR {fmt(d.value)}</strong></div>}
           {d.reason && <div className="kv"><span>Reason</span><span style={{ textAlign: "right" }}>{d.reason}</span></div>}
           {loan && d.value !== undefined && d.before !== undefined && <div className="kv" style={{ alignItems: "center" }}><span>Loan-to-value, before and with this value</span><span className="ro" style={{ gap: 6, flexWrap: "nowrap" }}><LtvBadge n={ltv(loan.owed, d.before)} />→<LtvBadge n={ltv(loan.owed, d.value)} /></span></div>}
-          <div className="kv"><span>{d.status === "returned" ? "Returned by" : "Submitted by"}</span><strong>{d.by}, {timeText(d.at)}</strong></div>
-          {d.status === "approved" && d.closedAt && <div className="kv"><span>Approved by</span><strong>{d.closedBy}, {timeText(d.closedAt)}</strong></div>}
+          <div className="kv"><span>{d.status === "returned" ? "Returned by" : "Submitted by"}</span><strong>{personName(d.by)}, {timeText(d.at)}</strong></div>
+          {d.status === "approved" && d.closedAt && <div className="kv"><span>Approved by</span><strong>{personName(d.closedBy)}, {timeText(d.closedAt)}</strong></div>}
           {loan && <LimitNote />}
           {d.status !== "returned" && <button type="button" className="btn" onClick={() => { router.push(`/reports/${r.id}/memo`); }}>Open the credit memo</button>}
         </>
@@ -143,7 +144,7 @@ export function ApprovalQueue(): React.JSX.Element | null {
   return (
     <section className="dk co" style={{ flex: "none", padding: "18px 24px", gap: 10 }} aria-label="Waiting for approval">
       <h2>{waiting.length} review{waiting.length === 1 ? "" : "s"} waiting for approval</h2>
-      {waiting.map((r) => { const d = decisionOf(activity, r.id); return <div key={r.id} className="ro"><span style={{ flex: "1 1 300px" }}><strong>{r.id}, {titleOf(r)}</strong><span className="mu"> QAR {fmt(d.value ?? 0)}, submitted by {d.by}</span></span><button type="button" className="btn lime" onClick={() => { router.push(`/reports/${r.id}/decision`); }}>Open {r.id}</button></div>; })}
+      {waiting.map((r) => { const d = decisionOf(activity, r.id); return <div key={r.id} className="ro"><span style={{ flex: "1 1 300px" }}><strong>{r.id}, {titleOf(r)}</strong><span className="mu"> QAR {fmt(d.value ?? 0)}, submitted by {personName(d.by)}</span></span><button type="button" className="btn lime" onClick={() => { router.push(`/reports/${r.id}/decision`); }}>Open {r.id}</button></div>; })}
     </section>
   );
 }

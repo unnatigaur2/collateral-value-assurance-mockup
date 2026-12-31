@@ -3,6 +3,7 @@ import { withEntry, type Activity } from "./activity.ts";
 import { VALUERS } from "./assignments.ts";
 import { FIRM } from "./canvas.ts";
 import { isExpired } from "./firms.ts";
+import { firmName, loginOf, personName, registrationOf } from "./names.ts";
 
 export type DocKind = "licence" | "qualification" | "independence";
 export const DOCS_ASKED: { kind: DocKind; name: string; needed: boolean }[] = [
@@ -18,8 +19,8 @@ export interface AddedValuer extends NewValuer { user: string; /** Has signed in
 /** The panel register's rows. Registration numbers and dates are made up (illustrative). */
 export const FIRMS: { code: string; registration: string; until: string; expired: boolean }[] = FIRM.map(([code = ""]) => {
   const expired = isExpired(code);
-  return { code, registration: `REG-${code}-01`, until: expired ? "31 Oct 2026" : Number(code.slice(1)) % 2 ? "30 Jun 2027" : "31 Dec 2027", expired };
-}).sort((a, b) => a.code.localeCompare(b.code));
+  return { code, registration: registrationOf(code), until: expired ? "31 Oct 2026" : Number(code.slice(1)) % 2 ? "30 Jun 2027" : "31 Dec 2027", expired };
+}).sort((a, b) => firmName(a.code).localeCompare(firmName(b.code)));
 
 export const userOf = (firm: string): string => `valuer${firm.slice(1)}`;
 /** Where the browser keeps a document. */
@@ -31,7 +32,7 @@ const clean = (text: string): string => text.replace(/\s+/g, " ").trim().slice(0
 export const usersOf = (a: Activity): string[] => [...Object.keys(VALUERS), ...a.valuers.map((v) => v.user)];
 export function profileOf(a: Activity, user: string): AddedValuer | undefined {
   const firm = VALUERS[user];
-  return firm ? { user, firm, name: "Sample Valuer (fictional)", email: `${user}@example.com`, docs: [], joined: true } : a.valuers.find((v) => v.user === user);
+  return firm ? { user, firm, name: personName(user), email: `${loginOf(user)}@${firmName(firm).split(" ")[0]?.toLowerCase()}.example`, docs: [], joined: true } : a.valuers.find((v) => v.user === user);
 }
 export const hasAccess = (a: Activity, firm: string): boolean => usersOf(a).some((user) => profileOf(a, user)?.firm === firm);
 
@@ -59,7 +60,7 @@ export function missing(a: Activity, v: NewValuer, checked: boolean): string {
 export function addValuer(a: Activity, v: NewValuer, checked: boolean, who: string, isHead: boolean, at: number): Activity {
   if (!isHead || missing(a, v, checked)) return a;
   const added: AddedValuer = { ...v, name: clean(v.name), email: v.email.trim(), user: userOf(v.firm), joined: false };
-  return withEntry({ ...a, valuers: [...a.valuers, added] }, { at, who, category: "Change", what: "Invited valuer", entity: `Valuer ${v.firm}` });
+  return withEntry({ ...a, valuers: [...a.valuers, added] }, { at, who, category: "Change", what: "Invited valuer", entity: firmName(v.firm) });
 }
 export const joinValuer = (a: Activity, user: string): Activity =>
   a.valuers.some((v) => v.user === user && !v.joined) ? { ...a, valuers: a.valuers.map((v) => (v.user === user ? { ...v, joined: true } : v)) } : a;

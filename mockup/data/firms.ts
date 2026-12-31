@@ -2,6 +2,7 @@
 // those of the other 11 firms are made up from the firm's own figures in FIRM.
 import { FIRM, VALS } from "./canvas.ts";
 import { money, signed } from "./calc.ts";
+import { firmName } from "./names.ts";
 
 export const num = (t: string): number => (t === "—" ? -99 : parseFloat(t.replace("−", "-")));
 export const firmOf = (code: string, firms: string[][] = FIRM): string[] | undefined => firms.find((f) => f[0] === code);
@@ -41,7 +42,7 @@ export const COLUMNS = ["Firm", "Volume", "Share of value", "Mean deviation", "9
 
 /** The whole scorecard as a CSV file (FR-6-10). */
 export function scorecardCsv(firms: string[][]): string {
-  const rows = firms.map((f) => [`Valuer ${f[0]}`, ...f.slice(1).map((c, i) => (i === 1 ? `${c}%` : c)), isExpired(f[0] ?? "") ? "Expired" : "On panel"]);
+  const rows = firms.map((f) => [firmName(f[0] ?? ""), ...f.slice(1).map((c, i) => (i === 1 ? `${c}%` : c)), isExpired(f[0] ?? "") ? "Expired" : "On panel"]);
   const cell = (t: string): string => `"${t.replaceAll("−", "-").replace("—", "").replaceAll('"', '""')}"`;
   return `${[COLUMNS, ...rows].map((r) => r.map(cell).join(",")).join("\r\n")}\r\n`;
 }

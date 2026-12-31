@@ -5,6 +5,7 @@ import { Figure, LimitNote, LoanFeed, LtvBadge } from "../../../components/loans
 import { useSession } from "../../../components/session.tsx";
 import { fmt } from "../../../data/canvas.ts";
 import { LIMIT, SHOCK_NAME, excess, isOver, loansNow, millions, stress, sum } from "../../../data/loans.ts";
+import { firmName } from "../../../data/names.ts";
 
 const SPAN: [number, number] = [40, 100]; // the scale of the chart, %
 const x = (n: number): number => ((n - SPAN[0]) / (SPAN[1] - SPAN[0])) * 100;
@@ -26,7 +27,7 @@ export default function StressTest(): React.JSX.Element {
       <section className="dk ro" style={{ padding: "22px 26px", gap: 20 }}>
         <div style={{ flex: "1 1 340px" }} aria-live="polite">
           <p style={{ fontSize: 18, lineHeight: 1.1, letterSpacing: "-.035em", fontWeight: 700 }}>{on ? `${newly.length} more loans go over the limit` : SHOCK_NAME}</p>
-          <p className="mu" style={{ marginTop: 6 }}>{on ? `${SHOCK_NAME}.${firm ? ` ${firm[1]} of the ${newly.length} properties were last valued by Valuer ${firm[0]}.` : ""}` : `${hit.length} of the ${all.length} sample loans are on these apartments. All other values stay the same.`}</p>
+          <p className="mu" style={{ marginTop: 6 }}>{on ? `${SHOCK_NAME}.${firm ? ` ${firm[1]} of the ${newly.length} properties were last valued by ${firmName(firm[0])}.` : ""}` : `${hit.length} of the ${all.length} sample loans are on these apartments. All other values stay the same.`}</p>
         </div>
         {!on && <button type="button" className="btn lime" onClick={() => { setOn(true); record("Change", "Ran stress test", "Portfolio"); }}>Run stress test</button>}
       </section>
@@ -44,7 +45,7 @@ export default function StressTest(): React.JSX.Element {
             <tbody>
               {hit.map((s) => (
                 <tr key={s.loan.ref} className={on && s.newly ? "on" : ""}>
-                  <th scope="row" style={{ whiteSpace: "nowrap" }}>{s.loan.ref}</th><td>{s.loan.type}, {s.loan.district}{s.loan.report && s.loan.report !== "R1" ? ` (report ${s.loan.report})` : ""}</td><td>{s.loan.firm}</td><td className="n">{fmt(s.loan.owed)}</td><td className="n">{fmt(Math.round(on ? s.value : s.loan.value))}</td>
+                  <th scope="row" style={{ whiteSpace: "nowrap" }}>{s.loan.ref}</th><td>{s.loan.type}, {s.loan.district}{s.loan.report && s.loan.report !== "R1" ? ` (report ${s.loan.report})` : ""}</td><td>{firmName(s.loan.firm)}</td><td className="n">{fmt(s.loan.owed)}</td><td className="n">{fmt(Math.round(on ? s.value : s.loan.value))}</td>
                   <td><LtvBadge n={s.before} /></td>
                   <td><div className={on && isOver(s.after) ? "mt o" : "mt"} aria-hidden="true"><i style={{ width: `${Math.min(100, x(on ? s.after : s.before))}%`, transition: "width 420ms ease" }} /><u style={{ left: `${x(LIMIT)}%` }} /></div></td>
                   <td>{on ? <LtvBadge n={s.after} /> : <span className="mu">—</span>}</td>

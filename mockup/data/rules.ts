@@ -105,7 +105,7 @@ export function check({ id, file, x, title, loan }: Upload): Checked {
   const known = FIRM.some((row) => row[0] === f.firm);
   if (have("CK-10", [["valuer firm", f.firm], ["report date", reported]]) && f.firm && reported) {
     if (!known) skip("CK-10", "Not checked — the firm is not in the simulated panel register");
-    else if (isExpired(f.firm)) bad("red", "CK-10", "Firm not on the panel at report date", "The firm’s panel status had expired by the report date.", { q: "firm", feed: "panel register", src: [["Valuer named in report", `Valuer ${f.firm}`, "firm"], ["Report date", reported, "rdate"]] });
+    else if (isExpired(f.firm)) bad("red", "CK-10", "Firm not on the panel at report date", "The firm’s panel status had expired by the report date.", { q: "firm", feed: "panel register", src: [["Valuer named in report", firmName(f.firm), "firm"], ["Report date", reported, "rdate"]] });
     else pass("CK-10");
   }
   skip("CK-11", "Not checked — the simulated panel register holds firms, not single valuers");

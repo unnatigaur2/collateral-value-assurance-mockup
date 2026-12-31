@@ -164,7 +164,7 @@ test("FR-6-10 CSV holds the header and all 12 firms, 13 columns each", () => {
   const lines = scorecardCsv(FIRM).trim().split("\r\n");
   equal(lines.length, 13);
   for (const l of lines) equal(l.split('","').length, 13, l);
-  ok(lines.some((l) => l.startsWith('"Valuer V11"') && l.endsWith('"Expired"')));
+  ok(lines.some((l) => l.startsWith('"Sufrani Appraisal"') && l.endsWith('"Expired"')));
 });
 test("FR-6-12 listed borrower groups are above the 80% limit", () => { const groups = concentration(LOANS); ok(groups.length >= 2 && groups.every((g) => g[2] > 80)); });
 test("§2.1, §17 no banned wording, no missing content in the site or the reports", () => {

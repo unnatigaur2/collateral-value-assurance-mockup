@@ -7,6 +7,7 @@ import { useSession } from "../../../components/session.tsx";
 import { UploadButton } from "../../../components/upload-dialog.tsx";
 import { noOf, reportIn, versionOf } from "../../../data/activity.ts";
 import { firmOfUser, sentDirectly, statusOfReport } from "../../../data/assignments.ts";
+import { firmName } from "../../../data/names.ts";
 
 /** T43: the reports a valuer sends without an assignment. */
 export default function SentWithoutAssignment(): React.JSX.Element {
@@ -19,7 +20,7 @@ export default function SentWithoutAssignment(): React.JSX.Element {
     <main className="main fade">
       <header className="ro" style={{ alignItems: "flex-end" }}>
         <div><h1 className="h1">Without an assignment</h1><p className="mu" style={{ marginTop: 8 }}>Reports you sent that the bank did not ask for in an assignment.</p></div>
-        <UploadButton style={{ marginLeft: "auto" }} label="Upload a report" about={`The PDF must name Valuer ${firm} as the valuer.`} busy={busy} onSend={(file) => { uploadFiles([{ file, title: "" }]); }} />
+        <UploadButton style={{ marginLeft: "auto" }} label="Upload a report" about={`The PDF must name ${firmName(firm ?? "")} as the valuer.`} busy={busy} onSend={(file) => { uploadFiles([{ file, title: "" }]); }} />
       </header>
       {mine.filter((job) => job.state !== "ready").map((job) => <JobPanel key={job.key} job={job} dismiss={() => { dismiss(job.key); }} />)}
       <section className="pn" style={{ flex: "none", padding: "8px 6px", overflowX: "auto" }} aria-label="Sent without an assignment">

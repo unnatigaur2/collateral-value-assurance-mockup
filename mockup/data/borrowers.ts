@@ -1,8 +1,9 @@
 // T39: who borrowed. All of it is made up (illustrative): references only, no person names.
 // Field names follow CVA-SPEC.md §9 (loan, borrower_group) and §10 (MX-4).
 import { LOANS, type Loan } from "./loans.ts";
+import { firmName } from "./names.ts";
 
-export interface Details { borrower: string; category: string; group: string; groupName: string; purpose: string; start: string; original: number }
+export interface Details { borrower: string; category: string; group: string; purpose: string; start: string; original: number }
 
 // Groups with more than one loan. Every other loan has a group of its own.
 const SHARED: Record<string, string[]> = {
@@ -30,7 +31,6 @@ export function detailsOf(l: Loan): Details {
     borrower: `BR-${5001 + i}`,
     category: categories[i % categories.length] ?? "",
     group,
-    groupName: `Sample Group ${group.slice(4)}`,
     purpose: home ? "Residential" : land ? "Other corporate" : "Investment or commercial",
     start: `15 ${MONTHS[(i * 5) % 12]} ${2019 + (i % 6)}`,
     original: Math.ceil(l.owed / (0.72 + (i % 5) * 0.04) / 10_000) * 10_000,
@@ -49,6 +49,6 @@ export function concentration(loans: Loan[]): [string, string, number][] {
     for (const l of own) byFirm.set(l.firm, (byFirm.get(l.firm) ?? 0) + l.value);
     const [firm, value] = [...byFirm].sort((a, b) => b[1] - a[1])[0] ?? ["", 0];
     const share = (value / total) * 100;
-    return share > 80 ? [[group, `${own.length} properties, mainly Valuer ${firm}`, Math.round(share)]] : [];
+    return share > 80 ? [[group, `${own.length} properties, mainly ${firmName(firm)}`, Math.round(share)]] : [];
   });
 }

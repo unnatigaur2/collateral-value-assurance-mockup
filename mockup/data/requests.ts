@@ -5,6 +5,7 @@ import { FIRM } from "./canvas.ts";
 import { docOf } from "./docs.ts";
 import { isExpired } from "./firms.ts";
 import { TODAY, loanOf, loansNow, reasonsOf, type Loan } from "./loans.ts";
+import { firmName } from "./names.ts";
 
 export interface Request extends Assignment { loan: string }
 
@@ -14,7 +15,7 @@ export const FIRST_DUE = new Date(Date.parse(`${TODAY} UTC`) + 86_400_000).toISO
 const FIRST = Number(ASSIGNMENTS.at(-1)?.id.slice(3)) + 1;
 
 /** The firms to choose from, by code. An expired firm is listed but cannot be picked. */
-export const CHOICES: { code: string; expired: boolean }[] = FIRM.map(([code = ""]) => ({ code, expired: isExpired(code) })).sort((a, b) => a.code.localeCompare(b.code));
+export const CHOICES: { code: string; expired: boolean }[] = FIRM.map(([code = ""]) => ({ code, expired: isExpired(code) })).sort((a, b) => firmName(a.code).localeCompare(firmName(b.code)));
 
 /** The plot of a loan's property. Without a sample report it is made up (illustrative). */
 export const plotOf = (l: Loan): string => (l.report && docOf(l.report).facts.plot) || `PLOT-${l.ref.slice(3)}`;

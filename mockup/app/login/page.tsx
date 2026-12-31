@@ -5,6 +5,7 @@ import { useState } from "react";
 import { accountOf, useSession } from "../../components/session.tsx";
 import { st } from "../../components/st.ts";
 import { Badge, SeverityBadge } from "../../components/ui.tsx";
+import { accountFor } from "../../data/names.ts";
 
 export default function Login(): React.JSX.Element {
   const { wide, signIn, activity } = useSession();
@@ -15,7 +16,7 @@ export default function Login(): React.JSX.Element {
 
   function submit(event: React.SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
-    const name = user.trim();
+    const name = accountFor(user, activity.valuers);
     const account = accountOf(activity, name);
     if (!name || !password) setError("Enter your username and password.");
     else if (!account) setError("Sign-in failed. Check your username and password, then try again.");

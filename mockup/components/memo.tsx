@@ -11,6 +11,7 @@ import { LimitNote, LtvBadge } from "./loans.tsx";
 import { StatusBadge } from "./decision.tsx";
 import { useSession } from "./session.tsx";
 import { Message, SeverityBadge } from "./ui.tsx";
+import { personName } from "../data/names.ts";
 
 /** The Credit Committee memo, filled from the review. Nothing in it is written by AI. */
 export function Memo({ r }: { r: Report }): React.JSX.Element {
@@ -52,8 +53,8 @@ export function Memo({ r }: { r: Report }): React.JSX.Element {
         {list.length > 0 && <table className="tb"><thead><tr><th scope="col">Finding</th><th scope="col">Severity</th><th scope="col">Decision</th></tr></thead><tbody>{list.map(({ x, m }, i) => <tr key={i}><th scope="row">{x.title} <span className="mu s">{x.rule}</span></th><td><SeverityBadge sev={x.sev} /></td><td>{m ? (m.how === "accepted" ? "Accepted" : `Overridden: ${m.reason}`) : "Not decided"}</td></tr>)}</tbody></table>}
       </div>
       <div><h3 style={{ fontSize: 14, paddingBottom: 6 }}>Sign-off</h3>
-        <div className="kv"><span>Submitted by</span><strong>{d.by}, {timeText(d.at)}</strong></div>
-        <div className="kv"><span>Approved by</span><strong>{d.status === "approved" && d.closedAt ? `${d.closedBy}, ${timeText(d.closedAt)}` : "Not approved yet"}</strong></div>
+        <div className="kv"><span>Submitted by</span><strong>{personName(d.by)}, {timeText(d.at)}</strong></div>
+        <div className="kv"><span>Approved by</span><strong>{d.status === "approved" && d.closedAt ? `${personName(d.closedBy)}, ${timeText(d.closedAt)}` : "Not approved yet"}</strong></div>
         <p className="mu s">Times are Asia/Qatar.</p>
       </div>
     </section>

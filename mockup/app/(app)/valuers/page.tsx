@@ -10,6 +10,7 @@ import { shownFirms } from "../../../data/activity.ts";
 import { concentration } from "../../../data/borrowers.ts";
 import { loansNow } from "../../../data/loans.ts";
 import { COLUMNS, intervalOf, isFlagged, num, scorecardCsv } from "../../../data/firms.ts";
+import { firmName } from "../../../data/names.ts";
 
 const x = (n: number): number => ((n + 2) / 16) * 100;
 const SORTS: [number, string][] = [[3, "By deviation"], [1, "By volume"], [7, "By high per upload"], [9, "By median days"]];
@@ -44,7 +45,7 @@ export default function Scorecard(): React.JSX.Element {
             <tbody>
               {rows.map(([code = "", ...cells]) => {
                 const go = (): void => { setFirm(code); setView("Chart"); };
-                return <tr key={code} className={firm === code ? "go on" : "go"} onClick={go}><th scope="row"><button type="button" className="b" style={{ minHeight: 26, fontWeight: 700, whiteSpace: "nowrap" }}>Valuer {code}</button></th>{cells.map((c, i) => <td key={i} className="n">{i === 1 ? `${c}%` : c}</td>)}<td><PanelBadge code={code} /></td></tr>;
+                return <tr key={code} className={firm === code ? "go on" : "go"} onClick={go}><th scope="row"><button type="button" className="b" style={{ minHeight: 26, fontWeight: 700, whiteSpace: "nowrap" }}>{firmName(code)}</button></th>{cells.map((c, i) => <td key={i} className="n">{i === 1 ? `${c}%` : c}</td>)}<td><PanelBadge code={code} /></td></tr>;
               })}
             </tbody>
           </table>
@@ -55,12 +56,12 @@ export default function Scorecard(): React.JSX.Element {
           <div className="co">
             <section className="pn" style={{ padding: "18px 12px" }} aria-label="Firms by deviation from the peer median">
               <div className="ro" style={{ padding: "0 12px 6px" }}><h2>Mean deviation from the peer median</h2><label className="sr" htmlFor="ss">Sort firms</label><select id="ss" className="fld end" value={sort} onChange={(e) => { setSort(Number(e.target.value)); }}>{SORTS.map(([i, t]) => <option key={i} value={i}>{t}</option>)}</select></div>
-              <div style={{ display: "grid", gridTemplateColumns: "96px minmax(0,1fr) 62px", gap: 12, padding: "0 12px" }}><span /><div className="plot" style={{ height: 24 }}><span className="lab mu" style={{ left: `${x(0)}%` }}>0%</span><span className="lab mu" style={{ left: `${x(5)}%` }}>+5% flag line</span><span className="lab mu" style={{ left: `${x(10)}%` }}>+10%</span></div></div>
+              <div style={{ display: "grid", gridTemplateColumns: "150px minmax(0,1fr) 62px", gap: 12, padding: "0 12px" }}><span /><div className="plot" style={{ height: 24 }}><span className="lab mu" style={{ left: `${x(0)}%` }}>0%</span><span className="lab mu" style={{ left: `${x(5)}%` }}>+5% flag line</span><span className="lab mu" style={{ left: `${x(10)}%` }}>+10%</span></div></div>
               {rows.map((f) => {
                 const code = f[0] ?? "", [low, high] = intervalOf(f), flag = isFlagged(f);
                 return (
-                  <button key={code} type="button" className={`fm${firm === code ? " on" : ""}${flag ? " fg" : ""}`} aria-pressed={firm === code} aria-label={`Valuer ${code}, mean deviation ${f[3]}, 90% interval ${f[4]}${flag ? ", flagged for review" : ""}`} onClick={() => { setFirm(code); }}>
-                    <span className="b">Valuer {code}</span>
+                  <button key={code} type="button" className={`fm${firm === code ? " on" : ""}${flag ? " fg" : ""}`} aria-pressed={firm === code} aria-label={`${firmName(code)}, mean deviation ${f[3]}, 90% interval ${f[4]}${flag ? ", flagged for review" : ""}`} onClick={() => { setFirm(code); }}>
+                    <span className="b">{firmName(code)}</span>
                     <span className="trk"><span style={{ position: "absolute", left: `${x(0)}%`, top: -10, bottom: -10, width: 1, background: "var(--ctl)" }} /><span style={{ position: "absolute", left: `${x(5)}%`, top: -10, bottom: -10, borderLeft: "1px dashed var(--ctl)" }} /><span className="iv" style={{ left: `${x(low)}%`, width: `${x(high) - x(low)}%` }} /><span className="mn" style={{ left: `${x(num(f[3] ?? ""))}%` }} /></span>
                     <strong style={{ textAlign: "right" }}>{f[3]}</strong>
                   </button>

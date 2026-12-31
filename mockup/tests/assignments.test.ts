@@ -45,7 +45,7 @@ test("T40 status: Under review from the first mark until the Head approves", () 
 test("T40 a PDF for another plot or from another firm is refused", () => {
   equal(wrongFile(land, x("V06", "plot-0505")), "");
   ok(wrongFile(land, x("V06", "PLOT-0912")).includes("PLOT-0505"));
-  ok(wrongFile(land, x("V12", "PLOT-0505")).includes("V06"));
+  ok(wrongFile(land, x("V12", "PLOT-0505")).includes("Qimran Surveyors"));
   ok(wrongFile(land, x("V06", "")));
 });
 test("T40 overdue only without a report and past the due date", () => {
@@ -73,7 +73,7 @@ test("T41 a returned report takes a new version, and only the latest version is 
 });
 test("T41 the PDF must name the valuer's own firm", () => {
   equal(wrongFirm("V06", x("V06", "PLOT-9999")), "");
-  ok(wrongFirm("V03", x("V06", land.plot)).includes("V03"));
+  ok(wrongFirm("V03", x("V06", land.plot)).includes("Marsoud Valuers"));
 });
 test("T41 a later version from the bank that names another firm is not shown to the valuer", () => {
   const sent = addUpload(direct(START, "R10"), { id: "R10-2", file: "bank.pdf", size: 1, x: x("V12", land.plot) }, 2);

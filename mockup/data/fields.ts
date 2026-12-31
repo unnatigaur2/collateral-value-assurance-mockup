@@ -2,6 +2,7 @@
 import { DATA, fmt, type Report } from "./canvas.ts";
 import { money } from "./calc.ts";
 import { docOf, quoteOf } from "./docs.ts";
+import { firmName } from "./names.ts";
 
 export interface Field { group: string; name: string; value: string; q: string | null; page: number; quote: string; state: "v" | "u" | "n"; why?: string }
 
@@ -52,7 +53,7 @@ export function fieldsOf(r: Report): Field[] {
     found("Dates", "Inspection date", f.inspected, "inspection"),
     found("Dates", "Valuation date", f.valued, "vdate"),
     found("Dates", "Report date", f.reported, f.reported === f.valued ? "vdate" : "rdate"),
-    found("Valuer", "Firm", `Valuer ${f.firm}`, "firm"),
+    found("Valuer", "Firm", firmName(f.firm), "firm"),
     found("Valuer", "Independence statement", "Stated", "independence"),
     found("Engagement", "Purpose", "Secured lending", "purpose"),
     found("Engagement", "Basis of value", "Market Value", "basis"),

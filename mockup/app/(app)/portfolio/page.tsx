@@ -6,6 +6,7 @@ import { Figure, LimitNote, LoanFeed, LtvBadge } from "../../../components/loans
 import { useSession } from "../../../components/session.tsx";
 import { fmt } from "../../../data/canvas.ts";
 import { LIMIT, NEAR, isNear, isOld, isOver, loansNow, ltv, millions, pct, sum } from "../../../data/loans.ts";
+import { firmName } from "../../../data/names.ts";
 
 export default function Portfolio(): React.JSX.Element {
   const router = useRouter();
@@ -35,7 +36,7 @@ export default function Portfolio(): React.JSX.Element {
           <div style={{ overflowX: "auto" }}>
             <table className="tb" style={{ minWidth: 560 }}>
               <thead><tr><th scope="col">Loan</th><th scope="col">Property</th><th scope="col">Valuer</th><th scope="col" className="n">Loan, QAR</th><th scope="col" className="n">Value, QAR</th><th scope="col">Loan-to-value</th></tr></thead>
-              <tbody>{[...over, ...near].map((l) => <tr key={l.ref}><th scope="row" style={{ whiteSpace: "nowrap" }}>{l.ref}</th><td>{l.type}, {l.district}</td><td>{l.firm}</td><td className="n">{fmt(l.owed)}</td><td className="n">{fmt(l.value)}</td><td><LtvBadge n={l.n} /></td></tr>)}</tbody>
+              <tbody>{[...over, ...near].map((l) => <tr key={l.ref}><th scope="row" style={{ whiteSpace: "nowrap" }}>{l.ref}</th><td>{l.type}, {l.district}</td><td>{firmName(l.firm)}</td><td className="n">{fmt(l.owed)}</td><td className="n">{fmt(l.value)}</td><td><LtvBadge n={l.n} /></td></tr>)}</tbody>
             </table>
           </div>
           <div style={{ padding: "10px 12px 0" }}><LimitNote /></div>

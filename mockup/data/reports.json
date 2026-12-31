@@ -26,7 +26,7 @@
    "Appendix B: Plans",
    "Appendix C: Documents seen"
   ],
-  "size": 28065,
+  "size": 28018,
   "facts": {
    "kind": "comparison",
    "type": "Villa (residence)",
@@ -100,14 +100,14 @@
    },
    "firm": {
     "page": 2,
-    "text": "prepared by Valuer V05",
+    "text": "prepared by Ghadeen Valuation",
     "before": "This report has been ",
     "after": ".",
     "boxes": [
      [
       28.76,
       12.86,
-      22.54,
+      29.47,
       1.44
      ]
     ]
@@ -385,11 +385,11 @@
    "independence": {
     "page": 20,
     "text": "independent of the Bank, the borrower and the owner",
-    "before": "Valuer V05 is ",
+    "before": "Ghadeen Valuation is ",
     "after": " of the property.",
     "boxes": [
      [
-      23.03,
+      29.96,
       12.86,
       48.43,
       1.44
@@ -398,14 +398,14 @@
    },
    "registration": {
     "page": 21,
-    "text": "registration number is REG-V05-001",
+    "text": "registration number is RV-1125",
     "before": "The valuer's ",
     "after": ".",
     "boxes": [
      [
       51.72,
       15.24,
-      34.39,
+      29.48,
       1.44
      ]
     ]
@@ -439,7 +439,7 @@
    "Appendix B: Plans",
    "Appendix C: Documents seen"
   ],
-  "size": 27734,
+  "size": 27712,
   "facts": {
    "kind": "comparison",
    "type": "Apartment (residential unit)",
@@ -513,14 +513,14 @@
    },
    "firm": {
     "page": 2,
-    "text": "prepared by Valuer V02",
+    "text": "prepared by Tilwan Surveyors",
     "before": "This report has been ",
     "after": ".",
     "boxes": [
      [
       28.76,
       12.86,
-      22.54,
+      28.09,
       1.44
      ]
     ]
@@ -798,11 +798,11 @@
    "independence": {
     "page": 20,
     "text": "independent of the Bank, the borrower and the owner",
-    "before": "Valuer V02 is ",
+    "before": "Tilwan Surveyors is ",
     "after": " of the property.",
     "boxes": [
      [
-      23.03,
+      28.58,
       12.86,
       48.43,
       1.44
@@ -811,14 +811,14 @@
    },
    "registration": {
     "page": 21,
-    "text": "registration number is REG-V02-001",
+    "text": "registration number is RV-1074",
     "before": "The valuer's ",
     "after": ".",
     "boxes": [
      [
       51.72,
       15.24,
-      34.39,
+      29.48,
       1.44
      ]
     ]
@@ -853,7 +853,7 @@
    "Appendix B: Plans",
    "Appendix C: Documents seen"
   ],
-  "size": 29088,
+  "size": 29042,
   "facts": {
    "kind": "comparison",
    "type": "Apartment (residential unit)",
@@ -931,14 +931,14 @@
    },
    "firm": {
     "page": 2,
-    "text": "prepared by Valuer V03",
+    "text": "prepared by Marsoud Valuers",
     "before": "This report has been ",
     "after": ".",
     "boxes": [
      [
       28.76,
       12.86,
-      22.54,
+      27.58,
       1.44
      ]
     ]
@@ -1224,11 +1224,11 @@
    "independence": {
     "page": 21,
     "text": "independent of the Bank, the borrower and the owner",
-    "before": "Valuer V03 is ",
+    "before": "Marsoud Valuers is ",
     "after": " of the property.",
     "boxes": [
      [
-      23.03,
+      28.07,
       12.86,
       48.43,
       1.44
@@ -1237,14 +1237,14 @@
    },
    "registration": {
     "page": 22,
-    "text": "registration number is REG-V03-001",
+    "text": "registration number is RV-1091",
     "before": "The valuer's ",
     "after": ".",
     "boxes": [
      [
       51.72,
       15.24,
-      34.39,
+      29.48,
       1.44
      ]
     ]
@@ -1276,7 +1276,7 @@
    "Valuer and signature",
    "Appendix A: Photographs"
   ],
-  "size": 25171,
+  "size": 25140,
   "facts": {
    "kind": "income",
    "type": "Shop (commercial)",
@@ -1330,14 +1330,14 @@
    },
    "firm": {
     "page": 2,
-    "text": "prepared by Valuer V07",
+    "text": "prepared by Sahlaan Appraisal",
     "before": "This report has been ",
     "after": ".",
     "boxes": [
      [
       28.76,
       12.86,
-      22.54,
+      28.47,
       1.44
      ]
     ]
@@ -1639,11 +1639,11 @@
    "independence": {
     "page": 20,
     "text": "independent of the Bank, the borrower and the owner",
-    "before": "Valuer V07 is ",
+    "before": "Sahlaan Appraisal is ",
     "after": " of the property.",
     "boxes": [
      [
-      23.03,
+      28.95,
       12.86,
       48.43,
       1.44
@@ -1652,14 +1652,14 @@
    },
    "registration": {
     "page": 21,
-    "text": "registration number is REG-V07-001",
+    "text": "registration number is RV-1159",
     "before": "The valuer's ",
     "after": ".",
     "boxes": [
      [
       51.72,
       15.24,
-      34.39,
+      29.48,
       1.44
      ]
     ]
@@ -1692,7 +1692,7 @@
    "Appendix B: Plans",
    "Appendix C: Documents seen"
   ],
-  "size": 26808,
+  "size": 26777,
   "facts": {
    "kind": "comparison",
    "type": "Vacant land",
@@ -1766,14 +1766,14 @@
    },
    "firm": {
     "page": 2,
-    "text": "prepared by Valuer V11",
+    "text": "prepared by Sufrani Appraisal",
     "before": "This report has been ",
     "after": ".",
     "boxes": [
      [
       28.76,
       12.86,
-      22.54,
+      27.96,
       1.44
      ]
     ]
@@ -2044,14 +2044,14 @@
    },
    "registration": {
     "page": 20,
-    "text": "registration number is REG-V11-001",
+    "text": "registration number is RV-1227",
     "before": "The valuer's ",
     "after": ".",
     "boxes": [
      [
       51.72,
       15.24,
-      34.39,
+      29.48,
       1.44
      ]
     ]
@@ -2085,7 +2085,7 @@
    "Appendix B: Area schedule",
    "Appendix C: Title deed"
   ],
-  "size": 3460018,
+  "size": 2773496,
   "facts": {
    "kind": "dcf",
    "type": "Office building (commercial)",
@@ -2138,14 +2138,14 @@
    },
    "firm": {
     "page": 2,
-    "text": "prepared by Valuer V08",
+    "text": "prepared by Mizwar Valuation",
     "before": "This report has been ",
     "after": ".",
     "boxes": [
      [
       28.76,
       12.86,
-      22.54,
+      28.47,
       1.44
      ]
     ]
@@ -2439,11 +2439,11 @@
    "independence": {
     "page": 20,
     "text": "independent of the Bank, the borrower and the owner",
-    "before": "Valuer V08 is ",
+    "before": "Mizwar Valuation is ",
     "after": " of the property.",
     "boxes": [
      [
-      23.03,
+      28.95,
       12.86,
       48.43,
       1.44
@@ -2452,14 +2452,14 @@
    },
    "registration": {
     "page": 21,
-    "text": "registration number is REG-V08-001",
+    "text": "registration number is RV-1176",
     "before": "The valuer's ",
     "after": ".",
     "boxes": [
      [
       51.72,
       15.24,
-      34.39,
+      29.48,
       1.44
      ]
     ]
@@ -2505,7 +2505,7 @@
    "Valuer and signature",
    "Appendix A: Photographs"
   ],
-  "size": 25142,
+  "size": 25083,
   "facts": {
    "kind": "income",
    "type": "Residential building",
@@ -2545,14 +2545,14 @@
    },
    "firm": {
     "page": 2,
-    "text": "prepared by Valuer V01",
+    "text": "prepared by Rimthan Valuation",
     "before": "This report has been ",
     "after": ".",
     "boxes": [
      [
       28.76,
       12.86,
-      22.54,
+      29.23,
       1.44
      ]
     ]
@@ -2860,11 +2860,11 @@
    "independence": {
     "page": 20,
     "text": "independent of the Bank, the borrower and the owner",
-    "before": "Valuer V01 is ",
+    "before": "Rimthan Valuation is ",
     "after": " of the property.",
     "boxes": [
      [
-      23.03,
+      29.71,
       12.86,
       48.43,
       1.44
@@ -2873,14 +2873,14 @@
    },
    "registration": {
     "page": 21,
-    "text": "registration number is REG-V01-001",
+    "text": "registration number is RV-1057",
     "before": "The valuer's ",
     "after": ".",
     "boxes": [
      [
       51.72,
       15.24,
-      34.39,
+      29.48,
       1.44
      ]
     ]
@@ -2914,7 +2914,7 @@
    "Appendix B: Plans",
    "Appendix C: Documents seen"
   ],
-  "size": 27756,
+  "size": 27705,
   "facts": {
    "kind": "comparison",
    "type": "Apartment (residential unit)",
@@ -2988,14 +2988,14 @@
    },
    "firm": {
     "page": 2,
-    "text": "prepared by Valuer V09",
+    "text": "prepared by Lawzan Valuers",
     "before": "This report has been ",
     "after": ".",
     "boxes": [
      [
       28.76,
       12.86,
-      22.54,
+      26.7,
       1.44
      ]
     ]
@@ -3287,11 +3287,11 @@
    "independence": {
     "page": 20,
     "text": "independent of the Bank, the borrower and the owner",
-    "before": "Valuer V09 is ",
+    "before": "Lawzan Valuers is ",
     "after": " of the property.",
     "boxes": [
      [
-      23.03,
+      27.19,
       12.86,
       48.43,
       1.44
@@ -3300,14 +3300,14 @@
    },
    "registration": {
     "page": 21,
-    "text": "registration number is REG-V09-001",
+    "text": "registration number is RV-1193",
     "before": "The valuer's ",
     "after": ".",
     "boxes": [
      [
       51.72,
       15.24,
-      34.39,
+      29.48,
       1.44
      ]
     ]

@@ -23,9 +23,9 @@ const rules = (r: Report): string[] => r.f.map((f) => `${f.rule} ${f.sev}`).sort
 const reasonOf = (r: Report, rule: string): string => r.own?.skipped.find(([name]) => name === rule)?.[2] ?? "";
 
 before(async () => {
-  const names: [string, string][] = [...IDS.map((id, i): [string, string] => [`${id}-valuation-report`, `R${20 + i}`]), ["test-other-layout", "R30"], ["test-not-a-valuation", "R31"], ["test-matched-land", "R32"]];
+  const names: [string, string][] = [...IDS.map((id, i): [string, string] => [`${id}-valuation-report`, `R${20 + i}`]), ["Al-Khor-villa-appraisal", "R30"], ["Maintenance-plan-2027", "R31"], ["Al-Wakra-land-valuation", "R32"]];
   for (const [name, id] of names) {
-    const text = await read(file(name)), x = extract(text), key = name.slice(0, 2) === "te" ? name : name.slice(0, 2);
+    const text = await read(file(name)), x = extract(text), key = /^R\d-/.test(name) ? name.slice(0, 2) : name;
     pages.set(key, text);
     found.set(key, x);
     if (id !== "R31") own.set(key, reportFrom({ id, file: `${name}.pdf`, size: 1, x }));
@@ -94,7 +94,7 @@ test("FR-1-4 a missing statement is not a finding when a page could not be read"
   match(reasonOf(check({ id: "R42", file: "x.pdf", size: 1, x }).report, "CK-12"), /page 4 is a scan/);
 });
 test("T23 a report in another layout is read and gives its planted findings", () => {
-  const r = own.get("test-other-layout")!, { facts, comps } = found.get("test-other-layout")!;
+  const r = own.get("Al-Khor-villa-appraisal")!, { facts, comps } = found.get("Al-Khor-villa-appraisal")!;
   same([facts.valued, facts.reported, facts.inspected, facts.area, facts.rate, facts.value, facts.district, facts.type, facts.firm], ["14 Oct 2026", "20 Nov 2026", "10 Jun 2026", 1200, 5500, 6_600_000, "Al Khor", "Villa (residence)", "V12"]);
   same(comps.map((c) => [c.ref, c.date, c.area, c.rate, c.change, c.adjusted]), [["TX-00911", "2 Sep 2025", 1150, 5300, 3, 5459], ["TX-00912", "18 Sep 2025", 1240, 5650, -4, 5424], ["TX-00913", "11 Feb 2026", 1180, 5480, 2, 5790]]);
   same(rules(r), ["CK-06 red", "CK-07 amber", "CK-09 red", "CK-19 amber", "RC-02 amber"]);
@@ -102,15 +102,15 @@ test("T23 a report in another layout is read and gives its planted findings", ()
   equal(reasonOf(r, "GV-01"), "Not checked — no matching property");
 });
 test("FR-1-10 a new report on a known property gives its planted findings on every tab", () => {
-  const r = own.get("test-matched-land")!;
+  const r = own.get("Al-Wakra-land-valuation")!;
   equal(r.own?.match, "R5");
   same(r.own?.gates, {});
   same(rules(r), ["BM-01 amber", "BM-02 amber", "GV-03 amber", "RC-01 red", "VR-01 amber"]);
   same(r.own?.fields.filter((f) => f.value === "Not found").map((f) => f.name), ["Built-up area", "Reinstatement value"]);
 });
 test("T23 a document that is not a valuation report is refused; the reports are not", () => {
-  equal(isValuation(found.get("test-not-a-valuation")!, pages.get("test-not-a-valuation")!), false);
-  for (const id of [...IDS, "test-other-layout", "test-matched-land"]) ok(isValuation(found.get(id)!, pages.get(id)!), id);
+  equal(isValuation(found.get("Maintenance-plan-2027")!, pages.get("Maintenance-plan-2027")!), false);
+  for (const id of [...IDS, "Al-Khor-villa-appraisal", "Al-Wakra-land-valuation"]) ok(isValuation(found.get(id)!, pages.get(id)!), id);
 });
 test("FR-1-8 dates, words and numbers in other forms", () => {
   same(["10 November 2026", "November 10, 2026", "2026-11-10", "10/11/2026", "10th of Nov 2026", "31 Feb 2026", "10/13/2026"].map(dateOf), [...Array(5).fill("10 Nov 2026"), null, null]);
@@ -135,7 +135,7 @@ test("Uploading the PDF of a sample changes nothing for the sample", () => {
   equal(equation("R1")?.tip, "+6.25%");
 });
 
-for (const [name, get] of [["sample R1", () => report("R1")!], ["sample R6", () => report("R6")!], ["own copy of R4", () => own.get("R4")!], ["other layout", () => own.get("test-other-layout")!]] as const) {
+for (const [name, get] of [["sample R1", () => report("R1")!], ["sample R6", () => report("R6")!], ["own copy of R4", () => own.get("R4")!], ["other layout", () => own.get("Al-Khor-villa-appraisal")!]] as const) {
   test(`T22 the findings report of ${name} has the findings, pages and quotes of the screen`, async () => {
     const r = get(), text = (await read(await findingsPdf(r))).map((p) => p.text).join(" ").replace(/\s+/g, " ").replace(/-/g, "−");
     const has = (part: string | undefined): void => { ok(part && text.includes(part.replace(/\s+/g, " ").replace(/-/g, "−")), part); };

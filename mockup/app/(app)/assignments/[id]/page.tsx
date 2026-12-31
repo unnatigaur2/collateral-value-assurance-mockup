@@ -11,6 +11,7 @@ import { isOwnId, noOf, reportIn, versionOf } from "../../../../data/activity.ts
 import { assignmentsOf, isOverdue, reasonOf, reportIdOf, statusOf } from "../../../../data/assignments.ts";
 import { decisionOf } from "../../../../data/decisions.ts";
 import { valuerSteps } from "../../../../data/milestones.ts";
+import { firmName } from "../../../../data/names.ts";
 
 export default function AssignmentPage(): React.JSX.Element | null {
   const router = useRouter();
@@ -33,7 +34,7 @@ export default function AssignmentPage(): React.JSX.Element | null {
     <main className="main fade">
       <header className="ro" style={{ alignItems: "flex-end" }}>
         <div><button type="button" className="lnk" onClick={() => { router.push("/assignments"); }}>Back to my assignments</button><h1 className="h1">Assignment {s.id}</h1></div>
-        {(status === "Assigned" || version) && <UploadButton style={{ marginLeft: "auto" }} label={version ? "Upload corrected report" : "Upload valuation report"} about={`For ${s.type.toLowerCase()} in ${s.district}. The PDF must name plot ${s.plot} and Valuer ${s.firm}.`} busy={busy} onSend={(file) => { uploadFiles([{ file, title: "" }], version, s.id); }} />}
+        {(status === "Assigned" || version) && <UploadButton style={{ marginLeft: "auto" }} label={version ? "Upload corrected report" : "Upload valuation report"} about={`For ${s.type.toLowerCase()} in ${s.district}. The PDF must name plot ${s.plot} and ${firmName(s.firm)}.`} busy={busy} onSend={(file) => { uploadFiles([{ file, title: "" }], version, s.id); }} />}
       </header>
       <Milestones steps={valuerSteps(status, s, overdue)} />
       {mine.filter((job) => job.state !== "ready").map((job) => <JobPanel key={job.key} job={job} dismiss={() => { dismiss(job.key); }} />)}
