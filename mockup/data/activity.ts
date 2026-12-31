@@ -18,8 +18,9 @@ export const UPLOAD_MS = STAGES.length * STAGE_MS;
 
 /** Adds an entry. The same entry twice within a second is one action, so it counts once. */
 export function withEntry(a: Activity, e: Entry): Activity {
-  const last = a.entries.at(-1);
-  const same = last && last.who === e.who && last.what === e.what && last.entity === e.entity && e.at - last.at < 1000;
+  const last = a.entries.findLast((x) => x.who === e.who && x.what === e.what && x.entity === e.entity), age = last ? e.at - last.at : Infinity;
+  // In development React runs effects twice, so two views of one screen arrive as A, B, A, B. Changes are never dropped that way.
+  const same = (last === a.entries.at(-1) && age < 1000) || (e.category === "Access" && age < 100);
   return same ? a : { ...a, entries: [...a.entries, e] };
 }
 export function startUpload(a: Activity, who: string, at: number): Activity {
