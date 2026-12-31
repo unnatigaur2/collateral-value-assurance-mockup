@@ -1,20 +1,23 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { Corrections } from "../../../../components/corrections.tsx";
 import { JobPanel } from "../../../../components/job-panel.tsx";
 import { Milestones } from "../../../../components/milestones.tsx";
-import { OwnReport } from "../../../../components/own-report.tsx";
+import { OwnReport, type OwnReportHandle } from "../../../../components/own-report.tsx";
 import { useSession } from "../../../../components/session.tsx";
 import { Foot } from "../../../../components/ui.tsx";
 import { isOwnId, noOf, reportIn, versionOf } from "../../../../data/activity.ts";
 import { assignmentsOf, isOverdue, reportIdOf, statusOf } from "../../../../data/assignments.ts";
+import { decisionOf } from "../../../../data/decisions.ts";
 import { valuerSteps } from "../../../../data/milestones.ts";
 
 export default function AssignmentPage(): React.JSX.Element | null {
   const router = useRouter();
   const { id } = useParams<{ id: string }>();
   const { activity, user, record, jobs, uploadFiles, dismiss } = useSession();
+  const own = useRef<OwnReportHandle>(null);
   // Only the firm's own assignments can be opened.
   const s = assignmentsOf(user, activity.requests).find((a) => a.id === id);
 
@@ -35,13 +38,7 @@ export default function AssignmentPage(): React.JSX.Element | null {
       <section className="pn" style={{ flex: "none" }} aria-label="Assignment">
         {facts.map(([name, value]) => <div key={name} className="kv"><span>{name}</span><strong>{value}</strong></div>)}
       </section>
-      {status === "Returned" && reportId && (
-        <section className="pn" style={{ flex: "none" }} role="note">
-          <h2>Returned by the bank</h2>
-          <p style={{ marginTop: 8, overflowWrap: "anywhere" }}>{activity.decisions[reportId]?.reason}</p>
-          {!version && <p className="mu s" style={{ marginTop: 8 }}>This is a fixed sample report, so it takes no new version here.</p>}
-        </section>
-      )}
+      {status === "Returned" && r && <Corrections r={r} d={decisionOf(activity, r.id)} onQuote={(q) => { own.current?.show(q); }} note={version ? undefined : "This is a fixed sample report, so it takes no new version here."} />}
       {canSend && (
         <label className="dk drop">
           <strong style={{ fontSize: 20 }}>{version ? "Upload corrected report" : "Upload valuation report"}</strong>
@@ -51,7 +48,7 @@ export default function AssignmentPage(): React.JSX.Element | null {
         </label>
       )}
       {mine.filter((job) => job.state !== "ready").map((job) => <JobPanel key={job.key} job={job} dismiss={() => { dismiss(job.key); }} />)}
-      {r && <><h2 style={{ marginTop: 4 }}>Your report</h2><OwnReport key={r.id} r={r} /></>}
+      {r && <><h2 style={{ marginTop: 4 }}>Your report</h2><OwnReport key={r.id} r={r} ref={own} /></>}
       <Foot />
     </main>
   );
