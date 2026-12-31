@@ -279,9 +279,24 @@ CVA lists what is due. The Head decides when to send it.
 
 ### Valuer feedback (T45 to T47, approved 31 Dec 2026)
 
-- T45 The Assignment screen shows the status as steps, and the pages of the valuer's own PDF with the values read from it.
-- T46 When a report is returned, the valuer sees "What to correct": the findings the reviewer accepted, each with its page and quote. Checklist and recalculation findings are shown in full. Benchmark and variance findings only say what to explain, without the bank's figures. Governance findings and loan details are not shown.
-- T47 The Head can add a valuer from the Valuer scorecard. The firm comes from the simulated panel register. The Head checks its registration number and expiry date and sends an invitation. The invitation is simulated: no email is sent. The new valuer can then sign in and sees My assignments. An expired firm cannot be invited. The audit log records "Invited valuer".
+**Status and own report (T45)**
+- The Assignment screen shows the status as steps, and the pages of the valuer's own PDF with the values read from it.
+
+**What to correct (T46)**
+- When a report is returned, the valuer sees "What to correct": the findings the reviewer accepted, each with its page and quote. This changes T40 and T42, where the valuer sees no findings.
+- Checklist and recalculation findings are shown in full. Benchmark and variance findings only say what to explain, without the bank's figures.
+- Governance findings, loan details, overridden findings and the reviewer's override reasons are not shown.
+- Clicking a quote, or a value with a page number, shows it in the valuer's own PDF. The list beside it marks the same value, if it has one.
+
+**Add a valuer (T47)**
+- The Head can add a valuer from the Valuer scorecard, at `/valuers/add` (screen 26, Head only). The firm comes from the simulated panel register. An expired firm, or one that already has a valuer with access, cannot be chosen.
+- The Head enters the name and email address, and adds documents: the valuation licence (needed), the qualification certificate and the independence declaration (both optional). PDF, JPG or PNG, up to 10 MB each, checked by content. The list is a sample: the bank decides which documents it needs.
+- The Head confirms that the licence matches the registration number and expiry date of the register, and sends an invitation. The invitation is simulated: no email is sent.
+- The documents stay in the browser. The Head and the valuer can view them.
+- The new valuer signs in with the number of the firm, for example `valuer09` for V09. The first sign-in opens My profile, later ones My assignments. The status goes from "Invited" to "Active" at the first sign-in.
+- My profile, at `/profile` (screen 27, Valuer only), shows the valuer's details and documents. Only the bank can change them.
+- The audit log records "Invited valuer" and "Viewed valuer document".
+- `/login?reset=1` clears the added valuers.
 
 ## 4. Tasks
 
@@ -352,6 +367,11 @@ In build order. Each is done when its check passes in the browser at 1440×900.
 
 ### Stage 11: Request revaluation
 - [x] **T44 Request revaluation.** *Check:* `head1` requests LN-1030 from V06, `valuer06` sees it and sends `test-umm-salal-land.pdf`, the row shows "Report received", and after approval the property leaves the list.
+
+### Stage 12: Valuer feedback
+- [x] **T45 Status and own report on the Assignment screen.** *Check:* AS-104 shows "Overdue since 24 Nov 2026", and AS-103 shows its steps and the pages of R3.
+- [x] **T46 What to correct.** *Check:* after `reviewer1` accepts the findings of `test-matched-land.pdf` for AS-101 and returns it, `valuer06` sees RC-01 in full, three points to explain without the bank's figures, and no GV-03. Each quote opens at its page, and the list is gone after the corrected PDF is sent.
+- [x] **T47 Add a valuer.** *Check:* `head1` adds a valuer of V09 with `test-valuer-licence.pdf`, `valuer09` signs in and lands on My profile, and after a request for LN-1030 sends `test-umm-salal-land-v09.pdf`. V11 cannot be chosen, and `auditor1` opening `/valuers/add` is led back.
 
 **Dependencies:** T1 → T2 → T3, then the rest. T6 comes before T7. T14 needs T6 to T12. T4, T5, T8 to T13 do not depend on each other.
 
