@@ -16,6 +16,7 @@ export interface OwnReportHandle { show: (q: QuoteId) => void }
 export function OwnReport({ r, ref }: { r: Report; ref?: React.Ref<OwnReportHandle> }): React.JSX.Element {
   const id = r.id;
   const [quote, setQuote] = useState<QuoteId | null>("area"); // the value the panel opens on
+  const [picked, setPicked] = useState<{ q: QuoteId }>(); // chosen in the list of corrections
   const pages = useRef<HTMLDivElement>(null);
   const [page, setPage] = useState(1);
   const stage = useRef<HTMLDivElement>(null);
@@ -33,7 +34,7 @@ export function OwnReport({ r, ref }: { r: Report; ref?: React.Ref<OwnReportHand
     const main = stage.current?.closest(".main");
     if (main && stage.current) main.scrollTop += stage.current.getBoundingClientRect().top - main.getBoundingClientRect().top - 24;
   };
-  useImperativeHandle(ref, () => ({ show: (q) => { setQuote(q); show(q, quoteOf(id, q)?.page ?? 1); toStage(); } }));
+  useImperativeHandle(ref, () => ({ show: (q) => { setQuote(q); setPicked({ q }); show(q, quoteOf(id, q)?.page ?? 1); toStage(); } }));
   // The pages near the one on screen are drawn.
   const onScroll = (): void => {
     const area = pages.current;
@@ -49,7 +50,7 @@ export function OwnReport({ r, ref }: { r: Report; ref?: React.Ref<OwnReportHand
         </div>
       </section>
       <aside className="pan" aria-label="Values read from the report">
-        <ExtractedPanel key={id} r={r} onScroll={() => undefined} onField={(q, p) => { setQuote(q); if (p) show(q, p); }} />
+        <ExtractedPanel key={id} r={r} picked={picked} onScroll={() => undefined} onField={(q, p) => { setQuote(q); if (p) show(q, p); }} />
       </aside>
     </div>
   );
