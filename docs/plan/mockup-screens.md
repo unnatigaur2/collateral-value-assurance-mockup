@@ -357,10 +357,10 @@ In build order. Each is done when its check passes in the browser at 1440×900.
 - [x] **T38 Revaluation list** with the reason for each property: old valuation, close to the limit, expired valuer, or second valuation missing.
 
 ### Stage 9: Loan and borrower panel
-- [ ] **T39 Loan and borrower panel.** *Check:* R1 to R8 show their loan with the same outstanding amount and loan-to-value as the Portfolio; an uploaded PDF without a match shows the "No loan found" message; opening the panel appears in the audit log.
+- [x] **T39 Loan and borrower panel.** *Check:* R1 to R8 show their loan with the same outstanding amount and loan-to-value as the Portfolio; an uploaded PDF without a match shows the "No loan found" message; opening the panel appears in the audit log.
 
 ### Stage 10: Valuer flow
-- [ ] **T40 Valuer flow.** *Check:* `valuer06` submits `test-matched-land.pdf`, `reviewer1` returns it with a reason, `valuer06` sees the reason and uploads `test-matched-land-corrected.pdf` as version 2, and after the Head's approval the assignment reads "Approved". A PDF for another plot or firm is refused, and `/valuers` leads back to My assignments.
+- [x] **T40 Valuer flow.** *Check:* `valuer06` submits `test-matched-land.pdf`, `reviewer1` returns it with a reason, `valuer06` sees the reason and uploads `test-matched-land-corrected.pdf` as version 2, and after the Head's approval the assignment reads "Approved". A PDF for another plot or firm is refused, and `/valuers` leads back to My assignments.
 - [x] **T41 Upload without an assignment.** *Check:* `valuer06` sends `test-matched-land.pdf` from My assignments, it appears in the second table and in the reviewer's inbox, and AS-101 stays "Assigned"; after a return the corrected PDF becomes version 2. `valuer03` sending the same file is refused.
 - [x] **T42 Valuer report details.** *Check:* after `valuer06` sends `test-matched-land.pdf`, the stages disappear when it is Ready, and clicking its row shows the values and pages with no finding; `valuer03` opening that address is led back.
 - [x] **T43 A tab for uploads without an assignment.** *Check:* `valuer06` uploads and opens a report under "Without assignment", My assignments has no upload area, and `reviewer1` opening `/sent` is led back.
