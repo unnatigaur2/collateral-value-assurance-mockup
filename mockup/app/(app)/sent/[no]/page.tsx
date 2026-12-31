@@ -1,17 +1,20 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { Corrections } from "../../../../components/corrections.tsx";
 import { Milestones } from "../../../../components/milestones.tsx";
-import { OwnReport } from "../../../../components/own-report.tsx";
+import { OwnReport, type OwnReportHandle } from "../../../../components/own-report.tsx";
 import { useSession } from "../../../../components/session.tsx";
 import { reportIn, versionOf } from "../../../../data/activity.ts";
 import { sentReport, statusOfReport } from "../../../../data/assignments.ts";
+import { decisionOf } from "../../../../data/decisions.ts";
 import { valuerSteps } from "../../../../data/milestones.ts";
 
-/** T42: the valuer's own report. It shows what was read from the PDF, and nothing of the bank's review. */
+/** T42: the valuer's own report. It shows what was read from the PDF and, when returned, what to correct (T46). */
 export default function SentReportPage(): React.JSX.Element | null {
   const router = useRouter();
+  const own = useRef<OwnReportHandle>(null);
   const { no } = useParams<{ no: string }>();
   const { activity, user, recordReport } = useSession();
   const id = sentReport(activity, user, no);
@@ -28,9 +31,9 @@ export default function SentReportPage(): React.JSX.Element | null {
       <Milestones steps={valuerSteps(status)} />
       <section className="pn" style={{ flex: "none" }} aria-label="Report">
         {facts.map(([name, value]) => <div key={name} className="kv"><span>{name}</span><strong style={{ overflowWrap: "anywhere" }}>{value}</strong></div>)}
-        {status === "Returned" && <p role="note" style={{ marginTop: 10, overflowWrap: "anywhere" }}><strong>Returned by the bank:</strong> {activity.decisions[id]?.reason}</p>}
       </section>
-      <OwnReport key={id} r={r} />
+      {status === "Returned" && <Corrections r={r} d={decisionOf(activity, id)} onQuote={(q) => { own.current?.show(q); }} />}
+      <OwnReport key={id} r={r} ref={own} />
     </main>
   );
 }

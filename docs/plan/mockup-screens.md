@@ -277,6 +277,12 @@ CVA lists what is due. The Head decides when to send it.
 - The audit log records "Requested revaluation" with the loan number.
 - `/login?reset=1` clears requests.
 
+### Valuer feedback (T45 to T47, approved 31 Dec 2026)
+
+- T45 The Assignment screen shows the status as steps, and the pages of the valuer's own PDF with the values read from it.
+- T46 When a report is returned, the valuer sees "What to correct": the findings the reviewer accepted, each with its page and quote. Checklist and recalculation findings are shown in full. Benchmark and variance findings only say what to explain, without the bank's figures. Governance findings and loan details are not shown.
+- T47 The Head can add a valuer from the Valuer scorecard. The firm comes from the simulated panel register. The Head checks its registration number and expiry date and sends an invitation. The invitation is simulated: no email is sent. The new valuer can then sign in and sees My assignments. An expired firm cannot be invited. The audit log records "Invited valuer".
+
 ## 4. Tasks
 
 In build order. Each is done when its check passes in the browser at 1440×900.
