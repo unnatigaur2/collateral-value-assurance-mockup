@@ -251,7 +251,7 @@ A valuer can send a report that no assignment asked for. An addition to T40.
 - Opening it records "Viewed report" with the report number and the valuer's user name.
 
 **Upload view**
-- On the valuer's screens (My assignments and Assignment), the stages of an upload disappear by themselves once the report is Ready. A refused file stays, with its reason, until "Dismiss".
+- On the valuer's screens (My assignments and Assignment), the stages of an upload disappear by themselves once the report is Ready. A refused file stays, with its reason, until "Dismiss" or until the valuer sends another file for the same assignment or report.
 - The bank's Upload page does not change.
 
 ### A tab for uploads without an assignment (T43, approved 29 Dec 2026)
