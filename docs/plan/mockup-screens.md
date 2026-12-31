@@ -14,7 +14,8 @@ A clickable mockup of Demo 1, plus Features 3 and 4 as mockup only, that follows
 | Stack | Next.js App Router, React and strict TypeScript, at the versions in `frontend/package.json` |
 | Styling and charts | Version 2's own CSS and hand-drawn charts are carried over. Tailwind, shadcn/ui and Recharts (ADR-0006) are left out, because using them would mean redrawing the design |
 | Left out (product owner's instruction) | Security controls, the tester and code-reviewer agents, `/change` records. Sign-in is simulated and protects nothing. Exception: the Compliance check and Standards screens |
-| Still applies | UI wording of §2.1, "Simulated feed" labels, the §13.1 footer, no real bank, firm or person names |
+| Still applies | UI wording of §2.1, "Simulated feed" labels, no real bank, firm or person names |
+| Page footer (product owner's instruction) | The §13.1 footer is left out of the screens; the findings PDF keeps it. The login page and the side menu say "Prototype · sample data". CVA-SPEC.md keeps the footer |
 | Severity names | On screen, red findings are called High and amber findings Medium. CVA-SPEC.md keeps red and amber |
 | Data | Sample figures only. Any figure not in the canvas or the spec is marked illustrative in the data file |
 

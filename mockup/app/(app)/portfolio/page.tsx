@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Figure, LimitNote, LoanFeed, LtvBadge } from "../../../components/loans.tsx";
 import { useSession } from "../../../components/session.tsx";
-import { Foot } from "../../../components/ui.tsx";
 import { fmt } from "../../../data/canvas.ts";
 import { LIMIT, NEAR, isNear, isOld, isOver, loansNow, ltv, millions, pct, sum } from "../../../data/loans.ts";
 
@@ -20,7 +19,7 @@ export default function Portfolio(): React.JSX.Element {
   return (
     <main className="main fade">
       <header className="ro" style={{ alignItems: "flex-end" }}>
-        <div><h1 className="h1">Portfolio</h1><p className="mu" style={{ fontSize: 15, marginTop: 8 }}>A sample of {loans.length} loans, each secured by one property.</p></div>
+        <div><h1 className="h1">Portfolio</h1><p className="mu" style={{ fontSize: 14, marginTop: 8 }}>A sample of {loans.length} loans, each secured by one property.</p></div>
         <button type="button" className="btn main1 end" onClick={() => { router.push("/stress"); }}>Run a stress test</button>
       </header>
       <LoanFeed />
@@ -53,7 +52,6 @@ export default function Portfolio(): React.JSX.Element {
           <p className="mu s" style={{ paddingTop: 12 }}>QAR. Together QAR {millions(total)}.</p>
         </section>
       </div>
-      <Foot />
     </main>
   );
 }

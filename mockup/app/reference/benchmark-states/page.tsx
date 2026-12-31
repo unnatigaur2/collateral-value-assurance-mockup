@@ -1,5 +1,5 @@
 import { st } from "../../../components/st.ts";
-import { Badge, Foot } from "../../../components/ui.tsx";
+import { Badge } from "../../../components/ui.tsx";
 import { NA } from "../../../data/canvas.ts";
 
 // badge kind, icon, badge, title, text, note
@@ -15,18 +15,17 @@ export default function BenchmarkStates(): React.JSX.Element {
   return (
     <main className="main fade" style={{ padding: "40px 48px 14px" }}>
       <h1 className="h1">When the benchmark can’t run as normal</h1>
-      <p className="mu" style={{ fontSize: 15 }}>Five states of the Benchmark tab. The app shows one at a time.</p>
+      <p className="mu" style={{ fontSize: 14 }}>Five states of the Benchmark tab. The app shows one at a time.</p>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(6, minmax(0,1fr))", gap: 16 }}>
         {STATES.map(([kind, icon, badge, title, text, note], i) => (
           <section key={title} className={i ? "pn co" : "dk co"} style={{ minHeight: 270, padding: 24, gridColumn: `span ${i < 2 ? 3 : 2}` }}>
             <span><Badge kind={kind} icon={icon}>{badge}</Badge></span>
-            <p style={st("font-size: 21px; line-height: 1.12; letter-spacing: -.03em; font-weight: 700")}>{title}</p>
-            <p className="mu" style={{ fontSize: 15 }}>{text}</p>
+            <p style={st("font-size: 18px; line-height: 1.12; letter-spacing: -.03em; font-weight: 700")}>{title}</p>
+            <p className="mu" style={{ fontSize: 14 }}>{text}</p>
             <p className="mu s" style={{ marginTop: "auto" }}>{note}</p>
           </section>
         ))}
       </div>
-      <Foot />
     </main>
   );
 }

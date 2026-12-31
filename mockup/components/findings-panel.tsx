@@ -94,7 +94,7 @@ function Item({ r, f, on, quote, pick, onQuote }: { r: Report; f: Finding; on: b
     <article className={on ? "it on" : "it"}>
       <button type="button" className="ih" data-f={f.rule} aria-expanded={on} onClick={pick}>
         <span className="ro s" style={{ width: "100%", gap: 8 }}><SeverityBadge sev={f.sev} text={SEV[f.sev][1]} /><span className="mu">{f.rule}, {GROUP[group]}</span><span className="mu b end">{own ? `Page ${own.page}` : ""}</span></span>
-        <span style={{ fontSize: 16, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-.01em" }}>{f.title}</span>
+        <span style={{ fontSize: 15, lineHeight: 1.25, fontWeight: 700, letterSpacing: "-.01em" }}>{f.title}</span>
       </button>
       {on && (
         <div className="bd det">

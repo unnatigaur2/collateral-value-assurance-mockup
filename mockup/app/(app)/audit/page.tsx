@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useSession } from "../../../components/session.tsx";
 import { st } from "../../../components/st.ts";
 import { useToast } from "../../../components/toast.tsx";
-import { Badge, Foot, Seg } from "../../../components/ui.tsx";
+import { Badge, Seg } from "../../../components/ui.tsx";
 import { SAMPLE_LAST, auditRows, type AuditRow } from "../../../data/activity.ts";
 import { fmt } from "../../../data/canvas.ts";
 
@@ -38,7 +38,7 @@ export default function AuditLog(): React.JSX.Element {
       <section className="dk ro" style={{ padding: "24px 26px", gap: 20 }}>
         <svg aria-hidden="true" width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="#DFB642" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4" /></svg>
         <div style={{ flex: "1 1 340px" }} aria-live="polite">
-          <p style={st("font-size: 23px; line-height: 1.08; letter-spacing: -.035em; font-weight: 700")}>{running ? "Checking the audit chain…" : "Audit chain verified"}</p>
+          <p style={st("font-size: 19px; line-height: 1.08; letter-spacing: -.035em; font-weight: 700")}>{running ? "Checking the audit chain…" : "Audit chain verified"}</p>
           <p className="mu" style={{ marginTop: 6 }}>Entries 1 to {fmt(total)} match the exported anchor. {check === "now" ? "Checked just now (simulated)." : "Checked when this page opened (simulated)."}</p>
         </div>
         <button type="button" className="btn gh" onClick={() => { say("Anchors exported (simulated)"); }}>Export anchors</button>
@@ -69,7 +69,6 @@ export default function AuditLog(): React.JSX.Element {
         )}
         <p className="mu s" style={{ padding: "12px 22px" }}>{rows.length} of the latest {all.length} entries shown. The log holds {fmt(total)} entries.</p>
       </section>
-      <Foot />
       {toast}
     </main>
   );

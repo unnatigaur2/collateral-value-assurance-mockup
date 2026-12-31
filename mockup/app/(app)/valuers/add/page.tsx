@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { saveFile } from "../../../../components/files.ts";
 import { useSession } from "../../../../components/session.tsx";
-import { Badge, Foot } from "../../../../components/ui.tsx";
+import { Badge } from "../../../../components/ui.tsx";
 import { ValuerDocs } from "../../../../components/valuer-docs.tsx";
 import { DOCS_ASKED, FIRMS, addValuer, docId, docProblem, hasAccess, missing, profileOf, userOf, usersOf, type DocKind, type ValuerDoc } from "../../../../data/valuers.ts";
 
@@ -41,7 +41,7 @@ export default function AddValuer(): React.JSX.Element | null {
   return (
     <main className="main fade">
       <header className="ro" style={{ alignItems: "flex-end" }}>
-        <div><h1 className="h1">Add valuer</h1><p className="mu" style={{ fontSize: 15, marginTop: 8 }}>Give a valuer of a firm on the bank’s panel access to CVA.</p></div>
+        <div><h1 className="h1">Add valuer</h1><p className="mu" style={{ fontSize: 14, marginTop: 8 }}>Give a valuer of a firm on the bank’s panel access to CVA.</p></div>
         <button type="button" className="btn end" onClick={() => { router.push("/valuers"); }}>Back to scorecard</button>
       </header>
       {done && (
@@ -105,7 +105,6 @@ export default function AddValuer(): React.JSX.Element | null {
         </table>
       </section>
       {usersOf(activity).filter((user) => user === open).map((user) => profileOf(activity, user)).map((v) => v && <section key={v.user} className="pn" style={{ flex: "none" }} aria-label={`Documents of Valuer ${v.firm}`}><h2 style={{ paddingBottom: 8 }}>Documents of Valuer {v.firm}</h2><ValuerDocs v={v} /></section>)}
-      <Foot />
     </main>
   );
 }

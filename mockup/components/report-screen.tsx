@@ -19,10 +19,10 @@ import { Recalculation } from "./recalculation.tsx";
 import { st } from "./st.ts";
 import { TABS, type TabSlug } from "./tabs.ts";
 import { download, useToast } from "./toast.tsx";
-import { Badge, Foot, Icon, Message } from "./ui.tsx";
+import { Badge, Icon, Message } from "./ui.tsx";
 import { Variance } from "./variance.tsx";
 
-const FIGURE = "font-size: 21px; line-height: 1.15; font-weight: 700; letter-spacing: -.03em";
+const FIGURE = "font-size: 18px; line-height: 1.15; font-weight: 700; letter-spacing: -.03em";
 
 interface Props { tab: TabSlug; finding?: string; state: "normal" | "loading" | "error" }
 
@@ -56,7 +56,7 @@ function Screen({ r, tab, finding, state }: Props & { r: Report }): React.JSX.El
       <header className="dk ban noprint">
         <button type="button" className="btn gh sq" aria-label="Back to reports" title="Back to reports" onClick={() => { router.push("/reports"); }}><Icon d="M19 12H5M11 6l-6 6 6 6" size={20} width={2.2} /></button>
         <div style={{ flex: "1 1 340px", minWidth: 0 }}>
-          <h1 style={st("font-size: 24px; line-height: 1.05; letter-spacing: -.035em; font-weight: 700; overflow-wrap: anywhere")}>{titleOf(r)}</h1>
+          <h1 style={st("font-size: 20px; line-height: 1.05; letter-spacing: -.035em; font-weight: 700; overflow-wrap: anywhere")}>{titleOf(r)}</h1>
           <p className="mu" style={{ marginTop: 4 }}>{no}{versions.length > 1 && `, version ${version}`}, {r.own?.title && `${r.prop}, `}{firmName(r.v) || "valuer not found"}, {r.m}, valuation date {r.date}{r.own && !r.own.match && !r.own.loan && ". No matching property found"}</p>
         </div>
         <div><p className="mu s">Value stated in report</p><p style={st(FIGURE)}>{r.value}</p></div>
@@ -94,7 +94,6 @@ function Screen({ r, tab, finding, state }: Props & { r: Report }): React.JSX.El
       {tab === "loan" && <LoanTab r={r} />}
       {tab === "decision" && <DecisionTab r={r} old={old} />}
       {tab === "memo" && <Memo r={r} />}
-      <Foot />
       {toast}
     </main>
   );

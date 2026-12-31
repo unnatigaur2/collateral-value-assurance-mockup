@@ -34,14 +34,14 @@ function Rotation({ r, flagged }: { r: Report; flagged: boolean }): React.JSX.El
   return (
     <section className="pn co" aria-label="Rotation">
       <div className="ro">{flagged ? <SeverityBadge sev="amber" /> : <Badge kind="ok" icon="✓">No finding</Badge>}<h2>GV-01 Rotation</h2><span className="feed end">Simulated feed — collateral system format</span></div>
-      <p style={st("font-size: 26px; line-height: 1.05; letter-spacing: -.04em; font-weight: 700")}>{firmName(r.v)}, {COUNT[run.length]}</p>
+      <p style={st("font-size: 21px; line-height: 1.05; letter-spacing: -.04em; font-weight: 700")}>{firmName(r.v)}, {COUNT[run.length]}</p>
       <div style={{ display: "grid", gridTemplateColumns: wide ? "repeat(3, 1fr)" : "minmax(0, 1fr)", gap: 12 }}>
         {run.map((v, i) => {
           const own = i === run.length - 1;
           const source = own ? "This report (uploaded)" : HIST.find(([date, , value]) => date === v.date && value === v.value)?.[3] ?? "Collateral system, current";
           return (
             <button key={v.date} type="button" className={`tile ${own ? "ink" : i ? "li" : ""}${at === i ? " on" : ""}`} style={{ minHeight: 172, gap: 4, animation: "rise 360ms ease both", animationDelay: `${i * 130}ms` }} aria-pressed={at === i} onClick={() => { setAt(i); }}>
-              <span className="b" style={st("font-size: 30px; line-height: 1; letter-spacing: -.04em")}>{i + 1}</span><strong style={{ fontSize: 18 }}>QAR {fmt(v.value)}</strong><span className="b">{v.date}</span><span className="mu s">{firmName(v.firm)}. {source}</span>
+              <span className="b" style={st("font-size: 24px; line-height: 1; letter-spacing: -.04em")}>{i + 1}</span><strong style={{ fontSize: 16 }}>QAR {fmt(v.value)}</strong><span className="b">{v.date}</span><span className="mu s">{firmName(v.firm)}. {source}</span>
             </button>
           );
         })}
@@ -61,7 +61,7 @@ function DualValuation({ r }: { r: Report }): React.JSX.Element {
   return (
     <section className="pn co" aria-label="Dual valuation">
       <div className="ro">{flagged ? <SeverityBadge sev="amber" /> : <Badge kind="ok" icon="✓">No finding</Badge>}<h2>GV-03 Dual valuation</h2><span className="feed end">Simulated feed — collateral system format</span></div>
-      <div className="ro" style={{ alignItems: "baseline" }}><strong style={st("font-size: 26px; letter-spacing: -.04em; line-height: 1.05")}>{money(exposure)}</strong><span className="mu" style={{ fontSize: 15 }}>exposure, QAR</span></div>
+      <div className="ro" style={{ alignItems: "baseline" }}><strong style={st("font-size: 21px; letter-spacing: -.04em; line-height: 1.05")}>{money(exposure)}</strong><span className="mu" style={{ fontSize: 14 }}>exposure, QAR</span></div>
       <div style={{ padding: "8px 0 34px" }}>
         <div className={flagged ? "mt o" : "mt"} role="img" aria-label={`Exposure ${exposure / 1e6} million against a threshold of ${DUAL_THRESHOLD / 1e6} million`}><i style={{ width: `${Math.min(100, (exposure / DUAL_THRESHOLD) * 80)}%` }} /><u style={{ left: "80%" }} /><span className="lab" style={{ left: "80%", top: 27 }}><strong>{fmt(DUAL_THRESHOLD)}</strong> threshold</span></div>
       </div>

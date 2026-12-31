@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Figure, LimitNote, LoanFeed, LtvBadge } from "../../../components/loans.tsx";
 import { useSession } from "../../../components/session.tsx";
-import { Foot } from "../../../components/ui.tsx";
 import { fmt } from "../../../data/canvas.ts";
 import { LIMIT, SHOCK_NAME, excess, isOver, loansNow, millions, stress, sum } from "../../../data/loans.ts";
 
@@ -20,13 +19,13 @@ export default function StressTest(): React.JSX.Element {
   return (
     <main className="main fade">
       <header className="ro" style={{ alignItems: "flex-end" }}>
-        <div><h1 className="h1">Stress test</h1><p className="mu" style={{ fontSize: 15, marginTop: 8 }}>What happens to the loans if property prices fall?</p></div>
+        <div><h1 className="h1">Stress test</h1><p className="mu" style={{ fontSize: 14, marginTop: 8 }}>What happens to the loans if property prices fall?</p></div>
         {on && <button type="button" className="btn end" onClick={() => { setOn(false); }}>Back to today</button>}
       </header>
       <LoanFeed />
       <section className="dk ro" style={{ padding: "22px 26px", gap: 20 }}>
         <div style={{ flex: "1 1 340px" }} aria-live="polite">
-          <p style={{ fontSize: 22, lineHeight: 1.1, letterSpacing: "-.035em", fontWeight: 700 }}>{on ? `${newly.length} more loans go over the limit` : SHOCK_NAME}</p>
+          <p style={{ fontSize: 18, lineHeight: 1.1, letterSpacing: "-.035em", fontWeight: 700 }}>{on ? `${newly.length} more loans go over the limit` : SHOCK_NAME}</p>
           <p className="mu" style={{ marginTop: 6 }}>{on ? `${SHOCK_NAME}.${firm ? ` ${firm[1]} of the ${newly.length} properties were last valued by Valuer ${firm[0]}.` : ""}` : `${hit.length} of the ${all.length} sample loans are on these apartments. All other values stay the same.`}</p>
         </div>
         {!on && <button type="button" className="btn lime" onClick={() => { setOn(true); record("Change", "Ran stress test", "Portfolio"); }}>Run stress test</button>}
@@ -56,7 +55,6 @@ export default function StressTest(): React.JSX.Element {
         </div>
         <div style={{ padding: "10px 12px 0" }}><LimitNote /><p className="mu s">Bars run from {SPAN[0]}% to {SPAN[1]}%. The line marks the limit.</p></div>
       </section>
-      <Foot />
     </main>
   );
 }

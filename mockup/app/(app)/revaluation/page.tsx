@@ -6,7 +6,7 @@ import { LimitNote, LoanFeed } from "../../../components/loans.tsx";
 import { RequestCell, RequestForm } from "../../../components/request.tsx";
 import { useSession } from "../../../components/session.tsx";
 import { useToast } from "../../../components/toast.tsx";
-import { Foot, Seg } from "../../../components/ui.tsx";
+import { Seg } from "../../../components/ui.tsx";
 import { shownReports } from "../../../data/activity.ts";
 import { firmName, fmt } from "../../../data/canvas.ts";
 import { decisionOf } from "../../../data/decisions.ts";
@@ -27,7 +27,7 @@ export default function Revaluation(): React.JSX.Element {
   const keys = Object.keys(REASONS) as Reason[];
   return (
     <main className="main fade">
-      <header><h1 className="h1">Revaluation list</h1><p className="mu" style={{ fontSize: 15, marginTop: 8 }}>{due.length} of {loans.length} sample properties should be valued again. Their loans total QAR {millions(sum(due.map((d) => d.loan.owed)))}.</p></header>
+      <header><h1 className="h1">Revaluation list</h1><p className="mu" style={{ fontSize: 14, marginTop: 8 }}>{due.length} of {loans.length} sample properties should be valued again. Their loans total QAR {millions(sum(due.map((d) => d.loan.owed)))}.</p></header>
       <LoanFeed />
       <section className="pn" style={{ padding: "14px 10px" }}>
         <div style={{ padding: "0 12px 10px" }}><Seg<"all" | Reason> label="Reason" value={pick} options={[["all", `All ${due.length}`], ...keys.map((k): [Reason, string] => [k, `${REASONS[k]} ${due.filter((d) => has(d, k)).length}`])]} onPick={setPick} /></div>
@@ -54,7 +54,6 @@ export default function Revaluation(): React.JSX.Element {
         </div>
         <div style={{ padding: "10px 12px 0" }}><LimitNote /></div>
       </section>
-      <Foot />
       {toast}
     </main>
   );
