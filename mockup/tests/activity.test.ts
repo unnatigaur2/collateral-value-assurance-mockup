@@ -40,6 +40,12 @@ test("SEC-22 one action is recorded once, a later repeat again", () => {
   equal(withEntry(once, entry(T + 5000, "Viewed report")).entries.length, 2);
   equal(withEntry(once, entry(T + 6, "Viewed page 16")).entries.length, 2);
 });
+test("SEC-22 two views recorded together and repeated at once are recorded once each", () => {
+  const log = (category: Entry["category"], gap: number) => ["A", "B", "A", "B"].reduce((a, what, i) => withEntry(a, { at: T + (i > 1 ? gap : 0), who: "reviewer1", category, what, entity: "Report R3" }), START).entries.map((e) => e.what).join("");
+  equal(log("Access", 5), "AB");
+  equal(log("Access", 500), "ABAB");
+  equal(log("Change", 5), "ABAB");
+});
 test("Activity survives a refresh; damaged storage starts fresh", () => {
   same(restore(JSON.stringify(uploaded)), uploaded);
   same(restore("{broken"), START);
